@@ -5,11 +5,6 @@ plugins {
     `kotlin-dsl`
 }
 
-repositories {
-    gradlePluginPortal()
-    mavenCentral()
-}
-
 dependencies {
     // HiddenApi.kt: the stub methods of build-logic/hidden-api.txt
     implementation("org.ow2.asm:asm:9.8")

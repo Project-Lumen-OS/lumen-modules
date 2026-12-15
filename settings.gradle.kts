@@ -6,9 +6,11 @@
 //   ./gradlew mutants         every module's mutation check (test/mutate.sh or test/mutate.py)
 //   ./gradlew :clipguard:assemble :clipguard:hostTest   one module
 // Needs JDK 21 and an Android SDK with platforms;android-34 and build-tools;36.0.0 (ANDROID_HOME).
+// Maven Central is read through Google's mirror first: Maven Central answers GitHub's runners with 429 at busy times.
 pluginManagement {
     includeBuild("build-logic")
     repositories {
+        maven("https://maven-central.storage-download.googleapis.com/maven2/") { name = "MavenCentralMirror" }
         gradlePluginPortal()
         mavenCentral()
     }
