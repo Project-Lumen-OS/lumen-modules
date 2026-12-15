@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3D: the stock texts of XGIMI settings (newsettings head_image_set_3d_text, image_set_3d_*_text, image_set_3d_set_blue3d,
+     locale en-rUS) for the popup, its rows and the tile state. The tile name and the summary are Lumen's. -->
+<resources>
+    <string name="lumen_m_3d">@string/lumen_3d</string>
+    <string name="lumen_m_3d_title">3D settings</string>
+    <string name="lumen_m_3d_off">Disable 3D</string>
+    <string name="lumen_m_3d_sbs">Side by side</string>
+    <string name="lumen_m_3d_tb">Top and bottom</string>
+    <string name="lumen_m_3d_sbs_2d">3D to 2D (side by side)</string>
+    <string name="lumen_m_3d_tb_2d">3D to 2D (top and bottom)</string>
+    <string name="lumen_m_3d_frame_packing">Frame packing</string>
+    <string name="lumen_m_3d_summary">While a video plays. 3D needs active DLP-Link glasses.</string>
+    <!-- 3D refusals: stock three_d_*_tip, hz120_not_3d, hight_not_3d (locale en-rUS) -->
+    <string name="lumen_m_3d_game">3D settings are not supported in game mode</string>
+    <string name="lumen_m_3d_no_video">Play a video or connect to a signal source and try again</string>
+    <string name="lumen_m_3d_4k">3D settings are not supported in 4K video</string>
+    <string name="lumen_m_3d_hdr">3D settings are not supported in HDR video</string>
+    <string name="lumen_m_3d_120hz">3D playback is disabled at 120 Hz</string>
+    <string name="lumen_m_3d_high_fps">3D settings are not supported at high frame rate</string>
+    <!-- Lumen option Turn off DBLE in 3D (org.lumen.aipq.ThreeDBlack): the row under 3D and its note -->
+    <string name="lumen_m_dble_off_3d">Turn off DBLE in 3D</string>
+    <string name="lumen_m_dble_off_3d_note">For DLP-Link 3D glasses</string>
+    <!-- Lumen option Turn off Original frame rate in 3D (org.lumen.aipq.ThreeDOriginalFrame): the row under 3D -->
+    <string name="lumen_m_native_fps_off_3d">Turn off original frame rate in 3D</string>
+    <!-- Lumen option Turn off rainbow reduction in 3D (org.lumen.aipq.ThreeDBlack.antiRbe): the row under 3D -->
+    <string name="lumen_m_anti_rbe_off_3d">Turn off rainbow reduction in 3D</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Core check (apps/modules/core-check): a Store module carries its own texts (English, Russian). -->
+<resources>
+    <string name="core_check_title">Lumen Core check</string>
+    <string name="core_check_about">What Lumen Core tells the modules on this projector.</string>
+    <string name="core_check_none">Lumen Core does not answer: %1$s</string>
+    <string name="core_check_model">Model</string>
+    <string name="core_check_lumen">Lumen version</string>
+    <string name="core_check_api">Core API</string>
+    <string name="core_check_serial">Serial hash</string>
+    <string name="core_check_caps">Capabilities</string>
+    <string name="core_check_caps_none">none</string>
+</resources>

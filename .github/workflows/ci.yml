@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# CI of the Lumen OS modules: every module APK builds (unsigned), every module's host test and mutation check run.
+# GitHub-hosted runners (free for a public repository); read-only token; no secrets, no signing key: release builds are
+# signed by the owner off line (CONTRIBUTING.md). A pull request from a fork runs after a maintainer approves it.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  modules:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      LUMEN_BUILD_TOOLS: "36.0.0"
+      LUMEN_PLATFORM: "android-34"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      - name: Android SDK parts
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -d "$ANDROID_HOME/platforms/$LUMEN_PLATFORM" ] && [ -d "$ANDROID_HOME/build-tools/$LUMEN_BUILD_TOOLS" ] \
+            || yes | "$SDKM" "platforms;$LUMEN_PLATFORM" "build-tools;$LUMEN_BUILD_TOOLS" > /dev/null
+      - name: Build every module (unsigned)
+        run: ./gradlew --no-daemon --console=plain assemble
+      - name: Host tests
+        run: ./gradlew --no-daemon --console=plain check
+      - name: Mutation checks
+        run: ./gradlew --no-daemon --console=plain mutants
+      - name: Unsigned APKs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-apks
+          path: build/apks/*.apk
+          retention-days: 7

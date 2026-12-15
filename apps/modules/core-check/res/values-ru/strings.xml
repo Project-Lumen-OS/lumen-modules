@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_check_title">Проверка Lumen Core</string>
+    <string name="core_check_about">Что Lumen Core сообщает модулям на этом проекторе.</string>
+    <string name="core_check_none">Lumen Core не отвечает: %1$s</string>
+    <string name="core_check_model">Модель</string>
+    <string name="core_check_lumen">Версия Lumen</string>
+    <string name="core_check_api">API Core</string>
+    <string name="core_check_serial">Хеш серийного номера</string>
+    <string name="core_check_caps">Возможности</string>
+    <string name="core_check_caps_none">нет</string>
+</resources>

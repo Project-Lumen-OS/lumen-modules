@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<!--
+  Example (org.lumen.module.example, template/module): the smallest Lumen Store module. One screen row in the Developer
+  section of the projector menu (assets/lumen_module/rows.tsv) that shows what Lumen Core answers to "info". Copy this
+  folder to apps/modules/<id> and rename (template/module/README.md).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lumen.module.example"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <!-- Lumen Core (provider org.lumen.core): granted to apps signed with the Lumen module key only -->
+    <uses-permission android:name="org.lumen.permission.CORE" />
+
+    <queries>
+        <provider android:authorities="org.lumen.core" />
+    </queries>
+
+    <application
+        android:label="@string/example_title"
+        android:allowBackup="false"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+
+        <!-- opened by the projector menu's module row only (MODULE_HOST: the projector app) -->
+        <activity
+            android:name=".ExampleActivity"
+            android:exported="true"
+            android:permission="org.lumen.permission.MODULE_HOST" />
+    </application>
+</manifest>

@@ -1,0 +1,22 @@
+## What this changes
+
+<!-- One or two sentences: which module, what the user sees or what the rule does now. -->
+
+## Module and models
+
+- Module folder: `apps/modules/...`
+- Models / families it was tried on (or "not tried on a projector"):
+- Lumen Core API level it needs (`min_core`):
+
+## Checklist
+
+- [ ] `./gradlew :<id>:assemble :<id>:hostTest :<id>:mutants` is green on my machine
+- [ ] new behaviour has a host test in `test/run.sh`, and every rule it adds has a mutant in `test/mutate.sh`
+- [ ] the change stays inside the module folder (the SDK paths listed in `MIRROR.tsv` change in Lumen OS first)
+- [ ] user texts in English and Russian (`res/values`, `res/values-ru`), no new permission without a reason below
+- [ ] no keys, tokens, serial numbers, IP addresses or personal data in the diff
+- [ ] I agree that my contribution is published under the licence of the module folder (LICENSE, NOTICE)
+
+## Notes for the reviewer
+
+<!-- Anything risky: light, picture or HDMI changes, timing, new Core calls. -->

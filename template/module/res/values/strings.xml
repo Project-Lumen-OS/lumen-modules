@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="example_title">Example module</string>
+    <string name="example_about">What Lumen Core tells a module</string>
+    <string name="example_no_core">Lumen Core does not answer. Is this a Lumen OS projector and a signed module?</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="mcpcm_name">Многоканальный звук с HDMI</string>
+    <string name="mcpcm_off">Выкл (стерео, как в стоке)</string>
+    <string name="mcpcm_51">PCM 5.1</string>
+    <string name="mcpcm_71">PCM 7.1</string>
+    <string name="mcpcm_running">Многоканальный звук с HDMI включён</string>
+    <string name="mcpcm_status_off">Выключено: входы HDMI предлагают стерео PCM, как в стоке.</string>
+    <string name="mcpcm_status_on">Входы HDMI предлагают PCM %1$s, ресивер получает его по eARC.</string>
+    <string name="mcpcm_status_no_earc">Ждём ресивер по eARC: обычный ARC передаёт только стерео PCM, поэтому входы остаются стерео.</string>
+    <string name="mcpcm_status_busy">Звуком HDMI сейчас управляет другой модуль.</string>
+    <string name="mcpcm_status_refused">На этом проекторе недоступно (%1$s).</string>
+    <string name="mcpcm_status_no_core">В этой версии Lumen ещё нет многоканального звука с HDMI: обновите систему.</string>
+    <string name="mcpcm_note">Экспериментально. При переключении источник на экране один раз переподключится (короткий чёрный экран). После этого источники вроде Nintendo Switch 2 отдают объёмный звук в PCM. Если ресивер молчит, верните «Выкл» и напишите нам модель ресивера.</string>
+</resources>

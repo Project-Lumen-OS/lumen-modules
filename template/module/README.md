@@ -1,0 +1,25 @@
+# Example module (template)
+
+The smallest Lumen Store module: one screen row in the Developer section of the projector menu that shows what Lumen
+Core answers to `info`. It builds and tests like every module here:
+
+```sh
+./gradlew :template:assemble :template:hostTest :template:mutants
+```
+
+## Make your own module from it
+
+1. Copy this folder to `apps/modules/<id>` (`<id>`: lower case words with `-`, e.g. `scene-light`).
+2. In `app.layers`: `app LumenModule<Name>` and `top apps/modules/<id>`.
+3. In `AndroidManifest.xml`: `package="org.lumen.module.<id without dashes>"`, keep the `org.lumen.permission.CORE`
+   permission and the `org.lumen.core` provider query; every activity the menu opens keeps
+   `android:permission="org.lumen.permission.MODULE_HOST"`.
+4. Move the Java sources to `src/org/lumen/module/<id without dashes>/` and change their `package` line.
+5. Rename the strings (`example_*`) to your own prefix in `res/values` and `res/values-ru`, and in
+   `assets/lumen_module/rows.tsv`.
+6. Put the module's logic in plain Java classes like `Info.java`, test them in `test/run.sh`, and give every rule a
+   mutant in `test/mutate.sh`.
+7. Add `store/art.png` (the Store picture) when the module is ready for the Store.
+
+What a module may ask Core for, level by level: `docs/architecture/LUMEN_CORE_API.md`. The row format:
+`apps/core/lumen-module-api/src/org/lumen/moduleapi/ModuleRows.java`. The whole flow: `CONTRIBUTING.md`.

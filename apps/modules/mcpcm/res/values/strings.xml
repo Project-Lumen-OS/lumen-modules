@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="mcpcm_name">Multichannel audio from HDMI</string>
+    <string name="mcpcm_off">Off (stereo, as stock)</string>
+    <string name="mcpcm_51">5.1 PCM</string>
+    <string name="mcpcm_71">7.1 PCM</string>
+    <string name="mcpcm_running">Multichannel audio from HDMI is on</string>
+    <string name="mcpcm_status_off">Off: the HDMI inputs offer stereo PCM, as stock.</string>
+    <string name="mcpcm_status_on">The HDMI inputs offer %1$s PCM: the receiver gets it over eARC.</string>
+    <string name="mcpcm_status_no_earc">Waiting for an eARC receiver: plain ARC carries only stereo PCM, so the inputs stay stereo.</string>
+    <string name="mcpcm_status_busy">Another module holds the HDMI audio.</string>
+    <string name="mcpcm_status_refused">Not available on this projector (%1$s).</string>
+    <string name="mcpcm_status_no_core">This Lumen version has no multichannel HDMI audio yet: update the system.</string>
+    <string name="mcpcm_note">Experimental. When you switch it, the source on screen reconnects once (a short blank). Sources such as the Nintendo Switch 2 then send surround as PCM. If the receiver stays silent, switch back to Off and tell us your receiver model.</string>
+</resources>

@@ -1,0 +1,3 @@
+# Menu rows of the example module (grammar: apps/core/lumen-module-api ModuleRows): one screen in the Developer section.
+row	developer	example	screen	example_title	.ExampleActivity
+summary	example	example_about

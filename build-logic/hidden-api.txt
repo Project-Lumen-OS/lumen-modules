@@ -1,0 +1,6 @@
+# build-logic/hidden-api.txt: framework methods outside the public Android SDK that the shared Lumen libraries of this
+# repository call (HiddenApi.kt adds them as stubs for javac only). A module's own code never needs a row here: it
+# uses the public SDK and asks Lumen Core for everything else. A new row is reviewed by the owner.
+# CLASS                                    METHOD              DESCRIPTOR   [static]
+# lumen-ui Overlays.passive: a trusted overlay when the app holds INTERNAL_SYSTEM_WINDOW (never true for a module)
+android/view/WindowManager$LayoutParams    setTrustedOverlay   ()V

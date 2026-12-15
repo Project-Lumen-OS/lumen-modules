@@ -1,0 +1,6 @@
+# Multichannel audio from HDMI (apps/modules/mcpcm): its row on the Sound page opens the module's own screen (grammar:
+# apps/core/lumen-module-api ModuleRows; the menu shows it while the module is installed, the user may put it on the
+# quick menu)
+row	sound	mcpcm	screen	mcpcm_name	.SettingsActivity
+summary	mcpcm	mcpcm_note
+pin	mcpcm	quick

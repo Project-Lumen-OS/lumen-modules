@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+  Multichannel audio from HDMI (org.lumen.module.mcpcm, apps/modules/mcpcm): a Lumen Store module (free, level
+  optional, off by default). Its row in the Sound menu opens its screen: Off (stock: the HDMI inputs offer stereo PCM)
+  / 5.1 PCM / 7.1 PCM. While 5.1 or 7.1 is chosen and the projector's sound goes to an eARC receiver, a small service
+  asks Lumen Core (capability "hdmi_audio", Core API level 3) to make the HDMI inputs' EDID offer that many PCM
+  channels, so a source such as a Nintendo Switch 2 or a media player sends multichannel PCM instead of mixing it down
+  to stereo. Core refuses it without eARC (plain ARC carries two channels), takes it back the moment eARC goes, and
+  gives the stock EDID back when the module is switched off, stops, dies or is removed.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lumen.module.mcpcm"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+
+    <uses-permission android:name="org.lumen.permission.CORE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Lumen Core is found by its provider -->
+    <queries>
+        <provider android:authorities="org.lumen.core" />
+    </queries>
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <application
+        android:label="@string/mcpcm_name"
+        android:allowBackup="false"
+        android:supportsRtl="true">
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="true"
+            android:permission="org.lumen.permission.MODULE_HOST"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <service
+            android:name=".PcmService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the HDMI inputs offering multichannel PCM while an eARC receiver is linked" />
+        </service>
+        <receiver android:name=".BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Core check (org.lumen.module.corecheck, apps/modules/core-check): the pilot Lumen Store module. Signed by the Lumen
+  module key only (docs/architecture/LUMEN_STORE.md), listed for testers and developers by serial hash; nothing in any
+  image. It adds one screen row to the Developer section of the projector menu (assets/lumen_module/rows.tsv, read by
+  Lumen Core) that shows what Lumen Core tells a module: model, Lumen version, Core API, serial hash, capabilities. The
+  whole module chain end to end (catalog, signature, install, menu rows, Core calls) without touching a user feature.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lumen.module.corecheck"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <!-- Lumen Core (the projector app's provider org.lumen.core): signature|knownSigner, the Lumen module key -->
+    <uses-permission android:name="org.lumen.permission.CORE" />
+
+    <!-- Lumen Core is found by its provider -->
+    <queries>
+        <provider android:authorities="org.lumen.core" />
+    </queries>
+
+    <application
+        android:label="@string/core_check_title"
+        android:allowBackup="false"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+
+        <!-- opened by the projector menu's module row only (MODULE_HOST: platform-signed hosts) -->
+        <activity
+            android:name=".CheckActivity"
+            android:exported="true"
+            android:permission="org.lumen.permission.MODULE_HOST" />
+    </application>
+</manifest>
