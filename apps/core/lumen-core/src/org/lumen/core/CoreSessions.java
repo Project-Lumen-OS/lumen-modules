@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
- * Lumen Core's capability "session" (docs/architecture/LUMEN_CORE_API.md), the kill switch: a module opens a session
+ * Lumen Core's capability "session", the kill switch: a module opens a session
  * with a token of its own process (a Binder); Core watches the token ({@link Deaths}, Android: IBinder.linkToDeath) and
  * the moment the module's process dies every capability undoes what that module held ({@code gone}: CoreCalls.clientGone
  * = the light back, the capture closed, DBLE back). A module removed or stopped by Android is the same path (ModuleMenu,

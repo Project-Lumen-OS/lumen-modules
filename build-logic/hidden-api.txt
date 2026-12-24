@@ -4,3 +4,5 @@
 # CLASS                                    METHOD              DESCRIPTOR   [static]
 # lumen-ui Overlays.passive: a trusted overlay when the app holds INTERNAL_SYSTEM_WINDOW (never true for a module)
 android/view/WindowManager$LayoutParams    setTrustedOverlay   ()V
+# lumen-privacy StatisticsConsent, for the report that a user sends: what the image says about statistics
+android/os/SystemProperties                get                 (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;   static

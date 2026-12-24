@@ -1,0 +1,4 @@
+# Where the row of Multichannel audio from HDMI stands (grammar: apps/core/lumen-module-api ModuleRows places): beside
+# the stock eARC row of the Sound page, else beside the sound output; none: at the end of the Sound page. A Lumen Core
+# that predates places ignores this file.
+beside	mcpcm	sound.earc	sound.output

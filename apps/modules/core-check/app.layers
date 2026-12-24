@@ -1,6 +1,5 @@
-# Recipe of the pilot Store module Core check (apps/modules/core-check, docs/architecture/LUMEN_STORE.md): the module
-# API it shares with Lumen Core and the Store, the shared look and icons, then the module. Not in any image: a release
-# build is signed with the Lumen module key on the Mac and published in the Store's catalog.
+# Recipe of the Lumen Store module Core check (apps/modules/core-check): the module API it shares with Lumen Core and the
+# Store, the shared look and icons, then the module. In no image. Signed by the Lumen module key.
 app       LumenModuleCoreCheck
 file      apps/core/lumen-menu/assets/fonts/InterVariable.ttf assets/fonts/InterVariable.ttf
 file      apps/core/lumen-menu/assets/fonts/OFL-Inter.txt assets/fonts/OFL-Inter.txt

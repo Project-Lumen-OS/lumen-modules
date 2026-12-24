@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="acs_name">자동 색 공간</string>
+    <string name="acs_note">색 공간은 SDR과 HDR 모두 HDMI 소스가 알려 주는 표시를 따릅니다. 소스를 바꾼 뒤 약 5초 기다려 주세요. 직접 고른 색 공간은 해당 화면 모드에서 자동을 끕니다.</string>
+    <string name="acs_in_name">이 입력의 색 공간</string>
+    <string name="acs_in_note">자동은 소스의 표시를 따릅니다. 기본 (외부 3D LUT): 자동은 이것을 절대 바꾸지 않습니다. 이미 기본 색으로 작동하는 비디오 프로세서나 madVR용입니다.</string>
+    <string name="acs_in_auto">자동 (소스 표시)</string>
+    <string name="acs_in_native">기본 (외부 3D LUT)</string>
+    <string name="acs_fix_bt2020">항상 BT.2020</string>
+    <string name="acs_fix_p3">항상 DCI-P3</string>
+    <string name="acs_fix_bt709">항상 BT.709</string>
+    <string name="acs_pick">자동 (%s)</string>
+</resources>

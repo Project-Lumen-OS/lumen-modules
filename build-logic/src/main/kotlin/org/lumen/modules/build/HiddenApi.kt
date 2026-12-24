@@ -12,9 +12,9 @@ import org.objectweb.asm.Opcodes
 
 /**
  * The few framework methods outside the public SDK that the shared Lumen libraries call (build-logic/hidden-api.txt,
- * reviewed by the owner), as a jar of android.jar's classes with those methods added as stubs. javac reads it before
- * android.jar; the APK never contains it (the projector's framework has the real methods). The Lumen OS build
- * compiles against the header jar of its own framework build instead; a module's own code uses the public SDK only.
+ * reviewed by the owner), as a jar of android.jar's classes with those methods added as stubs, or of a class with only
+ * them where the SDK has none. javac reads it before android.jar; the APK never contains it (the projector's framework
+ * has the real methods). A module's own code uses the public SDK only.
  */
 object HiddenApi {
     /** rows "CLASS METHOD DESCRIPTOR [static]" of the list; '#' starts a comment */
@@ -29,8 +29,12 @@ object HiddenApi {
         JarFile(androidJar).use { jar ->
             ZipOutputStream(tmp.outputStream().buffered()).use { z ->
                 for ((cls, methods) in byClass.toSortedMap()) {
-                    val e = jar.getEntry("$cls.class") ?: throw IllegalStateException("${list.name}: $cls is not in $androidJar")
-                    val r = ClassReader(jar.getInputStream(e).readBytes())
+                    val e = jar.getEntry("$cls.class")
+                    val r = ClassReader(if (e != null) jar.getInputStream(e).readBytes() else ClassWriter(0).run {
+                        visit(Opcodes.V17, Opcodes.ACC_PUBLIC or Opcodes.ACC_SUPER, cls, null, "java/lang/Object", null)
+                        visitEnd()
+                        toByteArray()
+                    })
                     val w = ClassWriter(0)
                     r.accept(object : ClassVisitor(Opcodes.ASM9, w) {
                         override fun visitEnd() {

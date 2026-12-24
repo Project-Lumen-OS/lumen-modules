@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<!-- German translation of res/values/strings.xml. -->
+<resources>
+    <string name="brightness_row">Helligkeitsmesser</string>
+    <string name="brightness_scale_row">Helligkeitsskala</string>
+    <string name="brightness_signal">Signal-Nits</string>
+    <string name="brightness_screen">Licht auf der Leinwand</string>
+    <string name="brightness_peak_row">Spitze der Leinwand, Nits</string>
+</resources>

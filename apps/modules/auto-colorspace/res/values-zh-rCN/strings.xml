@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="acs_name">自动色彩空间</string>
+    <string name="acs_note">色彩空间跟随 HDMI 信号源的标记，SDR 和 HDR 都适用。切换信号源后请等待约 5 秒。您自己选择的色彩空间会让自动功能对该图像模式关闭。</string>
+    <string name="acs_in_name">此输入的色彩空间</string>
+    <string name="acs_in_note">自动跟随信号源的标记。原生（外部 3D LUT）：自动永远不会更改它，适用于已按原生色彩工作的视频处理器或 madVR。</string>
+    <string name="acs_in_auto">自动（信号源标记）</string>
+    <string name="acs_in_native">原生（外部 3D LUT）</string>
+    <string name="acs_fix_bt2020">始终 BT.2020</string>
+    <string name="acs_fix_p3">始终 DCI-P3</string>
+    <string name="acs_fix_bt709">始终 BT.709</string>
+    <string name="acs_pick">自动（%s）</string>
+</resources>

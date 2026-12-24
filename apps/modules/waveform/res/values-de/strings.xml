@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<!-- German translation of res/values/strings.xml. -->
+<resources>
+    <string name="waveform_row">Waveform</string>
+    <string name="waveform_view_row">Waveform-Ansicht</string>
+    <string name="waveform_luma">Luma</string>
+    <string name="waveform_parade">RGB-Parade</string>
+</resources>

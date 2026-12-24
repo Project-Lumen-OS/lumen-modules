@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="acs_name">Automatyczna przestrzeń barw</string>
+    <string name="acs_note">Przestrzeń barw podąża za etykietą źródła HDMI, w SDR i w HDR. Po zmianie źródła poczekaj około 5 sekund. Przestrzeń barw wybrana przez Ciebie wyłącza Auto dla tego trybu obrazu.</string>
+    <string name="acs_in_name">Przestrzeń barw tego wejścia</string>
+    <string name="acs_in_note">Auto podąża za etykietą źródła. Natywna (zewnętrzny LUT 3D): Auto nigdy jej nie zmienia, dla procesora wideo lub madVR, który już pracuje w kolorach natywnych.</string>
+    <string name="acs_in_auto">Auto (etykieta źródła)</string>
+    <string name="acs_in_native">Natywna (zewnętrzny LUT 3D)</string>
+    <string name="acs_fix_bt2020">Zawsze BT.2020</string>
+    <string name="acs_fix_p3">Zawsze DCI-P3</string>
+    <string name="acs_fix_bt709">Zawsze BT.709</string>
+    <string name="acs_pick">Auto (%s)</string>
+</resources>

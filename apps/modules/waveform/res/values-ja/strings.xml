@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<!-- Japanese translation of res/values/strings.xml. -->
+<resources>
+    <string name="waveform_row">波形モニター</string>
+    <string name="waveform_view_row">波形モニターの表示</string>
+    <string name="waveform_luma">輝度</string>
+    <string name="waveform_parade">RGB パレード</string>
+</resources>

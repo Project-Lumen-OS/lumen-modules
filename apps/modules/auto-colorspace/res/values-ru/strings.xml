@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="acs_name">Авто: цветовое пространство</string>
+    <string name="acs_note">Цветовое пространство следует метке источника HDMI, для SDR и HDR. После смены источника подождите около 5 секунд. Цветовое пространство, выбранное вами вручную, выключает Авто для этого режима картинки.</string>
+    <string name="acs_in_name">Цветовое пространство на этом входе</string>
+    <string name="acs_in_note">Авто следует метке источника. Исходный (внешний 3D LUT): Авто его никогда не меняет, для видеопроцессора или madVR, которые уже работают в исходных цветах.</string>
+    <string name="acs_in_auto">Авто (метка источника)</string>
+    <string name="acs_in_native">Исходный (внешний 3D LUT)</string>
+    <string name="acs_fix_bt2020">Всегда BT.2020</string>
+    <string name="acs_fix_p3">Всегда DCI-P3</string>
+    <string name="acs_fix_bt709">Всегда BT.709</string>
+    <string name="acs_pick">Авто (%s)</string>
+</resources>

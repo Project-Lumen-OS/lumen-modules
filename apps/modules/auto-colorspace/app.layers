@@ -1,0 +1,9 @@
+# Recipe of the Lumen Store module Auto colour space (apps/modules/auto-colorspace,
+# its README.md): the projector's colour space follows the colour space the HDMI source labels (BT.2020
+# or BT.709, for SDR and HDR), with Native for an external 3D LUT per input. It talks to Lumen Core over the provider
+# protocol of org.lumen.core (capabilities colorspace, rows, settings, events; Core API 12); its texts in every
+# language from its own res. Signed by the Lumen module key.
+app       LumenModuleAutoColorSpace
+module    lumen-module-api
+top       apps/modules/auto-colorspace
+skip      build/ store/ test/ tools/ *.apk CHANGES*.md CHANGELOG.md README*.md .DS_Store app.layers

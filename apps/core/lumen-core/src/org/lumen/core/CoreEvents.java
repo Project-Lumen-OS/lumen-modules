@@ -11,7 +11,7 @@ import java.util.Map;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
- * Lumen Core's capability "events" (docs/architecture/LUMEN_CORE_API.md): what happened on the unit, for modules that
+ * Lumen Core's capability "events": what happened on the unit, for modules that
  * must follow it (Android asleep or awake, a source change, a menu feature changed, the light taken back, the signal,
  * the picture mode). The projector app posts ({@link #post}); a module asks "events.poll" with the last sequence number
  * it saw and gets what came after it. Every Core answer carries the newest sequence number (CoreCalls.eventSeq), so a
@@ -52,7 +52,8 @@ public final class CoreEvents implements CoreCalls.Capability {
         Map<String, String> m = new LinkedHashMap<>();
         m.put("keep", String.valueOf(KEEP));
         m.put("names", String.join(",", CoreProtocol.EV_SCREEN, CoreProtocol.EV_SOURCE, CoreProtocol.EV_FEATURE,
-                CoreProtocol.EV_PICTURE_MODE, CoreProtocol.EV_SIGNAL, CoreProtocol.EV_LIGHT_BACK, CoreProtocol.EV_STEREO));
+                CoreProtocol.EV_PICTURE_MODE, CoreProtocol.EV_SIGNAL, CoreProtocol.EV_LIGHT_BACK, CoreProtocol.EV_STEREO,
+                CoreProtocol.EV_HUD));
         return m;
     }
 

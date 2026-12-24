@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Core check (org.lumen.module.corecheck, apps/modules/core-check): the pilot Lumen Store module. Signed by the Lumen
-  module key only (docs/architecture/LUMEN_STORE.md), listed for testers and developers by serial hash; nothing in any
-  image. It adds one screen row to the Developer section of the projector menu (assets/lumen_module/rows.tsv, read by
-  Lumen Core) that shows what Lumen Core tells a module: model, Lumen version, Core API, serial hash, capabilities. The
-  whole module chain end to end (catalog, signature, install, menu rows, Core calls) without touching a user feature.
+  SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+  Core check (org.lumen.module.corecheck, apps/modules/core-check): a small Lumen Store module for developers. It
+  adds one screen row to the Developer section of the projector menu (assets/lumen_module/rows.tsv, read by Lumen Core)
+  that shows what Lumen Core tells a module: model, Lumen version, Core API, serial hash, capabilities. It goes the whole
+  way of a module (catalog, signature, install, menu rows, Core calls) without touching a user feature. In no image.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.module.corecheck"

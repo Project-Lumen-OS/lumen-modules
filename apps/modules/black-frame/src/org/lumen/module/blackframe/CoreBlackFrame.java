@@ -11,7 +11,7 @@ import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.ModuleLink;
 
 /**
- * Turn off light on black frames on Lumen Core (docs/architecture/LUMEN_CORE_API.md): the rule's frame source and light
+ * Turn off light on black frames on Lumen Core: the rule's frame source and light
  * (org.lumen.aipq.BlackFrameRun, the one engine) as Core calls. Frames: "frames.lit" with this module's black level
  * (its own black_frame.tsv), one frame per call from Core's one capture; the answer also says whether the user's own
  * Turn off screen holds the light (no second call per frame). Light: "light.off" / "light.on" under Core's limits; an

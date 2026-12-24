@@ -1,5 +1,5 @@
-# Recipe of the network control API app (apps/modules/netapi, org.lumen.module.netapi, docs/architecture/NETWORK_API.md;
-# owner 2026-12-12: an app the Store updates without a system update, preinstalled in every image like AirPlay and
+# Recipe of the network control API app (apps/modules/netapi, org.lumen.module.netapi;
+# an app that Lumen Store installs and updates without a system update, in no image,
 # signed with each model's platform key). The module side of Lumen Core (lumen-module-api), the API itself
 # (apps/core/lumen-netapi: router, server, pairing, the docs it serves, CoreProjector), the four plain classes of the
 # command core the router uses, the row's and the notices' own texts in every language (the menu's string files, one

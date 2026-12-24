@@ -1,7 +1,7 @@
-# Recipe of the Store module Dynamic laser (apps/modules/dynamic-light, docs/architecture/LUMEN_CORE_API.md): the module
+# Recipe of the Store module Dynamic laser (apps/modules/dynamic-light): the module
 # side of Lumen Core (lumen-module-api), the rule, its session and the frame stats it reads (apps/core/lumen-light-rules,
 # the one source; the projector app no longer carries the session), its tuning, the option's own name
-# in every language (the menu's strings, one source: apps/core/lumen-menu), then the module. Preinstalled in every MT9681 image.
+# in every language (the menu's strings, one source: apps/core/lumen-menu), then the module. In no image.
 app       LumenModuleDynamicLight
 module    lumen-module-api
 module    lumen-light-rules

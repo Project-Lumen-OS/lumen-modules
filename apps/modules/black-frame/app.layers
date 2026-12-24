@@ -1,7 +1,7 @@
-# Recipe of the Store module Turn off light on black frames (apps/modules/black-frame, docs/architecture/LUMEN_CORE_API.md):
+# Recipe of the Store module Turn off light on black frames (apps/modules/black-frame):
 # the module side of Lumen Core (lumen-module-api), the rule and its session (apps/core/lumen-light-rules, the one source;
 # the projector app no longer carries the session), its tuning, the option's own name in every
-# language (the menu's strings, one source: apps/core/lumen-menu), then the module. Preinstalled in every MT9681 image.
+# language (the menu's strings, one source: apps/core/lumen-menu), then the module. In no image.
 app       LumenModuleBlackFrame
 module    lumen-module-api
 module    lumen-light-rules

@@ -8,7 +8,7 @@ import java.util.TreeMap;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
- * Lumen Core's capability "settings" (docs/architecture/LUMEN_CORE_API.md): a small key/value store per module that Core
+ * Lumen Core's capability "settings": a small key/value store per module that Core
  * keeps (the module's choices survive its own update or a clear of its data; Core's backup carries them), keyed by the
  * calling package. Limits keep one module from filling the projector app's storage: {@link #MAX_KEYS} keys, keys of
  * {@link #MAX_KEY} characters ([a-z0-9_.-]), values of {@link #MAX_VALUE} characters. Only a module's own keys are

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A module's line to Lumen Core (docs/architecture/LUMEN_CORE_API.md): every call through one {@link CorePort}, the
+ * A module's line to Lumen Core: every call through one {@link CorePort}, the
  * session with the module's death token ({@link #open}: Core gives back what the module holds the moment its process
  * dies), and the events: each answer carries Core's newest event number, so {@link #events} asks Core only when
  * something happened. Plain Java, any thread.

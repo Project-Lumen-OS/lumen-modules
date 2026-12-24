@@ -203,7 +203,7 @@ public final class BlackFrameParityTest {
     }
 
     /**
-     * The fade (owner 2026-12-15) as the module runs it on Lumen Core: the user's light read through Core, the dims
+     * The fade (2026-12-15) as the module runs it on Lumen Core: the user's light read through Core, the dims
      * under Core's pace and floor, the off at the fade's end, the light on at the first picture and the user's own
      * light given back by Core's "back". Another module holding a dim (Dynamic laser): the hard switch. A pause of the
      * family (HDR, 3D, game, the stock DBLE): the hard switch.

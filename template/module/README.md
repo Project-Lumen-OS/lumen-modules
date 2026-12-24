@@ -19,7 +19,10 @@ Core answers to `info`. It builds and tests like every module here:
    `assets/lumen_module/rows.tsv`.
 6. Put the module's logic in plain Java classes like `Info.java`, test them in `test/run.sh`, and give every rule a
    mutant in `test/mutate.sh`.
-7. Add `store/art.png` (the Store picture) when the module is ready for the Store.
+7. `./gradlew checkModules` names what the menu or the Store would refuse. `./gradlew checkLumenOs -Pupdate` writes into
+   `checks/places.txt` where your rows stand on every model.
+8. Add `store/art.png` with its drawing `store/art.svg` (the picture in the Store) and `store/about.json` (its text on the
+   website) when the module is ready for the Store.
 
 What a module may ask Core for, level by level: `docs/architecture/LUMEN_CORE_API.md`. The row format:
 `apps/core/lumen-module-api/src/org/lumen/moduleapi/ModuleRows.java`. The whole flow: `CONTRIBUTING.md`.

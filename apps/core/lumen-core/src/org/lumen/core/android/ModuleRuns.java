@@ -20,8 +20,8 @@ import org.lumen.core.LightGovernor;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
- * The Store modules that run (docs/architecture/LUMEN_CORE_API.md, "Modules that run"): a module whose {@code run} row
- * is on (ModuleRows; a module that runs is on from its install, owner 2026-12-12) gets its service of the action
+ * The Store modules that run ("Modules that run"): a module whose {@code run} row
+ * is on (ModuleRows; a module that runs is on from its install, 2026-12-12) gets its service of the action
  * CoreProtocol.ACTION_RUN bound by Core while Android is awake (ModuleMenuPlan.runs decides), so its process lives
  * exactly that long, at the projector app's priority, without a notification; the module's algorithm then calls Core
  * (frames, light) from its process. On every family: Core binds, the family only hands over its light.

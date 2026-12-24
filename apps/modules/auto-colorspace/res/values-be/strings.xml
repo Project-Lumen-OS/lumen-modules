@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="acs_name">Аўта: каляровая прастора</string>
+    <string name="acs_note">Каляровая прастора ідзе за меткай крыніцы HDMI, для SDR і HDR. Пасля змены крыніцы пачакайце каля 5 секунд. Каляровая прастора, выбраная вамі ўручную, выключае Аўта для гэтага рэжыму выявы.</string>
+    <string name="acs_in_name">Каляровая прастора на гэтым уваходзе</string>
+    <string name="acs_in_note">Аўта ідзе за меткай крыніцы. Уласны (знешні 3D LUT): Аўта яго ніколі не змяняе, для відэапрацэсара або madVR, якія ўжо працуюць у ўласных колерах.</string>
+    <string name="acs_in_auto">Аўта (метка крыніцы)</string>
+    <string name="acs_in_native">Уласны (знешні 3D LUT)</string>
+    <string name="acs_fix_bt2020">Заўсёды BT.2020</string>
+    <string name="acs_fix_p3">Заўсёды DCI-P3</string>
+    <string name="acs_fix_bt709">Заўсёды BT.709</string>
+    <string name="acs_pick">Аўта (%s)</string>
+</resources>

@@ -1,0 +1,12 @@
+# Auto colour space (apps/modules/auto-colorspace, grammar: apps/core/lumen-module-api ModuleRows): the switch (off until
+# the user turns it on: a Lumen option ships off), and one row for the HDMI input on screen, remembered per input:
+# Auto, Native (external 3D LUT: Auto never changes it) or a fixed colour space. Core binds the run service while the
+# switch is on and Android is awake.
+row	picture	autocs	toggle	acs_name
+summary	autocs	acs_note
+default	autocs	off
+pin	autocs	quick	keys
+run	autocs
+row	picture	autocs_input	choice	acs_in_name	auto=acs_in_auto	native_ext=acs_in_native	bt2020=acs_fix_bt2020	p3=acs_fix_p3	bt709=acs_fix_bt709
+summary	autocs_input	acs_in_note
+default	autocs_input	auto

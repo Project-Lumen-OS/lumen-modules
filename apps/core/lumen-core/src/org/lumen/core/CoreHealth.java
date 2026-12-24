@@ -2,7 +2,7 @@
 package org.lumen.core;
 
 /**
- * Lumen Core's health line for the image's Core watchdog (platform/image/lumen_core_watch.sh, owner 2026-12-13: Core
+ * Lumen Core's health line for the image's Core watchdog (platform/image/lumen_core_watch.sh, 2026-12-13: Core
  * updates through the Store with an automatic rollback). When Core's start went through (LumenCore.start), it sets
  * {@value #PROP} to {@link #line}: its package and version code. A Store update of Core that does not write this line in
  * time after a boot, or keeps crashing, is taken away by the watchdog and never offered on that unit again (apps/store
