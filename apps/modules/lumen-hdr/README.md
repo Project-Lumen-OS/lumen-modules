@@ -1,7 +1,7 @@
 # Lumen HDR (Lumen Store module)
 
 `org.lumen.module.hdr`, app `LumenModuleHdr`, a free module of Lumen Store (level optional, not in any image; a
-release build is signed with the Lumen module key on the Mac and published in the Store's catalog). Its row on the
+release build is signed with the Lumen module key and published in the Store's catalog). Its row on the
 Picture page (`assets/lumen_module/rows.tsv`) opens its one screen (`MainActivity`).
 
 ## How the kernel module gets in (`LoadPath`), and what it never does
@@ -44,9 +44,9 @@ This folder: the repository's licence (PolyForm Noncommercial 1.0.0). The kernel
 it is loaded into (its folder's LICENSE).
 
 ## Tests
-`sh test/run.sh` (suite `lumen_hdr_module`): AppTest (adb wire format and key against a key made by `adb keygen`, the
+`sh test/run.sh`: AppTest (adb wire format and key against a key made by `adb keygen`, the
 client against a scripted adbd, the table grammar, the guard files, the legacy loader's steps on a scripted unit) and
-KmodPathTest (`LoadPath` on Cores of every kind, `KmodLoader` against a scripted Core). `sh test/mutate.sh` (CI
-mutator `lumen_hdr_module`): every rule of `LoadPath` and `KmodLoader` taken away once, each must turn the test red.
-The real table, kmod.rows against `KmodLoader` and the guard: the vendor module's `test/run.sh` (suite
-`lumen_hdr_mt9681`); the kernel modules against every stock kernel: `tools/kt/kt kmod gate` (suite `lumen_port_gate`).
+KmodPathTest (`LoadPath` on Cores of every kind, `KmodLoader` against a scripted Core), SupportRowsTest and KmodRowsTest
+(the real table and kmod.rows of the vendor module). `sh test/mutate.sh`: every rule of `LoadPath` and `KmodLoader` taken
+away once, each must turn the test red. The guard, and the kernel modules against every stock kernel, are tested in
+[lumen-os](https://github.com/Project-Lumen-OS/lumen-os) (`vendors/xgimi/modules/lumen-hdr-mt9681`).

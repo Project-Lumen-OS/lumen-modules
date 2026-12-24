@@ -1,4 +1,4 @@
-# Recipe of the Lumen Store module Multichannel audio from HDMI (apps/modules/mcpcm, docs/architecture/LUMEN_STORE.md).
+# Recipe of the Lumen Store module Multichannel audio from HDMI (apps/modules/mcpcm).
 # Its own sources only: it talks to Lumen Core over the provider protocol of org.lumen.core (capability hdmi_audio).
 app       LumenModuleMultichannelPcm
 # the names of Lumen Core's protocol (CoreProtocol), as every PolyForm module takes them

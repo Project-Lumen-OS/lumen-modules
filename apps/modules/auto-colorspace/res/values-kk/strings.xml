@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="acs_name">Авто: түс кеңістігі</string>
+    <string name="acs_note">Түс кеңістігі HDMI көзінің белгісін ұстанады, SDR және HDR үшін. Көзді ауыстырғаннан кейін шамамен 5 секунд күтіңіз. Өзіңіз қолмен таңдаған түс кеңістігі осы сурет режимі үшін Автоны өшіреді.</string>
+    <string name="acs_in_name">Осы кірістегі түс кеңістігі</string>
+    <string name="acs_in_note">Авто көздің белгісін ұстанады. Өзіндік (сыртқы 3D LUT): Авто оны ешқашан өзгертпейді, өзіндік түстермен жұмыс істейтін бейне процессор немесе madVR үшін.</string>
+    <string name="acs_in_auto">Авто (көз белгісі)</string>
+    <string name="acs_in_native">Өзіндік (сыртқы 3D LUT)</string>
+    <string name="acs_fix_bt2020">Әрқашан BT.2020</string>
+    <string name="acs_fix_p3">Әрқашан DCI-P3</string>
+    <string name="acs_fix_bt709">Әрқашан BT.709</string>
+    <string name="acs_pick">Авто (%s)</string>
+</resources>

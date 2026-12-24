@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Network control (beta): the menu row of the network API (docs/architecture/NETWORK_API.md), its note and
+<!-- Network control (beta): the menu row of the network API, its note and
      the notices of a pairing. Lumen texts. -->
 <resources>
     <string name="lumen_m_netapi">네트워크 제어(베타)</string>

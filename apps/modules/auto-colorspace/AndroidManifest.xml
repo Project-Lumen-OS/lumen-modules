@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+  Auto colour space (org.lumen.module.autocolorspace, apps/modules/auto-colorspace): a Lumen Store module (free, off until
+  the user turns it on). While its switch is on and Android is awake, Lumen Core binds its service. The service waits for
+  the vendor's picture reload after a signal change, reads the HDR type and the colour space the HDMI source labels
+  (Core API 12, capability colorspace) twice, and writes the projector's colour space row (BT.2020 or BT.709) only when it
+  differs. Core owns the vendor calls and the stock refusals; the module never touches the internal player.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lumen.module.autocolorspace"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+
+    <uses-permission android:name="org.lumen.permission.CORE" />
+
+    <!-- Lumen Core is found by its provider -->
+    <queries>
+        <provider android:authorities="org.lumen.core" />
+    </queries>
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <application
+        android:label="@string/acs_name"
+        android:allowBackup="false"
+        android:supportsRtl="true">
+        <!-- bound by Lumen Core (only this image's platform-signed apps hold MODULE_HOST) while the switch is on -->
+        <service
+            android:name=".LumenAutoColorSpaceService"
+            android:exported="true"
+            android:permission="org.lumen.permission.MODULE_HOST">
+            <intent-filter>
+                <action android:name="org.lumen.module.action.RUN" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

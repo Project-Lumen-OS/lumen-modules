@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="acs_name">Otomatik renk alanı</string>
+    <string name="acs_note">Renk alanı, SDR ve HDR için HDMI kaynağının etiketini izler. Kaynak değiştikten sonra yaklaşık 5 saniye bekleyin. Kendiniz seçtiğiniz bir renk alanı, o görüntü modu için Otomatik\'i kapatır.</string>
+    <string name="acs_in_name">Bu girişin renk alanı</string>
+    <string name="acs_in_note">Otomatik, kaynağın etiketini izler. Yerel (harici 3D LUT): Otomatik ona asla dokunmaz; zaten yerel renklerle çalışan bir video işlemci veya madVR içindir.</string>
+    <string name="acs_in_auto">Otomatik (kaynak etiketi)</string>
+    <string name="acs_in_native">Yerel (harici 3D LUT)</string>
+    <string name="acs_fix_bt2020">Her zaman BT.2020</string>
+    <string name="acs_fix_p3">Her zaman DCI-P3</string>
+    <string name="acs_fix_bt709">Her zaman BT.709</string>
+    <string name="acs_pick">Otomatik (%s)</string>
+</resources>

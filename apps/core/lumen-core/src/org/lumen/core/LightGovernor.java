@@ -7,7 +7,7 @@ import java.util.Map;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
- * Lumen Core's capability "light" (docs/architecture/LUMEN_CORE_API.md): the one way a Store module changes the light,
+ * Lumen Core's capability "light": the one way a Store module changes the light,
  * with the safety in Core, not in the module. A family hands over its light ({@link Hal}: the stock calls it already
  * makes) and its limits ({@link Limits}: per model data); Core then enforces for every module:
  *
@@ -62,7 +62,7 @@ public final class LightGovernor implements CoreCalls.Capability {
 
     /** Per model: the light's scale and what Core lets a module do with it (the family's data). */
     public static final class Limits {
-        /** The lowest dim (per mille of the full scale); MT9681: 0, the unit's calibrated lowest step (EBL.md). */
+        /** The lowest dim (per mille of the full scale); MT9681: 0, the unit's calibrated lowest step. */
         public final int floor;
         /** The full scale. */
         public final int full;
@@ -94,6 +94,8 @@ public final class LightGovernor implements CoreCalls.Capability {
     private long dimAt = -1, onAt = -1, userAt = -1;
     private long dimCall = -1, offCall = -1;
     private int user = -1;
+    /** The level a module's dim holds now (per mille), valid while {@link #dimHolder} holds it. */
+    private int dimLevel = -1;
     private boolean asleep;
 
     public LightGovernor(Hal hal, Limits lim, Journal journal, Clock clock, CoreEvents events) {
@@ -148,6 +150,24 @@ public final class LightGovernor implements CoreCalls.Capability {
         }
     }
 
+    /**
+     * The light on screen now for the picture HUD (per mille of {@link #full}): 0 while a module holds it off, the level
+     * a module's dim holds, else the user's own light (read again when older than {@link Limits#userMs}); -1 when it
+     * cannot be read. A read only: never a vendor write.
+     */
+    public synchronized int shown() {
+        if (offHolder != null) return 0;
+        if (dimHolder != null) return dimLevel;
+        try {
+            return user(false);
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    /** The full scale of {@link #shown} (Limits.full). */
+    public int full() { return lim.full; }
+
     /** The user's light, read again when older than {@link Limits#userMs} ({@code now}: a module asked, read it now). */
     private synchronized int user(boolean now) throws Exception {
         long t = clock.now();
@@ -194,6 +214,7 @@ public final class LightGovernor implements CoreCalls.Capability {
             throw e;
         }
         dimAt = now;
+        dimLevel = want;
         if (!below) {
             journal.owe(DIM, false);
             dimHolder = null;

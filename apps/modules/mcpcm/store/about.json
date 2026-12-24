@@ -1,0 +1,20 @@
+{
+  "tagline": {
+    "en": "5.1 and 7.1 PCM from HDMI sources through to your eARC receiver.",
+    "ru": "PCM 5.1 и 7.1 от источников HDMI до вашего ресивера eARC."
+  },
+  "features": {
+    "en": [
+      "The HDMI inputs offer 5.1 or 7.1 PCM, so a game console or a player sends multichannel sound.",
+      "The sound goes on through the projector to an eARC receiver.",
+      "Needs an eARC receiver. Off until you pick 5.1 or 7.1 on its Sound row.",
+      "Turn it off or remove it to get the stock HDMI sound back."
+    ],
+    "ru": [
+      "Входы HDMI принимают PCM 5.1 или 7.1, и игровая приставка или плеер отдают многоканальный звук.",
+      "Звук идёт дальше через проектор на ресивер eARC.",
+      "Нужен ресивер eARC. Выключен, пока вы не выберете 5.1 или 7.1 в его строке на странице Звук.",
+      "Выключите или удалите модуль, чтобы вернуть стоковый звук HDMI."
+    ]
+  }
+}

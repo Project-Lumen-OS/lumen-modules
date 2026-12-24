@@ -26,7 +26,7 @@ public final class Theme {
         @ThemeColor public static final int WHITE = 0xFFFFFFFF;
         /** Black: the video curtain, shadows (with an Alpha step). */
         @ThemeColor public static final int BLACK = 0xFF000000;
-        /** The Lumen accent (owner decision D3): focus fill on the dark menu, progress, selection. */
+        /** The Lumen accent: focus fill on the dark menu, progress, selection. */
         @ThemeColor public static final int LUMEN_BLUE = 0xFF3B78E7;
         /** The accent while pressed (0.82 of LUMEN_BLUE per channel). */
         @ThemeColor public static final int LUMEN_BLUE_PRESSED = 0xFF3062BD;
@@ -437,9 +437,9 @@ public final class Theme {
     }
 
     /**
-     * Opacity. OPAQUE surfaces never let video through (owner: an opaque card under everything); a card over video
-     * may keep a little see-through (CARD_OVER_VIDEO); a greyed item is an opaque grey (Color.DISABLED_*), never an
-     * alpha copy.
+     * Opacity. OPAQUE surfaces never let video through (an opaque card under everything); a card over video may keep
+     * a little see-through (CARD_OVER_VIDEO); a greyed item is an opaque grey (Color.DISABLED_*), never an alpha
+     * copy.
      */
     public static final class Alpha {
         private Alpha() {}
@@ -968,7 +968,7 @@ public final class Theme {
     /**
      * The text roles: size, Inter weight, line height and letter spacing as one TextStyle (Ui.text, Ui.textSp,
      * Ui.paint). Code takes a role (Theme.Text.X), never a Type or Weight step. A variant is a place whose text
-     * differs from its role today (zero visual change); ROLES.md proposes the unified value.
+     * differs from its role today (zero visual change); the design notes propose the unified value.
      */
     public static final class Text {
         private Text() {}
@@ -1102,12 +1102,12 @@ public final class Theme {
         public static final TextStyle BODY_INFO_OVERLAY_SMALL = new TextStyle(Type.T22, Weight.REGULAR);
         /**
          * Variant of BODY: Look BODY (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more
-         * away (owner question) (38 px, regular 400, line 1.18)
+         * away (open question) (38 px, regular 400, line 1.18)
          */
         public static final TextStyle BODY_LIVE = new TextStyle(Type.T38, Weight.REGULAR, Type.L1_18, 0f);
         /**
          * Variant of BODY: Look LINE (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more
-         * away (owner question) (36 px, regular 400, line 1.18)
+         * away (open question) (36 px, regular 400, line 1.18)
          */
         public static final TextStyle BODY_LIVE_LINE = new TextStyle(Type.T36, Weight.REGULAR, Type.L1_18, 0f);
         /**
@@ -1122,23 +1122,23 @@ public final class Theme {
          */
         public static final TextStyle BODY_STRONG_LIVE_LINE = new TextStyle(Type.T36, Weight.MEDIUM, Type.L1_18, 0f);
         /**
-         * Variant of BODY_STRONG: OrbView:104 (the reply); kept at today's size: its role is 30 % or more away (owner
+         * Variant of BODY_STRONG: OrbView:104 (the reply); kept at today's size: its role is 30 % or more away (open
          * question) (40 px, medium 500)
          */
         public static final TextStyle BODY_STRONG_VOICE = new TextStyle(Type.T40, Weight.MEDIUM);
         /**
-         * Variant of BODY: UiResPanel; kept at today's size: its role is 30 % or more away (owner question) (38 px,
+         * Variant of BODY: UiResPanel; kept at today's size: its role is 30 % or more away (open question) (38 px,
          * regular 400)
          */
         public static final TextStyle BODY_UIRES = new TextStyle(Type.T38, Weight.REGULAR);
         /**
-         * Variant of BODY: UiResPanel; kept at today's size: its role is 30 % or more away (owner question) (36 px,
+         * Variant of BODY: UiResPanel; kept at today's size: its role is 30 % or more away (open question) (36 px,
          * regular 400)
          */
         public static final TextStyle BODY_UIRES_SMALL = new TextStyle(Type.T36, Weight.REGULAR);
         /**
          * Variant of BODY: Ui BODY (the updater (system face)); kept at today's size: its role is 30 % or more away
-         * (owner question) (36 px, regular 400, line 1.18)
+         * (open question) (36 px, regular 400, line 1.18)
          */
         public static final TextStyle BODY_UPDATER = new TextStyle(Type.T36, Weight.REGULAR, Type.L1_18, 0f);
         /**
@@ -1153,27 +1153,27 @@ public final class Theme {
         public static final TextStyle BUTTON_HOME_SAFE = new TextStyle(Type.T34, Weight.REGULAR);
         /**
          * Variant of BUTTON: Look BUTTON_TEXT (TvFocus: system medium); kept at today's size: its role is 30 % or
-         * more away (owner question) (38 px, medium 500)
+         * more away (open question) (38 px, medium 500)
          */
         public static final TextStyle BUTTON_LIVE = new TextStyle(Type.T38, Weight.MEDIUM);
         /**
          * Variant of BUTTON: Look INFO (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more
-         * away (owner question) (40 px, bold 700, line 1.18)
+         * away (open question) (40 px, bold 700, line 1.18)
          */
         public static final TextStyle BUTTON_LIVE_INFO = new TextStyle(Type.T40, Weight.BOLD, Type.L1_18, 0f);
         /**
          * Variant of BUTTON: Look PILL (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more
-         * away (owner question) (34 px, medium 500, line 1.18)
+         * away (open question) (34 px, medium 500, line 1.18)
          */
         public static final TextStyle BUTTON_LIVE_PILL = new TextStyle(Type.T34, Weight.MEDIUM, Type.L1_18, 0f);
         /**
-         * Variant of BUTTON: UiResPanel:394; kept at today's size: its role is 30 % or more away (owner question) (38
+         * Variant of BUTTON: UiResPanel:394; kept at today's size: its role is 30 % or more away (open question) (38
          * px, medium 500)
          */
         public static final TextStyle BUTTON_UIRES = new TextStyle(Type.T38, Weight.MEDIUM);
         /**
          * Variant of BUTTON: Ui BUTTON (the updater (system face)); kept at today's size: its role is 30 % or more
-         * away (owner question) (34 px, medium 500, line 1.18)
+         * away (open question) (34 px, medium 500, line 1.18)
          */
         public static final TextStyle BUTTON_UPDATER = new TextStyle(Type.T34, Weight.MEDIUM, Type.L1_18, 0f);
         /**
@@ -1182,18 +1182,18 @@ public final class Theme {
          */
         public static final TextStyle CAPTION_AIRPLAY_TIME = new TextStyle(Type.T32, Weight.REGULAR);
         /**
-         * Variant of CAPTION: ClockView:47; kept at today's size: its role is 30 % or more away (owner question) (44
+         * Variant of CAPTION: ClockView:47; kept at today's size: its role is 30 % or more away (open question) (44
          * px, light 300)
          */
         public static final TextStyle CAPTION_DREAM_AMPM = new TextStyle(Type.T44, Weight.LIGHT);
         /**
          * Variant of CAPTION: ClockView:48 (letter spacing set on the paint); kept at today's size: its role is 30 %
-         * or more away (owner question) (34 px, regular 400)
+         * or more away (open question) (34 px, regular 400)
          */
         public static final TextStyle CAPTION_DREAM_DATE = new TextStyle(Type.T34, Weight.REGULAR);
         /**
          * Variant of CAPTION: Look SUB (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more
-         * away (owner question) (32 px, regular 400, line 1.18)
+         * away (open question) (32 px, regular 400, line 1.18)
          */
         public static final TextStyle CAPTION_LIVE = new TextStyle(Type.T32, Weight.REGULAR, Type.L1_18, 0f);
         /**
@@ -1207,7 +1207,7 @@ public final class Theme {
          */
         public static final TextStyle DISPLAY_CAST_PIN = new TextStyle(Type.T84, Weight.BOLD);
         /**
-         * Variant of DISPLAY: PaneStyle:59; kept at today's size: its role is 30 % or more away (owner question) (92
+         * Variant of DISPLAY: PaneStyle:59; kept at today's size: its role is 30 % or more away (open question) (92
          * px, semibold 600, tracking 0.01 em)
          */
         public static final TextStyle DISPLAY_PANE_CODE = new TextStyle(Type.T92, Weight.SEMIBOLD, 0f, 0.01f);
@@ -1220,127 +1220,127 @@ public final class Theme {
         public static final TextStyle HERO_SMALL = new TextStyle(Type.T52, Weight.BOLD, 0f, -1.4f / 52f);
         /**
          * Variant of LABEL: MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or
-         * more away (owner question) (32 px, regular 400)
+         * more away (open question) (32 px, regular 400)
          */
         public static final TextStyle LABEL_INFO_ACTION = new TextStyle(Type.T32, Weight.REGULAR);
         /**
          * Variant of LABEL: MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or
-         * more away (owner question) (34 px, regular 400)
+         * more away (open question) (34 px, regular 400)
          */
         public static final TextStyle LABEL_INFO_OVERLAY = new TextStyle(Type.T34, Weight.REGULAR);
         /**
          * Variant of LABEL: MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or
-         * more away (owner question) (32 px, regular 400)
+         * more away (open question) (32 px, regular 400)
          */
         public static final TextStyle LABEL_INFO_ROW = new TextStyle(Type.T32, Weight.REGULAR);
         /**
          * Variant of LABEL: MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or
-         * more away (owner question) (36 px, regular 400)
+         * more away (open question) (36 px, regular 400)
          */
         public static final TextStyle LABEL_INFO_SECTION = new TextStyle(Type.T36, Weight.REGULAR);
         /**
          * Variant of LABEL: Look ITEM (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more
-         * away (owner question) (34 px, regular 400, line 1.18)
+         * away (open question) (34 px, regular 400, line 1.18)
          */
         public static final TextStyle LABEL_LIVE_ITEM = new TextStyle(Type.T34, Weight.REGULAR, Type.L1_18, 0f);
         /**
-         * Variant of LABEL: PaneStyle:45; kept at today's size: its role is 30 % or more away (owner question) (32
-         * px, medium 500)
+         * Variant of LABEL: PaneStyle:45; kept at today's size: its role is 30 % or more away (open question) (32 px,
+         * medium 500)
          */
         public static final TextStyle LABEL_PANE = new TextStyle(Type.T32, Weight.MEDIUM);
         /**
          * Variant of LABEL: Ui ROW (the updater (system face)); kept at today's size: its role is 30 % or more away
-         * (owner question) (34 px, regular 400, line 1.18)
+         * (open question) (34 px, regular 400, line 1.18)
          */
         public static final TextStyle LABEL_UPDATER_ROW = new TextStyle(Type.T34, Weight.REGULAR, Type.L1_18, 0f);
         /**
          * Variant of LABEL: MenuActivity (X50 1.x menu, in sp); kept at today's size: its role is 30 % or more away
-         * (owner question) (36 px, regular 400)
+         * (open question) (36 px, regular 400)
          */
         public static final TextStyle LABEL_X50 = new TextStyle(Type.T36, Weight.REGULAR);
         /**
          * Variant of LABEL: MenuActivity (X50 1.x menu, in sp); kept at today's size: its role is 30 % or more away
-         * (owner question) (36 px, bold 700)
+         * (open question) (36 px, bold 700)
          */
         public static final TextStyle LABEL_X50_FOCUSED = new TextStyle(Type.T36, Weight.BOLD);
         /**
          * Variant of LABEL: LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or
-         * more away (owner question) (40 px, regular 400)
+         * more away (open question) (40 px, regular 400)
          */
         public static final TextStyle LABEL_X50_ROW = new TextStyle(Type.T40, Weight.REGULAR);
         /**
          * Variant of LABEL: LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or
-         * more away (owner question) (40 px, bold 700)
+         * more away (open question) (40 px, bold 700)
          */
         public static final TextStyle LABEL_X50_ROW_CURRENT = new TextStyle(Type.T40, Weight.BOLD);
         /**
          * Variant of LABEL: LensActivity, FocusActivity:154 (X50 1.x screens, in sp); kept at today's size: its role
-         * is 30 % or more away (owner question) (40 px, bold 700)
+         * is 30 % or more away (open question) (40 px, bold 700)
          */
         public static final TextStyle LABEL_X50_TAB = new TextStyle(Type.T40, Weight.BOLD);
         /**
          * Variant of TITLE: CoverActivity (the system face (sans-serif-medium)); kept at today's size: its role is 30
-         * % or more away (owner question) (44 px, medium 500)
+         * % or more away (open question) (44 px, medium 500)
          */
         public static final TextStyle TITLE_EYE_COVER = new TextStyle(Type.T44, Weight.MEDIUM);
         /**
          * Variant of TITLE: NoticeActivity (the system face (sans-serif-medium)); kept at today's size: its role is
-         * 30 % or more away (owner question) (40 px, medium 500)
+         * 30 % or more away (open question) (40 px, medium 500)
          */
         public static final TextStyle TITLE_EYE_NOTICE = new TextStyle(Type.T40, Weight.MEDIUM);
         /**
          * Variant of TITLE: Look CARD_TITLE (Lumen OS Live (system face)); kept at today's size: its role is 30 % or
-         * more away (owner question) (42 px, medium 500, line 1.18)
+         * more away (open question) (42 px, medium 500, line 1.18)
          */
         public static final TextStyle TITLE_LIVE_CARD = new TextStyle(Type.T42, Weight.MEDIUM, Type.L1_18, 0f);
         /**
          * Variant of TITLE: Look STEP (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more
-         * away (owner question) (44 px, medium 500, line 1.18)
+         * away (open question) (44 px, medium 500, line 1.18)
          */
         public static final TextStyle TITLE_LIVE_STEP = new TextStyle(Type.T44, Weight.MEDIUM, Type.L1_18, 0f);
         /**
          * Variant of TITLE: RotatePanel, Play6ZoomShiftPanel, ZoomShiftPanel +2 (the system face (EdgeGrid / panel
-         * text)); kept at today's size: its role is 30 % or more away (owner question) (40 px, regular 400)
+         * text)); kept at today's size: its role is 30 % or more away (open question) (40 px, regular 400)
          */
         public static final TextStyle TITLE_PANEL = new TextStyle(Type.T40, Weight.REGULAR);
         /**
          * Variant of TITLE: Ui NOTICE_TITLE (the updater (system face)); kept at today's size: its role is 30 % or
-         * more away (owner question) (52 px, regular 400, line 1.18)
+         * more away (open question) (52 px, regular 400, line 1.18)
          */
         public static final TextStyle TITLE_UPDATER_NOTICE = new TextStyle(Type.T52, Weight.REGULAR, Type.L1_18, 0f);
         /**
-         * Variant of TITLE: WallColorWindows:72; kept at today's size: its role is 30 % or more away (owner question)
+         * Variant of TITLE: WallColorWindows:72; kept at today's size: its role is 30 % or more away (open question)
          * (40 px, medium 500)
          */
         public static final TextStyle TITLE_WALL = new TextStyle(Type.T40, Weight.MEDIUM);
         /**
          * Variant of TITLE: MoveActivity, LensActivity, RotateActivity (X50 1.x screens, in sp); kept at today's
-         * size: its role is 30 % or more away (owner question) (44 px, bold 700)
+         * size: its role is 30 % or more away (open question) (44 px, bold 700)
          */
         public static final TextStyle TITLE_X50 = new TextStyle(Type.T44, Weight.BOLD);
         /**
          * Variant of TITLE: LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or
-         * more away (owner question) (48 px, bold 700)
+         * more away (open question) (48 px, bold 700)
          */
         public static final TextStyle TITLE_X50_MEMORY = new TextStyle(Type.T48, Weight.BOLD);
         /**
          * Variant of VALUE: MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or
-         * more away (owner question) (32 px, regular 400)
+         * more away (open question) (32 px, regular 400)
          */
         public static final TextStyle VALUE_INFO = new TextStyle(Type.T32, Weight.REGULAR);
         /**
          * Variant of VALUE: MainActivity (Lumen Info (system face, in sp)); kept at today's size: its role is 30 % or
-         * more away (owner question) (34 px, regular 400)
+         * more away (open question) (34 px, regular 400)
          */
         public static final TextStyle VALUE_INFO_OVERLAY = new TextStyle(Type.T34, Weight.REGULAR);
         /**
-         * Variant of VALUE: UiResPanel; kept at today's size: its role is 30 % or more away (owner question) (40 px,
+         * Variant of VALUE: UiResPanel; kept at today's size: its role is 30 % or more away (open question) (40 px,
          * medium 500)
          */
         public static final TextStyle VALUE_UIRES = new TextStyle(Type.T40, Weight.MEDIUM);
         /**
          * Variant of VALUE: Ui ROW_VALUE (the updater (system face)); kept at today's size: its role is 30 % or more
-         * away (owner question) (32 px, regular 400, line 1.18)
+         * away (open question) (32 px, regular 400, line 1.18)
          */
         public static final TextStyle VALUE_UPDATER = new TextStyle(Type.T32, Weight.REGULAR, Type.L1_18, 0f);
         /**
@@ -1351,12 +1351,12 @@ public final class Theme {
                 new TextStyle(Type.T80, Weight.LIGHT, Type.L1_05, 0f);
         /**
          * Variant of VALUE: RotateActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more
-         * away (owner question) (60 px, bold 700)
+         * away (open question) (60 px, bold 700)
          */
         public static final TextStyle VALUE_X50_BIG = new TextStyle(Type.T60, Weight.BOLD);
         /**
          * Variant of VALUE: MenuActivity (X50 1.x menu, in sp); kept at today's size: its role is 30 % or more away
-         * (owner question) (36 px, regular 400)
+         * (open question) (36 px, regular 400)
          */
         public static final TextStyle VALUE_X50_CHOICE = new TextStyle(Type.T36, Weight.REGULAR);
         /** Variant of KEYBOARD: xml the enter key's label (36 px, regular 400) */
@@ -1700,7 +1700,7 @@ public final class Theme {
         @ThemeDimen public static final int W7 = 7;
         @ThemeDimen public static final int W8 = 8;
         @ThemeDimen public static final int W12 = 12;
-        /** The focus ring of Home and the quick menu (owner 2026-11-19, both themes). (= W3) */
+        /** The focus ring of Home and the quick menu (2026-11-19, both themes). (= W3) */
         @ThemeDimen public static final int FOCUS_RING = 3;
         /** The clear gap between the element and its focus ring. (= W3) */
         @ThemeDimen public static final int FOCUS_RING_GAP = 3;
@@ -3063,11 +3063,11 @@ public final class Theme {
         @ThemeMs public static final int SHOWCASE = 260;
         /** A hero page stays this long (Baymard 5 to 7 s for a titled picture, NN/g 3 words a second). (= MS8000) */
         @ThemeMs public static final int HERO_PAGE = 8000;
-        /** The hero page change: one cross fade of the picture (owner pick, ~800 ms ease in out). (= MS800) */
+        /** The hero page change: one cross fade of the picture (pick, ~800 ms ease in out). (= MS800) */
         @ThemeMs public static final int HERO_FADE = 800;
         /** How long one photo of the Gallery and Photos screensavers stays on screen, drifting slowly (Ken Burns). (= MS10000) */
         @ThemeMs public static final int PHOTO_SLOT = 10000;
-        /** The Gallery and Photos screensavers changing photo: one plain cross fade, as the hero (owner pick). (= MS800) */
+        /** The Gallery and Photos screensavers changing photo: one plain cross fade, as the hero (pick). (= MS800) */
         @ThemeMs public static final int PHOTO_FADE = 800;
         /** The shelf text going out within the hero fade. (= MS220) */
         @ThemeMs public static final int HERO_TEXT_OUT = 220;

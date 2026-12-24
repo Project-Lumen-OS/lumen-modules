@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<!-- Auto color space (apps/modules/auto-colorspace): the switch, the row of the input, the line Auto leaves under the switch -->
+<resources>
+    <string name="acs_name">Auto color space</string>
+    <string name="acs_note">The color space follows the label of the HDMI source, for SDR and HDR. Wait about 5 seconds after a source change. A color space you pick yourself turns Auto off for that picture mode.</string>
+    <string name="acs_in_name">Color space on this input</string>
+    <string name="acs_in_note">Auto follows the label of the source. Native (external 3D LUT): Auto never changes it, for a video processor or madVR that already maps to the native colors.</string>
+    <string name="acs_in_auto">Auto (source label)</string>
+    <string name="acs_in_native">Native (external 3D LUT)</string>
+    <string name="acs_fix_bt2020">Always BT.2020</string>
+    <string name="acs_fix_p3">Always DCI-P3</string>
+    <string name="acs_fix_bt709">Always BT.709</string>
+    <string name="acs_pick">Auto (%s)</string>
+</resources>

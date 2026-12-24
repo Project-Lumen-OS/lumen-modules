@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Waveform's own texts (its rows); the other languages beside it. The card's texts are
+     lumen-scopes'. -->
+<resources>
+    <string name="waveform_row">Waveform</string>
+    <string name="waveform_view_row">Waveform view</string>
+    <string name="waveform_luma">Luma</string>
+    <string name="waveform_parade">RGB parade</string>
+</resources>

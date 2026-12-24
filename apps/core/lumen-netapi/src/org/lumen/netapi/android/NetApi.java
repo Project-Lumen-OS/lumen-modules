@@ -25,8 +25,8 @@ import org.lumen.netapi.Projector;
 import org.lumen.netapi.Router;
 
 /**
- * The network control API on Android (docs/architecture/NETWORK_API.md) in its own app (apps/modules/netapi, updated by
- * the Store, owner 2026-12-12): the HTTP server on port 8070 and the mDNS service _lumen._tcp run while the app's menu
+ * The network control API on Android in its own app (netapi of lumen-modules, updated by
+ * the Store, 2026-12-12): the HTTP server on port 8070 and the mDNS service _lumen._tcp run while the app's menu
  * row "Network control (beta)" is on and the projector is awake (Lumen Core binds the app's service exactly then:
  * {@link #start} when bound, {@link #stop} when unbound). Turning the row off forgets every paired client; a sleep keeps
  * them. The server also hands out its own documentation (http://<projector>:8070/docs, the files of
@@ -107,7 +107,7 @@ public final class NetApi {
         HttpServer s = new HttpServer(new Router(p, pairing(sApp), pages(sApp)), HttpServer.PORT, (what, t) -> Log.w(TAG, what, t));
         sServer = s;
         Thread t = new Thread(() -> {
-            if (s.start()) advertise(p.info());
+            if (s.start()) advertise(p.info(), pairing(sApp).id());
         }, "netapi-start");
         t.setDaemon(true);
         t.start();
@@ -131,8 +131,11 @@ public final class NetApi {
         if (s != null) Log.i(TAG, "network control off");
     }
 
-    /** mDNS / DNS-SD: _lumen._tcp on the API port, TXT api, model and name. */
-    private static synchronized void advertise(Map<String, String> info) {
+    /**
+     * mDNS / DNS-SD: _lumen._tcp on the API port, TXT api, id (Pairing.id: random, never from the hardware), model and
+     * name. Only while the server runs (the row on, the projector awake): nothing is advertised otherwise.
+     */
+    private static synchronized void advertise(Map<String, String> info, String id) {
         NsdManager nsd = sApp.getSystemService(NsdManager.class);
         if (nsd == null || sServer == null || sNsd != null) return;
         NsdServiceInfo si = new NsdServiceInfo();
@@ -141,6 +144,7 @@ public final class NetApi {
         si.setServiceType(SERVICE_TYPE);
         si.setPort(HttpServer.PORT);
         si.setAttribute("api", Integer.toString(Router.API));
+        si.setAttribute("id", id);
         si.setAttribute("model", info.get("model"));
         si.setAttribute("name", info.get("name"));
         NsdManager.RegistrationListener l = new NsdManager.RegistrationListener() {

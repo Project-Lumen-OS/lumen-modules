@@ -5,8 +5,7 @@ import java.io.File
 import java.nio.file.FileSystems
 
 /**
- * The source tree of one module APK from its recipe (the module folder's app.layers), the same rules as the Lumen OS
- * build (tools/devices/assemble_app.py there) for what a module recipe may say:
+ * The source tree of one module APK from its recipe (the module folder's app.layers). What a recipe may say:
  *
  *   app NAME              the APK name (LumenModuleClipGuard)
  *   module NAME|PATH      a shared source module of this repository: apps/core/NAME, else vendors/<vendor>/modules/NAME

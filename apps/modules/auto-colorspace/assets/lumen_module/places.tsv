@@ -1,0 +1,5 @@
+# Where the Auto colour space rows stand (grammar: apps/core/lumen-module-api ModuleRows places): beside the stock colour
+# space row of the picture settings; a model without it: at the end of the Picture page. A Lumen Core that predates
+# places ignores this file.
+beside	autocs	picture.gamut
+beside	autocs_input	picture.gamut

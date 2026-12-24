@@ -3,19 +3,15 @@ package org.lumen.modules.build
 
 import java.io.File
 import java.nio.file.Files
-import java.util.zip.CRC32
 import java.util.zip.ZipEntry
-import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
 /**
- * One UNSIGNED module APK from an assembled tree, with the Android SDK's own tools and no Android Gradle Plugin (the
- * steps of the Lumen OS APK build, minus the signature):
+ * One UNSIGNED module APK from an assembled tree, with the Android SDK's own tools and no Android Gradle Plugin:
  *   aapt2 compile + link (android-34, min/target SDK 34, fonts stored) -> javac (-source/-target 17 against Android's
  *   own java.base as a --system image and android.jar) -> classes.jar in path order -> d8 (--min-api 34) -> the dex
  *   files stored -> zipalign.
- * A release build of the same sources is made and signed by the owner with the Lumen module key, off line; this one
- * proves the module builds and is what a reviewer installs nowhere (an unsigned APK does not install).
+ * The same sources give the same bytes on every computer, so a signed release can be compared with it (docs/architecture/LUMEN_STORE.md).
  */
 class ModuleApk(private val sdk: File, private val buildTools: String, private val platform: String,
                 private val javaHome: File, private val cache: File, private val hiddenList: File?,
@@ -78,43 +74,13 @@ class ModuleApk(private val sdk: File, private val buildTools: String, private v
         }
         if (File(tree, "lib").isDirectory) throw IllegalStateException("native libraries (lib/) are not supported in modules")
 
-        // 3) the dex files stored next to aapt2's entries, then zipalign
+        // 3) the classes behind the entries of aapt2, not compressed, then zipalign
         val joined = File(work, "joined.apk")
-        ZipFile(File(work, "base.apk")).use { z ->
-            ZipOutputStream(joined.outputStream().buffered()).use { out ->
-                for (e in z.entries().toList()) {
-                    val n = ZipEntry(e.name)
-                    val data = z.getInputStream(e).readBytes()
-                    if (e.method == ZipEntry.STORED) stored(n, data)
-                    n.time = e.time
-                    out.putNextEntry(n)
-                    out.write(data)
-                    out.closeEntry()
-                }
-                for (d in dex) {
-                    val data = d.readBytes()
-                    val n = ZipEntry(d.name)
-                    stored(n, data)
-                    n.timeLocal = java.time.LocalDateTime.of(1981, 1, 1, 1, 1, 2)
-                    out.putNextEntry(n)
-                    out.write(data)
-                    out.closeEntry()
-                }
-            }
-        }
+        joined.writeBytes(ApkArchive(File(work, "base.apk").readBytes()).with(dex.map { it.name to it.readBytes() }))
         apk.parentFile.mkdirs()
-        run(listOf(File(bt, "zipalign").path, "-p", "-f", "4", joined.path, apk.path))
-        run(listOf(File(bt, "zipalign").path, "-c", "-p", "4", apk.path))
+        run(listOf(File(bt, "zipalign").path, "-f", "4", joined.path, apk.path))
+        run(listOf(File(bt, "zipalign").path, "-c", "4", apk.path))
         log("${apk.name}: ${apk.length()} bytes (unsigned)")
-    }
-
-    private fun stored(e: ZipEntry, data: ByteArray) {
-        val crc = CRC32()
-        crc.update(data)
-        e.method = ZipEntry.STORED
-        e.size = data.size.toLong()
-        e.compressedSize = data.size.toLong()
-        e.crc = crc.value
     }
 
     /** Android's java.base (core-for-system-modules.jar) as a javac --system image, built once per JDK and platform. */

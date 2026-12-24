@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="acs_name">自動色空間</string>
+    <string name="acs_note">色空間は、SDR でも HDR でも HDMI 機器が示すラベルに従います。入力を切り替えたら約 5 秒お待ちください。ご自身で選んだ色空間は、その映像モードの自動を無効にします。</string>
+    <string name="acs_in_name">この入力の色空間</string>
+    <string name="acs_in_note">自動は機器のラベルに従います。ネイティブ（外部 3D LUT）：自動は変更しません。すでにネイティブの色で動作するビデオプロセッサーや madVR 向けです。</string>
+    <string name="acs_in_auto">自動（機器のラベル）</string>
+    <string name="acs_in_native">ネイティブ（外部 3D LUT）</string>
+    <string name="acs_fix_bt2020">常に BT.2020</string>
+    <string name="acs_fix_p3">常に DCI-P3</string>
+    <string name="acs_fix_bt709">常に BT.709</string>
+    <string name="acs_pick">自動（%s）</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="acs_name">Spazio colore automatico</string>
+    <string name="acs_note">Lo spazio colore segue l\'etichetta della sorgente HDMI, in SDR e in HDR. Dopo un cambio di sorgente attendi circa 5 secondi. Uno spazio colore scelto da te disattiva Auto per quella modalità immagine.</string>
+    <string name="acs_in_name">Spazio colore di questo ingresso</string>
+    <string name="acs_in_note">Auto segue l\'etichetta della sorgente. Nativa (LUT 3D esterna): Auto non la cambia mai, per un processore video o madVR che lavora già nei colori nativi.</string>
+    <string name="acs_in_auto">Auto (etichetta della sorgente)</string>
+    <string name="acs_in_native">Nativa (LUT 3D esterna)</string>
+    <string name="acs_fix_bt2020">Sempre BT.2020</string>
+    <string name="acs_fix_p3">Sempre DCI-P3</string>
+    <string name="acs_fix_bt709">Sempre BT.709</string>
+    <string name="acs_pick">Auto (%s)</string>
+</resources>

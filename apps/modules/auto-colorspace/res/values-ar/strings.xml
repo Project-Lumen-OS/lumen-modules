@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="acs_name">مساحة الألوان التلقائية</string>
+    <string name="acs_note">تتبع مساحة الألوان وسم مصدر HDMI، في SDR وHDR. انتظر نحو 5 ثوانٍ بعد تغيير المصدر. مساحة الألوان التي تختارها بنفسك توقف الوضع التلقائي لوضع الصورة هذا.</string>
+    <string name="acs_in_name">مساحة الألوان لهذا المدخل</string>
+    <string name="acs_in_note">يتبع الوضع التلقائي وسم المصدر. الأصلي (جدول 3D LUT خارجي): لا يغيّره الوضع التلقائي أبدًا، لمعالج فيديو أو madVR يعمل أصلًا بالألوان الأصلية.</string>
+    <string name="acs_in_auto">تلقائي (وسم المصدر)</string>
+    <string name="acs_in_native">الأصلي (جدول 3D LUT خارجي)</string>
+    <string name="acs_fix_bt2020">دائمًا BT.2020</string>
+    <string name="acs_fix_p3">دائمًا DCI-P3</string>
+    <string name="acs_fix_bt709">دائمًا BT.709</string>
+    <string name="acs_pick">تلقائي (%s)</string>
+</resources>

@@ -15,7 +15,7 @@ import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.CorePort;
 
 /**
- * The projector as the network API app sees it (apps/modules/netapi): every {@link Projector} call is one Lumen Core
+ * The projector as the network API app sees it (netapi of lumen-modules): every {@link Projector} call is one Lumen Core
  * operation (lumen-module-api CoreProtocol), answered in the projector app by the same menu engine the API used when it
  * ran there (lumen-menu MenuRemote): the menu's features, reads, writes, actions and screens (info, features, read,
  * set, run, open) and the remote's requests (capability control, API level 5). A Core that is not there or not ready
@@ -40,6 +40,18 @@ public final class CoreProjector implements Projector {
         for (int k = 0; k + 1 < kv.length; k += 2) a.put((String) kv[k], kv[k + 1]);
         return call(CoreProtocol.CAP_CONTROL + CoreProtocol.CAPABILITY_SEPARATOR + verb, a);
     }
+
+    /** Core's capability signal (lumen-core ReadingCaps, verb info); null when the unit has no reader. */
+    @Override public Map<String, Object> signal() {
+        Map<String, Object> r = call(CoreProtocol.CAP_SIGNAL + CoreProtocol.CAPABILITY_SEPARATOR + SIGNAL_INFO, null);
+        if (!CorePort.ok(r)) return null;
+        Map<String, Object> out = new LinkedHashMap<>(r);
+        out.remove(CoreProtocol.KEY_OK);
+        return out;
+    }
+
+    /** The verb of Core's signal capability. */
+    static final String SIGNAL_INFO = "info";
 
     @Override public Map<String, String> info() {
         Map<String, Object> r = call(CoreProtocol.OP_INFO, null);

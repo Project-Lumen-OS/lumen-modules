@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="acs_name">Auto-Farbraum</string>
+    <string name="acs_note">Der Farbraum folgt der Kennzeichnung der HDMI-Quelle, bei SDR und HDR. Nach einem Quellenwechsel etwa 5 Sekunden warten. Ein Farbraum, den Sie selbst wählen, schaltet Auto für diesen Bildmodus ab.</string>
+    <string name="acs_in_name">Farbraum an diesem Eingang</string>
+    <string name="acs_in_note">Auto folgt der Kennzeichnung der Quelle. Nativ (externe 3D-LUT): Auto ändert ihn nie, für einen Videoprozessor oder madVR, die bereits in den nativen Farben arbeiten.</string>
+    <string name="acs_in_auto">Auto (Kennzeichnung der Quelle)</string>
+    <string name="acs_in_native">Nativ (externe 3D-LUT)</string>
+    <string name="acs_fix_bt2020">Immer BT.2020</string>
+    <string name="acs_fix_p3">Immer DCI-P3</string>
+    <string name="acs_fix_bt709">Immer BT.709</string>
+    <string name="acs_pick">Auto (%s)</string>
+</resources>

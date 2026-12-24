@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="acs_name">Авто: колірний простір</string>
+    <string name="acs_note">Колірний простір іде за міткою джерела HDMI, для SDR і HDR. Після зміни джерела зачекайте близько 5 секунд. Колірний простір, вибраний вами вручну, вимикає Авто для цього режиму зображення.</string>
+    <string name="acs_in_name">Колірний простір на цьому вході</string>
+    <string name="acs_in_note">Авто іде за міткою джерела. Власний (зовнішній 3D LUT): Авто його ніколи не змінює, для відеопроцесора або madVR, які вже працюють у власних кольорах.</string>
+    <string name="acs_in_auto">Авто (мітка джерела)</string>
+    <string name="acs_in_native">Власний (зовнішній 3D LUT)</string>
+    <string name="acs_fix_bt2020">Завжди BT.2020</string>
+    <string name="acs_fix_p3">Завжди DCI-P3</string>
+    <string name="acs_fix_bt709">Завжди BT.709</string>
+    <string name="acs_pick">Авто (%s)</string>
+</resources>

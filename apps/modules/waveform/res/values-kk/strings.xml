@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<!-- Kazakh translation of res/values/strings.xml. -->
+<resources>
+    <string name="waveform_row">Осциллограф</string>
+    <string name="waveform_view_row">Осциллограф түрі</string>
+    <string name="waveform_luma">Жарықтық</string>
+    <string name="waveform_parade">RGB парады</string>
+</resources>

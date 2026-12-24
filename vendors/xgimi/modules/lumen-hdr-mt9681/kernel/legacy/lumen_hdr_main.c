@@ -31,7 +31,7 @@
 #include "lumen_hdr_curve.h"
 #include "lumen_hdr_pq.h"
 
-/* ---- mik.ko MI_DISP interface (prototypes and layouts from the stock mik.ko, see PROOF.md) ---- */
+/* ---- mik.ko MI_DISP interface (prototypes and layouts from the stock mik.ko) ---- */
 typedef u32 mi_handle_t;
 struct mi_disp_query { const char *name; };
 

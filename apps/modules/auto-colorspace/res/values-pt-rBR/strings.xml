@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="acs_name">Espaço de cor automático</string>
+    <string name="acs_note">O espaço de cor segue a etiqueta da fonte HDMI, em SDR e em HDR. Aguarde cerca de 5 segundos após trocar de fonte. Um espaço de cor escolhido por você desativa o Auto para esse modo de imagem.</string>
+    <string name="acs_in_name">Espaço de cor desta entrada</string>
+    <string name="acs_in_note">O Auto segue a etiqueta da fonte. Nativa (LUT 3D externa): o Auto nunca a altera, para um processador de vídeo ou madVR que já trabalha nas cores nativas.</string>
+    <string name="acs_in_auto">Auto (etiqueta da fonte)</string>
+    <string name="acs_in_native">Nativa (LUT 3D externa)</string>
+    <string name="acs_fix_bt2020">Sempre BT.2020</string>
+    <string name="acs_fix_p3">Sempre DCI-P3</string>
+    <string name="acs_fix_bt709">Sempre BT.709</string>
+    <string name="acs_pick">Auto (%s)</string>
+</resources>
