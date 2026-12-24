@@ -10,9 +10,10 @@
 
 ## Checklist
 
-- [ ] `./gradlew :<id>:assemble :<id>:hostTest :<id>:mutants` is green on my machine
+- [ ] `./gradlew :<id>:assemble :<id>:hostTest :<id>:mutants checkModules` is green on my machine
+- [ ] if `rows.tsv` or `places.tsv` changed: `checks/places.txt` is renewed (`./gradlew checkLumenOs -Pupdate`)
 - [ ] new behaviour has a host test in `test/run.sh`, and every rule it adds has a mutant in `test/mutate.sh`
-- [ ] the change stays inside the module folder (the SDK paths listed in `MIRROR.tsv` change in Lumen OS first)
+- [ ] the change stays inside the module folder (the SDK paths listed in `MIRROR.tsv` change in lumen-os first)
 - [ ] user texts in English and Russian (`res/values`, `res/values-ru`), no new permission without a reason below
 - [ ] no keys, tokens, serial numbers, IP addresses or personal data in the diff
 - [ ] I agree that my contribution is published under the licence of the module folder (LICENSE, NOTICE)

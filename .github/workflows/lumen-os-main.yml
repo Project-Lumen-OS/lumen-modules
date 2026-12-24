@@ -1,0 +1,39 @@
+name: with the newest lumen-os
+# Would the published modules still work with what is merged in lumen-os since the commit of MIRROR.tsv? Once a week, and by hand: the SDK of its main goes
+# into this checkout, then all modules are built and tested with it, and their rows are looked up in its menus. Nothing is committed. When it is red, either
+# lumen-os takes the change back or the modules follow it (CONTRIBUTING.md, "The SDK").
+"on":
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  modules:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'build-logic/build.gradle.kts') }}
+          restore-keys: downloads-
+      - name: Parts of the Android SDK
+        run: |
+          if [ ! -d "$ANDROID_HOME/platforms/android-34" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
+            printf 'y\n%.0s' {1..20} | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;36.0.0" > /dev/null
+          fi
+      - name: Take the SDK of main
+        run: |
+          JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain syncSdk -PlumenOsCommit=main
+          git diff --stat
+      - name: Build and test all modules with it
+        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue assemble check checkLumenOs

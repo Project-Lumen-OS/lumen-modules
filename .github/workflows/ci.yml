@@ -1,48 +1,109 @@
-# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# CI of the Lumen OS modules: every module APK builds (unsigned), every module's host test and mutation check run.
-# GitHub-hosted runners (free for a public repository); read-only token; no secrets, no signing key: release builds are
-# signed by the owner off line (CONTRIBUTING.md). A pull request from a fork runs after a maintainer approves it.
 name: ci
-on:
+# What every pull request and every commit of main is asked, on machines of GitHub: no secret, no key, a token that only reads. The packages are not signed.
+# A pull request from a fork runs after a maintainer has allowed it. main leaves its downloads in the cache, a pull request only reads them.
+# Started by hand, it runs the mutants of all modules.
+"on":
+  pull_request:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
 jobs:
   modules:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    env:
-      LUMEN_BUILD_TOOLS: "36.0.0"
-      LUMEN_PLATFORM: "android-34"
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: "21"
-          cache: gradle
-      - name: Android SDK parts
+      # The wrapper starts everything else, so its files are compared with these digests first. A new Gradle changes them here in the same commit.
+      - name: The wrapper is the known one
         run: |
-          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          [ -d "$ANDROID_HOME/platforms/$LUMEN_PLATFORM" ] && [ -d "$ANDROID_HOME/build-tools/$LUMEN_BUILD_TOOLS" ] \
-            || yes | "$SDKM" "platforms;$LUMEN_PLATFORM" "build-tools;$LUMEN_BUILD_TOOLS" > /dev/null
-      - name: Build every module (unsigned)
-        run: ./gradlew --no-daemon --console=plain assemble
-      - name: Host tests
-        run: ./gradlew --no-daemon --console=plain check
-      - name: Mutation checks
-        run: ./gradlew --no-daemon --console=plain mutants
-      - name: Unsigned APKs
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+          sha256sum --check --strict <<'END'
+          238e777fcddd7e34f9708186085def2abd6e08e658505b38718d79d74c21abd5  gradle/wrapper/gradle-wrapper.jar
+          e81b90975868be2513ca00d6a5a01303a406a5cb01a306210b887e983e4b17ae  gradle/wrapper/gradle-wrapper.properties
+          a5a5c199ba02189ae8c46a334223371a20599d9c298ef65e7540ede4a3f72d59  gradlew
+          END
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        id: downloads
         with:
-          name: unsigned-apks
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'build-logic/build.gradle.kts') }}
+          restore-keys: downloads-
+      - name: Parts of the Android SDK
+        run: |
+          if [ ! -d "$ANDROID_HOME/platforms/android-34" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
+            printf 'y\n%.0s' {1..20} | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;36.0.0" > /dev/null
+          fi
+      - name: Build all modules and run their tests
+        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue assemble check
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: unsigned-packages
           path: build/apks/*.apk
-          retention-days: 7
+          retention-days: 14
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: github.event_name == 'push' && steps.downloads.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: ${{ steps.downloads.outputs.cache-primary-key }}
+
+  lumen-os:
+    # The copy of the SDK is the one of the commit in MIRROR.tsv, and every row of a module finds its place in the menu of every model there.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'build-logic/build.gradle.kts') }}
+          restore-keys: downloads-
+      - name: SDK, menus and the rules of the Store
+        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue checkSdk checkLumenOs
+
+  mutants:
+    # Breaks a module on purpose and asks whether its test sees it: the modules that the change touches, or all of them if it is started by hand.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'build-logic/build.gradle.kts') }}
+          restore-keys: downloads-
+      - name: Mutants
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          tasks=(mutants)
+          if [ -n "$BASE" ]; then
+            touched=$(git diff --name-only "$BASE...HEAD" -- apps/modules)
+            tasks=()
+            for id in $(cut -d/ -f3 <<<"$touched" | grep -xE '[a-z0-9-]+' | sort -u); do
+              if [ -f "apps/modules/$id/app.layers" ]; then tasks+=(":$id:mutants"); fi
+            done
+            if [ ${#tasks[@]} -eq 0 ]; then echo "The change touches no module."; exit 0; fi
+          fi
+          JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue "${tasks[@]}"

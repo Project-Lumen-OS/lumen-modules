@@ -16,7 +16,7 @@ Things we want to hear about:
 ## How modules are trusted
 
 - Projectors install only modules from the signed Lumen Store catalog, signed with the Lumen module key. That key
-  never leaves the owner's computer; it is not in this repository and not in CI. CI builds unsigned APKs only.
+  stays on a computer that is only for signing; it is not in this repository and not in CI. CI builds unsigned APKs only.
 - Every module talks to the projector only through Lumen Core (`docs/architecture/LUMEN_CORE_API.md`). Core checks
   the caller's signature on every call, owns the hardware access and the safety limits, and puts everything back
   when a module stops or dies.
