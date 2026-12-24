@@ -845,7 +845,7 @@ public final class AutoColorSpaceTest {
     }
 
     static void protocol() {
-        ok("Core API level 12", CoreProtocol.API == 12);
+        ok("Core API level 12 or later", CoreProtocol.API >= 12);
         ok("colorspace capability and verbs", "colorspace".equals(CoreProtocol.CAP_COLOR_SPACE) && "info".equals(CoreProtocol.COLORSPACE_INFO)
                 && "set".equals(CoreProtocol.COLORSPACE_SET) && "auto".equals(CoreProtocol.COLORSPACE_AUTO)
                 && "switchable".equals(CoreProtocol.KEY_SWITCHABLE));

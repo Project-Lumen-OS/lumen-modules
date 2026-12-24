@@ -1,0 +1,4 @@
+# Where the Picture HUD row stands (grammar: apps/core/lumen-module-api ModuleRows places): where the row of the menu was,
+# in the professional settings after super resolution or noise reduction, and at the end of the Picture page of a model
+# that has neither.
+beside	picture_hud	picture.super_res	picture.noise

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Picture HUD (org.lumen.module.picturehud, apps/modules/picture-hud): one thin line at the top of the picture as a Lumen
+  Store module, free: the signal type and, where the projector can tell them, the average picture level and P99.5 of the
+  frame on screen and the light level. Its row (assets/lumen_module/rows.tsv) stands in the professional settings, is off
+  by default and may go on the quick menu or a remote key. While it is on and Android is awake Lumen Core binds this
+  module's service, which reads the signal and Core's analysis feed and gives Core the line (Core API level 13). Core owns
+  the capture, the window, the pace and the kill switch; the module writes no picture, light or DBLE setting.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lumen.module.picturehud"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+
+    <uses-permission android:name="org.lumen.permission.CORE" />
+
+    <!-- Lumen Core is found by its provider -->
+    <queries>
+        <provider android:authorities="org.lumen.core" />
+    </queries>
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <application
+        android:label="@string/picture_hud_row"
+        android:allowBackup="false"
+        android:supportsRtl="true">
+        <!-- bound by Lumen Core (only this image's platform-signed apps hold MODULE_HOST) while the row is on -->
+        <service
+            android:name=".PictureHudService"
+            android:exported="true"
+            android:permission="org.lumen.permission.MODULE_HOST">
+            <intent-filter>
+                <action android:name="org.lumen.module.action.RUN" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

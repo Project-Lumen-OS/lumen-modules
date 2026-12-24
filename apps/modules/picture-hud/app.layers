@@ -1,0 +1,8 @@
+# Recipe of the Lumen Store module Picture HUD (apps/modules/picture-hud): one thin line at the top of the picture with the
+# signal type, the frame's average picture level and P99.5 and the light level, drawn by Lumen Core with the fields of
+# the other modules behind it (Core API level 13, hud.line). The protocol names come from lumen-module-api. Free, public
+# source; signed by the Lumen module key.
+app       LumenModulePictureHud
+module    lumen-module-api
+top       apps/modules/picture-hud
+skip      build/ store/ test/ tools/ *.apk CHANGES*.md CHANGELOG.md README*.md .DS_Store app.layers

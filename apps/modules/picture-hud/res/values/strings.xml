@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<!-- Picture HUD's own text, its row. The line itself has the names of signals and measures, the same in every language. -->
+<resources>
+    <string name="picture_hud_row">Picture HUD</string>
+</resources>
