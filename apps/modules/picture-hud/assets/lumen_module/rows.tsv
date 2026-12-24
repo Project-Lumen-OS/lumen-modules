@@ -1,0 +1,8 @@
+# Picture HUD (apps/modules/picture-hud): the switch of the line (grammar: apps/core/lumen-module-api ModuleRows). A Lumen
+# addition, so off until the user turns it on; it may go on the quick menu or a remote key. Core binds the run service
+# while it is on and Android is awake. Lumen Core gives the row the value of the menu row that it was before (HudHandover:
+# the package and the id of the row are its address there).
+row	picture	picture_hud	toggle	picture_hud_row
+default	picture_hud	off
+pin	picture_hud	quick	keys
+run	picture_hud

@@ -1,0 +1,22 @@
+{
+  "tagline": {
+    "en": "The signal, the picture level and the light in one thin line.",
+    "ru": "Сигнал, уровень яркости кадра и свет в одной тонкой строке."
+  },
+  "features": {
+    "en": [
+      "A line at the top of the picture names the signal: SDR, HDR10, HDR10+, HLG, Dolby Vision or HDR Vivid.",
+      "X50 Ultra, X50 Ultra Max, TITAN Noir, RS30, MIRA 4K, MIRA 4K Pro and AURA 3 Max also show the average picture level (APL) and P99.5 of the frame on screen and the light level.",
+      "Full frame to black and Dynamic laser add their own state to the line.",
+      "The line hides while a menu is open. It only reads and never changes a picture or light setting.",
+      "Off until you turn it on in the professional settings. The row can go on the quick menu and on a remote key."
+    ],
+    "ru": [
+      "Строка вверху кадра называет сигнал: SDR, HDR10, HDR10+, HLG, Dolby Vision или HDR Vivid.",
+      "X50 Ultra, X50 Ultra Max, TITAN Noir, RS30, MIRA 4K, MIRA 4K Pro и AURA 3 Max показывают ещё средний уровень яркости (APL) и P99.5 текущего кадра и уровень света.",
+      "«Гасить свет на чёрном кадре» и «Динамический лазер» добавляют в строку своё состояние.",
+      "Строка скрывается, пока открыто меню. Она только читает и никогда не меняет настройки картинки или света.",
+      "Выключена, пока вы не включите её в профессиональных настройках. Строку можно вынести в быстрое меню и на кнопку пульта."
+    ]
+  }
+}

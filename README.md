@@ -24,6 +24,7 @@ The last column is the oldest level of Lumen Core that has what the module asks 
 | [`modes3d`](apps/modules/modes3d) | 3D: the 3D modes of a projector whose own menu hides them | 6 |
 | [`netapi`](apps/modules/netapi) | Network control: the projector's control API on the local network | 5 |
 | [`picture-brightness`](apps/modules/picture-brightness) | Brightness meter: the light of the picture as a histogram in nits | 9 |
+| [`picture-hud`](apps/modules/picture-hud) | Picture HUD: one thin line with the signal, the average picture level and the light | 13 |
 | [`soundinfo`](apps/modules/soundinfo) | Sound info: format, channels and Atmos objects of a film that Kodi plays | 9 |
 | [`vectorscope`](apps/modules/vectorscope) | Vectorscope: the colors of the picture as a scope | 9 |
 | [`waveform`](apps/modules/waveform) | Waveform: the brightness of the picture as a scope, or an RGB parade | 9 |
