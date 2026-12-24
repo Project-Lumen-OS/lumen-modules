@@ -10,18 +10,22 @@ Licensing of this repository:
     SPDX identifier LicenseRef-PolyForm-Noncommercial-1.0.0. Its source files say so on one of their first lines.
   - Files written by other people keep their own licences, and a module that ports someone else's code stays
     under that code's licence as a whole. THIRD_PARTY_NOTICES.md lists every such part: ClipGuard
-    (apps/modules/clipguard, GPL-3.0, its LICENSE and NOTICE), the Lumen HDR kernel module (GPL-2.0, its
-    kernel/LICENSE), Material Symbols icons (Apache-2.0, LICENSES/Apache-2.0.txt), the Gradle wrapper
-    (Apache-2.0) and the Inter typeface (SIL Open Font License 1.1).
+    (apps/modules/clipguard, GPL-3.0, its LICENSE and NOTICE), the EDID decoder ported from edid-decode
+    (apps/modules/edid-info, MIT), the readers of Sound info ported from Skrin and the truehd crate
+    (apps/modules/soundinfo, MIT and Apache-2.0), the Lumen HDR kernel module (GPL-2.0, its kernel/LICENSE),
+    Material Symbols icons (Apache-2.0, LICENSES/Apache-2.0.txt), the Gradle wrapper (Apache-2.0) and the
+    Inter typeface (SIL Open Font License 1.1).
   - Contributions keep the licence of the folder they change (CONTRIBUTING.md); CONTRIBUTORS.md names the
-    contributors.
+    contributors. HDMI-CEC Inspector 2.1.0a and HDMI Edid Center 2.1.0a, the pages of apps/modules/cec-tools
+    and apps/modules/edid-info, are the work of a contributor under the licence above:
+    Copyright (c) 2026 Avalones
   - From 26 November 2026 on, this licence covers the whole repository, its earlier commits and
     releases included, in every copy given out. Copies obtained under the Apache License 2.0 before
     that day keep the rights that licence gave.
   - The names "Lumen OS", "Lumen OS Live" and the Lumen logo: TRADEMARKS.md.
 
 What this repository does not contain:
-  - Signing keys. Module releases are signed by Kamal Muradov off line with the Lumen module key.
+  - Signing keys. Kamal Muradov signs the releases with the Lumen module key on a computer that is only for that.
   - Built kernel modules (.ko). The Lumen HDR module's kernel module is built from the GPL-2.0 source in
     vendors/xgimi/modules/lumen-hdr-mt9681/kernel and ships only inside the signed APK.
   - XGIMI or MediaTek files.

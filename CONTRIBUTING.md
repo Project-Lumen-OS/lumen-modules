@@ -1,91 +1,70 @@
-# Contributing to the Lumen OS modules
+# How to change a module or add one
 
-Thank you for helping. This repository holds the free Lumen Store modules, the module SDK and the Lumen Core API
-documentation. Anyone may propose a change by pull request; the owner of Lumen OS reviews it, merges it, and builds and
-signs the release that reaches projectors.
+Anybody can. For a new module or a large change open an issue first, so that nobody works in vain. Questions: [Discord](https://discord.gg/9sTYayZhs4).
 
-## How a change reaches projectors
+## The way into the Store
 
-1. You open a pull request here. CI builds every module (unsigned), runs every module's host test and mutation check.
-   A first-time contributor's CI run starts after a maintainer approves it.
-2. The owner reviews the change. Changes that touch the light, the picture, HDMI or audio get a look on a real
-   projector before they ship.
-3. After the merge, Lumen OS takes the module from this repository (its source tree pins a commit of this one) and
-   builds the release APK.
-4. The owner signs the APK with the Lumen module key on his own computer, off line. The key is never in this
-   repository, never in CI and never on a server. Only modules signed with it install from the Lumen Store.
-5. The signed APK goes into the Lumen Store catalog (`docs/architecture/LUMEN_STORE.md`, "Catalog"), together with the
-   Lumen OS beta that needs it when the module needs a newer Lumen Core.
+1. **Pull request.** Fork the repository, make a branch, change it, run the tests (below), send it.
+2. **Checks.** GitHub builds all modules, runs their tests and compares the SDK. It asks for every row whether it finds its place in the menu of every model, and it runs the mutants of the modules that you touched. If this is your first change here, that starts after a maintainer has allowed it.
+3. **Review.** The owner of Lumen OS reads every change before it is merged. What touches light, picture, HDMI or sound he tries on a projector.
+4. **Release.** He builds the package from the merged commit, signs it with the module key on a computer that is only for signing, and adds the version to the catalog of the Store, which is signed too.
+5. **The Store** shows the module or its new version on the projectors that it is for, without a new Lumen OS. A user installs an update himself. If a module needs a newer Lumen Core, the Store offers that first: Core comes through the Store as well.
 
-The module's Store page may name you as its author or co-author.
+**Not automatic yet:** step 4 is work by hand. So a merged change is not in the Store at once, and nobody but the owner can publish. No key is in this repository or in its checks.
 
-## Make a module
+## What the Store asks of a module
 
-Start from `template/module` (its README says what to rename). A module is a folder `apps/modules/<id>`:
+- **Everything goes through Lumen Core.** No interface of the manufacturer, no root, no system setting, no permission that only system apps get. What Core offers, and since which level: [LUMEN_CORE_API.md](docs/architecture/LUMEN_CORE_API.md). If something is missing, say so in an issue: Core learns it first.
+- **Core has the hardware and the way back.** It keeps the limits and restores what a module has changed when that stops, crashes or is removed. Do not build a second way back.
+- **One package for all models.** No name of a model in the code. Ask Core what the projector has (`info`, `caps`) and hide what is missing.
+- **Off at first**, if it changes picture, light or sound, and its texts say what it changes.
+- **No network** if the module is not about it. Nothing listens before the user has turned it on, and nothing leaves the projector that the page of the module does not name.
+- **Texts in English and Russian**, short and plain, for a television. More languages are welcome. If you do not know one, leave it out: the English text is shown.
+- **Tests**: each rule of the module in `test/run.sh`, on a computer and without Android, and a mutant for it in `test/mutate.sh`.
+- **A picture and a text for the Store**, sooner or later: `store/art.png` (1152 x 384, at most 256 KiB) with its drawing `store/art.svg`, without words, and `store/about.json`.
+- **It is free**, and you may give it away: your own work, or work of others with a licence that allows it and is named in the module.
 
-| path | what |
-|---|---|
-| `AndroidManifest.xml` | package `org.lumen.module.<id>`, permission `org.lumen.permission.CORE`, a `<queries>` entry for the provider `org.lumen.core`; screens the menu opens are guarded by `org.lumen.permission.MODULE_HOST`; min and target SDK 34 |
-| `app.layers` | the recipe: `app LumenModule<Name>`, `top apps/modules/<id>`, the shared modules and files it takes, `skip` lines |
-| `assets/lumen_module/rows.tsv` | the module's own menu rows (format: `apps/core/lumen-module-api/src/org/lumen/moduleapi/ModuleRows.java`) |
-| `src/org/lumen/module/<id>/` | Java sources (Java 17 language level, Android API 34, no Kotlin, no external libraries) |
-| `res/values/`, `res/values-ru/` | the texts, English and Russian at least; string names carry the module's prefix |
-| `store/art.png`, `store/art.svg` | the Store picture |
-| `test/run.sh` | the host test: the module's rules in plain Java, run without Android |
-| `test/mutate.sh` | the mutation check: each rule the test pins, broken once; the test must go red for every mutant |
-| `CHANGELOG.md`, `README.md` | optional |
-| `LICENSE`, `NOTICE` | only when the module carries code under another licence (ClipGuard: GPL-3.0) |
-
-Rules that keep modules safe and small:
-
-- **Everything goes through Lumen Core.** A module never calls the projector's vendor services, never writes system
-  settings, never needs root, never asks for a privileged permission. What Core offers, and since which API level:
-  `docs/architecture/LUMEN_CORE_API.md` and `LUMEN_CORE_API_REF.md`. A module that needs something Core does not offer
-  says so in its pull request: Core grows in Lumen OS first.
-- **Core is the only one who touches the hardware.** Core keeps the safety limits and the kill switch: when your module
-  stops, crashes or is removed, Core restores what it changed. Do not build your own fallback around that.
-- **Plain Java, public Android SDK only.** `build-logic/hidden-api.txt` lists the few framework calls the shared
-  libraries make; a module's own code needs none.
-- **Off by default, the stock behaviour first.** A module that changes the picture, the light or the sound starts off
-  (its row's default), and its texts say plainly what it changes.
-- **No network unless the module is about the network.** Nothing listens on the network unless the user turned it
-  on, nothing is sent off the projector that the module page does not mention.
-- **One APK for every model.** No model names in code; ask Core what the projector has (`info`, `caps`).
-- **Tests.** Every rule has a host test in `test/run.sh` and a mutant in `test/mutate.sh`; CI runs both.
-
-Build and test locally:
+## From a clone to a pull request
 
 ```sh
-./gradlew :<id>:assemble :<id>:hostTest :<id>:mutants
+git clone https://github.com/<you>/lumen-modules.git && cd lumen-modules
+export ANDROID_HOME=~/Android/Sdk      # platforms;android-34 and build-tools;36.0.0
+cp -r template/module apps/modules/scene-light     # rename in it what its README says, or change a module that is there
+./gradlew :scene-light:assemble :scene-light:hostTest :scene-light:mutants checkModules
+./gradlew checkLumenOs -Pupdate        # only if rows.tsv or places.tsv is new or changed
+git switch -c scene-light && git add -A && git commit && git push -u origin scene-light
 ```
 
-You need JDK 21 and an Android SDK with `platforms;android-34` and `build-tools;36.0.0` (`ANDROID_HOME`). You cannot
-install the unsigned APK on a Lumen OS projector; the owner tries the change on his.
+[template/module/README.md](template/module/README.md) says what to rename. `checkModules` reads all modules and names what the menu or the Store would refuse. `checkLumenOs` fetches lumen-os at the commit of `MIRROR.tsv` (25 MB, once) and writes `checks/places.txt`, where each row stands on each model. Look at the difference: it is what users will see.
 
-## Change an existing module
+One module and one purpose for each pull request. Say on which projector you tried it, or that you could not. You cannot install the package on a projector with Lumen OS, because only the key of the Store counts there. The owner does that for you.
 
-Keep the pull request to one module and one purpose. Say which models and which Lumen OS version you tried it on, or
-that you did not. Translations: change the English and Russian texts; the other languages of a module follow in Lumen
-OS.
+## The files of a module
 
-## The SDK, the shared libraries and the documents
+| file | what |
+|---|---|
+| `AndroidManifest.xml` | package `org.lumen.module.<name>`, the permission `org.lumen.permission.CORE`, a query for the provider `org.lumen.core`. A screen that the menu opens has `org.lumen.permission.MODULE_HOST`. A new release has a higher `versionCode` |
+| `app.layers` | the recipe: the name of the app, the shared modules and files that it takes, its own folder |
+| `assets/lumen_module/rows.tsv` | its rows in the menu |
+| `assets/lumen_module/places.tsv` | beside which rows of the projector they stand, if not at the end of the page |
+| `src`, `res` | Java 17 against the public SDK of Android 14, and the texts. No library from outside |
+| `store` | picture and text for the Store |
+| `test` | its tests |
+| `CHANGELOG.md` | what is new, in words for users |
+| `LICENSE`, `NOTICE` | only if the module has another licence than this repository |
 
-Everything that `MIRROR.tsv` lists (the module API, the shared libraries, Core's classes the tests run against, the
-documents under `docs/architecture/`) is a copy of the Lumen OS source tree. Lumen OS owns it: a pull request that
-changes those paths is welcome as a proposal, the owner makes the change in Lumen OS and the next copy brings it here.
-Only `apps/modules/` and the files of this repository itself (build, CI, these documents, `template/`) change here
-directly.
+## The SDK
 
-## Licence of contributions
+What `MIRROR.tsv` lists is a copy of [lumen-os](https://github.com/Project-Lumen-OS/lumen-os) at the commit that stands there. `./gradlew checkSdk` is red when a file of it differs. A change goes one way:
 
-By opening a pull request you agree that your contribution is published under the licence of the folder it changes:
-the PolyForm Noncommercial License 1.0.0 of this repository (`LICENSE`), or the folder's own licence where it has one
-(`apps/modules/clipguard`: GPL-3.0; the Lumen HDR kernel module: GPL-2.0). Code you take from elsewhere must come with
-a licence that allows that, and its author is named in the module's `NOTICE`. New contributors are listed in
-`CONTRIBUTORS.md`.
+1. It is merged in lumen-os.
+2. `./gradlew syncSdk -PlumenOsCommit=main` here writes the copy anew and names the commit. `-PlumenOs=<checkout>` takes your own checkout instead, to try a change of both.
+3. `./gradlew assemble check checkLumenOs`, and a pull request with the result.
 
-## Commits
+Every week a run on GitHub does steps 2 and 3 without a commit. When it is red, something in lumen-os would break a module that is published, and one of the two has to change.
 
-English commit messages that say what the user gets ("ClipGuard: DBLE comes back two frames earlier after a cut"), one
-topic per commit. No generated code without review, no binaries, no APKs, no keys, no personal data (serial numbers,
-IP addresses, logs of someone's projector).
+## Commits and licence
+
+Write plain English: one line that says what changes for the user, and why, if that is not clear by itself. No built files, keys, serial numbers, addresses or logs of somebody's projector.
+
+Your contribution is published under the licence of the folder that it changes: the [PolyForm Noncommercial License 1.0.0](LICENSE), or the one that the folder has (`clipguard`: GPL-3.0, the kernel module of `lumen-hdr`: GPL-2.0). [CONTRIBUTORS.md](CONTRIBUTORS.md) names you, and the page in the Store can name you as the author.

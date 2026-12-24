@@ -1,59 +1,57 @@
 # Lumen OS modules
 
-The source of the free add-ons of [Lumen OS](https://github.com/Project-Lumen-OS/lumen-os), the firmware for XGIMI
-projectors: every module the Lumen Store offers for free, the module SDK they are built with, and the documentation of
-Lumen Core, the part of Lumen OS a module talks to.
+The modules of Lumen Store, the add-ons for [Lumen OS](https://github.com/Project-Lumen-OS/lumen-os), the firmware for XGIMI projectors. This is their only home: all of them are here, with their tests, and all of them are free. You can change one or add your own.
 
-A module is a plain Android app. It never touches the projector's hardware itself: it asks **Lumen Core** (inside every
-Lumen OS image) through a small, versioned API, and Core owns the hardware access, the safety limits and the kill
-switch (when a module stops or dies, Core puts everything back). One APK serves every model; a module adds its own rows
-to the projector menu next to the stock rows they extend.
+An image of Lumen OS has Lumen Store and Lumen Core and no module. The Store installs and renews the modules, on the image that a projector already has. A module never touches the hardware: it asks **Lumen Core**, which owns the access, keeps the limits and puts everything back when a module stops. So one package serves every model, and its rows stand in the menu of the projector beside the rows that they belong to.
 
 ## Modules
 
-| folder | what it does |
-|---|---|
-| [`apps/modules/black-frame`](apps/modules/black-frame) | Full frame to black: turns the light off on black frames |
-| [`apps/modules/dynamic-light`](apps/modules/dynamic-light) | Dynamic laser: light that follows the picture |
-| [`apps/modules/clipguard`](apps/modules/clipguard) | ClipGuard by FenceMan: DBLE off when highlights would clip (GPL-3.0) |
-| [`apps/modules/mcpcm`](apps/modules/mcpcm) | Multichannel audio from HDMI: 5.1 / 7.1 PCM for an eARC receiver |
-| [`apps/modules/modes3d`](apps/modules/modes3d) | 3D on models whose stock menu hides it |
-| [`apps/modules/auto3d`](apps/modules/auto3d) | Auto 3D: the 3D mode from the HDMI signal |
-| [`apps/modules/lumen-hdr`](apps/modules/lumen-hdr) | Lumen HDR: Lumen's HDR10 tone curve (its kernel module: GPL-2.0) |
-| [`apps/modules/netapi`](apps/modules/netapi) | Network control: the projector's local control API |
-| [`apps/modules/core-check`](apps/modules/core-check) | Core check: a developer screen with what Core tells a module |
+The last column is the oldest level of Lumen Core that has what the module asks for. The Store can bring a newer Core as well.
 
-Each folder has the module's code, its recipe (`app.layers`), its menu rows (`assets/lumen_module/rows.tsv`), its
-Store picture (`store/`) and its tests (`test/`).
+| module | what it does | Core API |
+|---|---|---|
+| [`auto3d`](apps/modules/auto3d) | Auto 3D: the 3D mode follows what the HDMI source says about its signal | 6 |
+| [`auto-colorspace`](apps/modules/auto-colorspace) | Auto color space: BT.2020 or BT.709 as the HDMI source labels it, with a choice for each input | 12 |
+| [`black-frame`](apps/modules/black-frame) | Turn off light on black frames: the light goes off while the picture is black | 4 |
+| [`cec-tools`](apps/modules/cec-tools) | CEC tools: HDMI-CEC Inspector by Avalones on a page of the projector, for testers | 8 |
+| [`clipguard`](apps/modules/clipguard) | ClipGuard by FenceMan: the projector's dynamic black (DBLE) is off when highlights would clip. GPL-3.0 | 1 |
+| [`core-check`](apps/modules/core-check) | Core check: a screen for developers with what Lumen Core tells a module | 4 |
+| [`dv-input`](apps/modules/dv-input) | Dolby Vision on or off for each HDMI input, and its black level (level 11) | 10 |
+| [`dynamic-light`](apps/modules/dynamic-light) | Dynamic laser: the light follows the picture | 4 |
+| [`edid-info`](apps/modules/edid-info) | EDID info: HDMI Edid Center by Avalones on a page of the projector, read only, for testers | 8 |
+| [`lumen-hdr`](apps/modules/lumen-hdr) | Lumen HDR: a tone curve of our own for HDR10. Its kernel module is GPL-2.0 | 7 |
+| [`mcpcm`](apps/modules/mcpcm) | Multichannel audio from HDMI: 5.1 or 7.1 PCM for an eARC receiver | 3 |
+| [`modes3d`](apps/modules/modes3d) | 3D: the 3D modes of a projector whose own menu hides them | 6 |
+| [`netapi`](apps/modules/netapi) | Network control: the projector's control API on the local network | 5 |
+| [`picture-brightness`](apps/modules/picture-brightness) | Brightness meter: the light of the picture as a histogram in nits | 9 |
+| [`soundinfo`](apps/modules/soundinfo) | Sound info: format, channels and Atmos objects of a film that Kodi plays | 9 |
+| [`vectorscope`](apps/modules/vectorscope) | Vectorscope: the colors of the picture as a scope | 9 |
+| [`waveform`](apps/modules/waveform) | Waveform: the brightness of the picture as a scope, or an RGB parade | 9 |
+
+## Build and test
+
+You need Linux or macOS, JDK 21, Python 3 and an Android SDK with `platforms;android-34` and `build-tools;36.0.0` (`ANDROID_HOME`). Nothing else has to be cloned.
+
+```sh
+git clone https://github.com/Project-Lumen-OS/lumen-modules.git && cd lumen-modules
+./gradlew :waveform:assemble          # one module: build/apks/waveform.apk
+./gradlew assemble check              # all of them, with their tests
+./gradlew :clipguard:mutants          # breaks the module on purpose and asks whether its test sees it
+```
+
+The packages are not signed, so a projector does not install them. The same sources give the same bytes on every computer with Linux and these tools.
 
 ## What else is here
 
-- `apps/core/lumen-module-api`: the module SDK, the protocol and client of Lumen Core and the menu row format.
-- The shared libraries a module recipe may take (`apps/core/lumen-ui`, `lumen-icons`, `lumen-common-strings`, ...),
-  and Core's own classes that the module tests run against. These are copied from Lumen OS (list: `MIRROR.tsv`).
-- `docs/architecture/LUMEN_CORE_API.md` and `LUMEN_CORE_API_REF.md`: what Core offers, level by level.
-- `docs/architecture/LUMEN_STORE.md`: how the Store, its signed catalog and its module rows work.
-- `template/module`: a minimal module to start from.
+| folder | what is in it |
+|---|---|
+| `template/module` | a small module to start from |
+| `apps/core`, `vendors`, `docs/architecture/LUMEN_CORE_API*.md` | the SDK: the way to Lumen Core, the shared libraries, what Core offers. A copy out of lumen-os, `MIRROR.tsv` names the commit |
+| `checks` | what the menu and the Store ask of every module |
+| `docs/architecture/LUMEN_STORE.md` | how the Store, its catalog and the rows of a module work |
+| `tools/hosted/lumen-decoder` | a web page that reads an EDID or a CEC log with the decoders of `edid-info` and `cec-tools` |
 
-## Build
-
-You need JDK 21 and an Android SDK with `platforms;android-34` and `build-tools;36.0.0` (`ANDROID_HOME` set).
-
-```sh
-./gradlew assemble                    # every module, unsigned APKs in build/apks/
-./gradlew check                       # every module's host test (test/run.sh)
-./gradlew mutants                     # every module's mutation check (test/mutate.sh)
-./gradlew :clipguard:assemble :clipguard:hostTest   # one module
-```
-
-The APKs built here are unsigned: they show that a module builds, they do not install. A projector installs only
-modules from the Lumen Store, signed with the Lumen module key. The owner builds and signs each release himself, off
-line; the key is never in this repository or in CI.
-
-## Contributing
-
-Pull requests are welcome: a fix, a new rule, a new module. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Security
-problems: [SECURITY.md](SECURITY.md).
+[CONTRIBUTING.md](CONTRIBUTING.md) says how a module gets from your computer into the Store. Security problems: [SECURITY.md](SECURITY.md).
 
 ## License
 
@@ -70,7 +68,7 @@ The Lumen OS module repository is the work of Kamal Muradov. Its own code is und
 This licence covers the whole repository, its earlier versions included. Copies obtained under the Apache License
 2.0 before 26 November 2026 keep the rights that licence gave.
 
-Parts written by other people keep their own licences (GPL 3.0 for ClipGuard, GPL 2.0 for the Lumen HDR kernel module, Apache 2.0, OFL): [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The name and the logo: [TRADEMARKS.md](TRADEMARKS.md).
+Parts written by other people keep their own licences (GPL 3.0 for ClipGuard, GPL 2.0 for the Lumen HDR kernel module, MIT, Apache 2.0, OFL): [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The name and the logo: [TRADEMARKS.md](TRADEMARKS.md).
 
 This is a short summary. The licence text in [LICENSE](LICENSE) is what counts.
 <!-- licence:end -->
