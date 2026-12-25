@@ -115,6 +115,9 @@ public final class Memory {
 
     int slotCount() { return slots.size(); }
 
+    /** No value of the user's to give back and no choice of an input. */
+    boolean empty() { return slots.isEmpty() && inputs.isEmpty(); }
+
     // ---- storage: "1.movie.2=bt709:bt2020;..." , "movie,standard", "1=native_ext,3=bt709"
     private void load() {
         try {

@@ -218,9 +218,10 @@ public final class AutoColorSpace {
         return new Plan(manual, "give back", slot, null);
     }
 
-    /** Switched off (the row, the module going away): the slot on screen gets its value back now. */
+    /** The switch is off: the slot on screen gets its value back now, when Auto had replaced it. */
     public synchronized Plan giveBack(Seen s, long now) {
         if (s == null || s.port <= 0 || !s.present || s.mode == null || s.value == null || s.hdr < 0) return Plan.NONE.why("not read");
+        if (s.game || Boolean.FALSE.equals(s.switchable)) return Plan.NONE.why("not now");       // a later check of the slot
         String slot = Memory.slot(s.port, s.mode, s.hdr);
         wroteEpoch = -1;                                              // the user's own act: not one of the event's writes
         return restore(s, slot, memory.owned(slot), now);

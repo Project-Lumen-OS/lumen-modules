@@ -53,8 +53,10 @@ the user had before its first write and the value it wrote.
 
 - A colour space picked **by hand** in the menu (an `EV_FEATURE` of `picture.gamut` that is not the echo of Auto's own
   write) turns Auto **off for that picture mode**. It never overrides the user on the next check.
-- Turning the switch off gives the slot on screen its value back at once, the other slots when they are next active.
-- A power-on after the switch was off starts Auto again for every picture mode.
+- Turning the switch off gives the slot on screen its value back at once, the other slots when they are next on screen (the
+  vendor writes only the slot on screen). For that the module runs while it is installed, also with the switch off; with
+  nothing to give back and no choice of an input it reads nothing then. No giving back in a game or in Boost: later.
+- Switched on again, Auto starts for every picture mode.
 - A sleep with the switch on gives nothing back (it would flash the old colour at the wake).
 
 ### Per input
@@ -67,7 +69,8 @@ A row beside the colour space row, per HDMI input, kept for the next start:
 | Native (external 3D LUT) | Auto writes Native and never changes it, for madVR or a video processor with a 3D LUT that already maps to the native gamut |
 | BT.2020, DCI-P3, BT.709 | a fixed colour space whatever the label says (a source that mislabels, or one that sends no flag for BT.2020 content such as madVR without "Report BT.2020 to display") |
 
-The menu shows what Auto stands for as a line under the switch ("Auto (BT.2020)").
+The menu shows what Auto stands for as a line under the switch ("Auto (BT.2020)"). There is none where Auto decides nothing: an input
+with an own choice, a game, Boost, the internal player.
 
 ## Families
 

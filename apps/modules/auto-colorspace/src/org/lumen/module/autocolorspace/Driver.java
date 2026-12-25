@@ -8,7 +8,9 @@ package org.lumen.module.autocolorspace;
  * signal and both reads agree (the label flickered once mid-switch), then reads the colour space on screen and writes at
  * most one value through Core (the menu's colour space row, with every stock refusal; the answer is the read-back).
  * Core's per-input row follows the input on screen; the user's pick on it is that input's choice. A write of the user's
- * own on the colour space row turns Auto off for that picture mode.
+ * own on the colour space row turns Auto off for that picture mode. With the switch off Auto decides nothing, and every
+ * slot whose value it had replaced gets the user's back: the one on screen at once, the others at the check after they
+ * come on screen (the vendor writes only the slot on screen).
  */
 public final class Driver {
     /** Between the two reads of a check (Core answers a faster read with the last one). */
@@ -16,6 +18,8 @@ public final class Driver {
     /** An EV_FEATURE of the colour space row that follows a write of Auto's own within this time is its own echo. */
     static final long ECHO_MS = 3_000;
     static final String ROW_GAMUT = "picture.gamut";
+    /** With the switch off it is looked at this often (each answer of Core also says whether there are new events). */
+    static final long OFF_LOOK_MS = 1_000;
 
     /** Lumen Core as Auto colour space reads it (CoreReads over the module's link; a fake in the tests). */
     public interface Reads {
@@ -51,6 +55,11 @@ public final class Driver {
     private volatile boolean handPending;
     private String ownToken;
     private long ownAt = -1_000_000;
+    /** The choice that the driver itself had the row of the input show: the event of that is no pick of the user. */
+    private volatile String shownChoice;
+    /** The switch as the driver last saw it, and when it looked. */
+    private boolean on;
+    private long lookedAt;
 
     public Driver(Reads reads, Out out, Memory.Store store) {
         this.r = reads;
@@ -60,12 +69,50 @@ public final class Driver {
 
     public AutoColorSpace machine() { return auto; }
 
-    /** The module started (Android awake, the switch on): checks come after a signal event, one is planned for now. */
+    /** The module started (Android awake): checks come after a signal event, one is planned for now. */
     public void begin() {
-        boolean fresh = auto.memory().switchedOff();      // the switch was off since the last run: Auto starts for every mode
+        on = r.enabled();
+        lookedAt = r.nowMs();
+        boolean fresh = on && auto.memory().switchedOff();  // the switch was off since the last run: Auto starts for every mode
         if (fresh) auto.switchedOn();
+        if (!on) auto.memory().markSwitchedOff();
         auto.signalEvent(r.nowMs());                       // a module started mid-picture: the safety checks look at it
-        out.line("begin " + (fresh ? "(switched on)" : "(woke)"));
+        out.line("begin " + (!on ? "(off)" : fresh ? "(switched on)" : "(woke)"));
+    }
+
+    /** The user turned the switch; the checks that follow finish what cannot be read or written at this moment. */
+    private void turn(boolean to) {
+        on = to;
+        auto.signalEvent(r.nowMs());
+        if (to) {
+            auto.memory().switchedOff();
+            auto.switchedOn();
+            out.line("switched on");
+            return;
+        }
+        auto.memory().markSwitchedOff();                  // not the sleep: the next start is a fresh one
+        out.pick(null);
+        giveBack(r.read(true), "switched off");
+    }
+
+    /** The slot {@code s} gets the user's value back when Auto had replaced it. */
+    private void giveBack(AutoColorSpace.Seen s, String why) {
+        AutoColorSpace.Plan p = auto.giveBack(s, r.nowMs());
+        if (p.write != null) out.line(why + ": " + write(p, s.value));
+    }
+
+    /** One write and its read-back; the log's words for it. */
+    private String write(AutoColorSpace.Plan p, String before) {
+        ownToken = p.write;
+        ownAt = r.nowMs();
+        String[] done = r.set(p.write);
+        String back = done == null || done[0] != null || done.length < 2 ? null : done[1];
+        auto.applied(p, before, back, r.nowMs());
+        if (!p.write.equals(back)) {
+            ownToken = null;
+            out.pick(null);                                // refused: what is on screen is not Auto's
+        }
+        return p + " -> " + (done == null ? "no answer" : done[0] != null ? "refused " + done[0] : "now " + done[1]);
     }
 
     /** A Core event (the module service's watcher thread): only marks state, never reads. */
@@ -86,7 +133,9 @@ public final class Driver {
         if (eq <= 0) return;
         String id = v.substring(0, eq), val = v.substring(eq + 1);
         if (id.endsWith("/autocs_input")) {
-            pickInput = val;
+            boolean own = val.equals(shownChoice);
+            shownChoice = null;
+            if (!own) pickInput = val;
         } else if (ROW_GAMUT.equals(id)) {
             if (val.equals(ownToken) && now - ownAt < ECHO_MS) ownToken = null;     // the echo of Auto's own write
             else handPending = true;
@@ -98,28 +147,41 @@ public final class Driver {
     /** The loop (every few hundred ms, the driver's own thread): the user's picks, then a check when one is due. */
     public void tick() {
         long now = r.nowMs();
-        if (!r.enabled()) return;
+        if (on || now - lookedAt >= OFF_LOOK_MS) {
+            lookedAt = now;
+            boolean sw = r.enabled();
+            if (sw != on) turn(sw);
+        }
         String pick = pickInput;
         if (pick != null) {
             pickInput = null;
-            choose(pick);
+            if (!choose(pick) && pickInput == null) pickInput = pick;      // not read: at the next step
         }
         if (handPending) {
             handPending = false;
             byHand();
         }
-        if (auto.due(now)) check();
+        if (auto.due(now) && (on || !auto.memory().empty())) check();     // off and nothing of its own: nothing is read
     }
 
-    private void choose(String choice) {
+    /** The user's pick for the input on screen; false: Core gave no fresh read now, and the pick waits. */
+    private boolean choose(String choice) {
         AutoColorSpace.Seen s = r.read(false);
-        if (s == null || s.port <= 0 || !AutoColorSpace.isChoice(choice)) {
-            r.showChoice(AutoColorSpace.AUTO);
-            return;
+        if (s == null) return false;
+        if (s.port <= 0 || !AutoColorSpace.isChoice(choice)) {
+            show(AutoColorSpace.AUTO);
+            return true;
         }
         auto.memory().choose(s.port, choice);
         out.line("input " + s.port + " choice " + choice);
         auto.signalEvent(r.nowMs());
+        return true;
+    }
+
+    /** The row of the input shows {@code choice}. */
+    private void show(String choice) {
+        shownChoice = choice;
+        r.showChoice(choice);
     }
 
     private void byHand() {
@@ -138,10 +200,12 @@ public final class Driver {
         long ep = auto.epoch();
         AutoColorSpace.Seen a = r.read(false);
         if (a == null || a.port <= 0 || !a.present) {
+            if (a != null) out.pick(null);                 // the home screen, the player, no signal: Auto stands for nothing
             out.line("check: no HDMI signal");
             return;
         }
-        r.showChoice(auto.memory().choice(a.port));
+        show(auto.memory().choice(a.port));
+        if (!on && auto.memory().slotCount() == 0) return;
         r.pause(GAP_MS);
         AutoColorSpace.Seen b = r.read(true);
         if (b == null || !same(a, b)) {
@@ -149,43 +213,24 @@ public final class Driver {
             return;
         }
         if (auto.epoch() != ep) return;                    // a newer event came while reading: its checks decide
-        long now = r.nowMs();
-        AutoColorSpace.Plan p = auto.evaluate(r.enabled(), b, now);
-        if (p.pick != null) out.pick(p.pick);
-        else if (Boolean.FALSE.equals(b.switchable)) out.pick(null);    // the lens mode holds another colour space: Auto steers none
-        if (p.write == null) {
-            out.line("check port " + b.port + " " + b.mode + " hdr " + b.hdr + " label " + b.label + ": " + p);
+        if (!on) {
+            giveBack(b, "off, " + b.mode + " hdr " + b.hdr + " on screen");
             return;
         }
-        ownToken = p.write;
-        ownAt = now;
-        String[] done = r.set(p.write);
-        String back = done == null ? null : done.length > 1 ? done[1] : null;
-        auto.applied(p, b.value, done != null && done[0] == null ? back : null, r.nowMs());
-        out.line("check port " + b.port + " " + b.mode + " hdr " + b.hdr + " label " + b.label + ": " + p + " -> "
-                + (done == null ? "no answer" : done[0] != null ? "refused " + done[0] : "now " + back));
-        if (done == null || done[0] != null || !p.write.equals(back)) ownToken = null;
-        else if (p.pick == null) out.pick(null);
+        AutoColorSpace.Plan p = auto.evaluate(r.enabled(), b, r.nowMs());
+        out.pick(p.pick);                                  // null: Auto steers none here (Native, a fixed choice, game, Boost)
+        out.line("check port " + b.port + " " + b.mode + " hdr " + b.hdr + " label " + b.label + ": "
+                + (p.write == null ? p : write(p, b.value)));
     }
 
     /**
-     * The row went off or the module stops. Switch off: the colour space on screen gets the user's value back (the other
-     * slots when next active). The sleep, with the switch still on: nothing is given back (it would flash the old colour
-     * at the wake, and the checks put Auto's value in again).
+     * The module stops: the switch went off a moment ago (the slot on screen gets the user's value back), or Android sleeps
+     * with the switch on, and nothing is given back (it would flash the old colour at the wake, and the checks put Auto's
+     * value in again).
      */
     public void stop() {
         try {
-            if (r.enabled()) return;
-            auto.memory().markSwitchedOff();                  // not the sleep: the next start is a fresh one
-            AutoColorSpace.Seen s = r.read(true);
-            AutoColorSpace.Plan p = auto.giveBack(s, r.nowMs());
-            if (p.write != null) {
-                ownToken = p.write;
-                ownAt = r.nowMs();
-                String[] done = r.set(p.write);
-                auto.applied(p, s.value, done != null && done[0] == null && done.length > 1 ? done[1] : null, r.nowMs());
-                out.line("stop: " + p + " -> " + (done == null ? "no answer" : done[0] != null ? "refused " + done[0] : "now " + done[1]));
-            }
+            if (on && !r.enabled()) turn(false);
         } finally {
             out.pick(null);
         }

@@ -7,11 +7,11 @@ import android.util.Log;
 import org.lumen.moduleapi.ModuleService;
 
 /**
- * The run service of Auto colour space: Lumen Core binds it while the switch row is on and Android is awake
- * (ModuleService: the session and the events). The events only mark state ({@link Driver#event}); the loop below does the
- * reads and the writes, one step every {@link #STEP_MS}, and a check is made only when the rule asks for one. Stopping
- * (the row off, the sleep, the module removed) gives the colour space on screen back to the user's own value when
- * Auto had replaced it; the line under the row goes away.
+ * The run service of Auto colour space: Lumen Core binds it while the module is installed and Android is awake
+ * (ModuleService: the session and the events), also with the switch off: the values that Auto had replaced go back to the
+ * user's one by one, as their inputs and HDR types come on screen, and the choice of an input is taken then too. The
+ * events only mark state ({@link Driver#event}); the loop below does the reads and the writes, one step every
+ * {@link #STEP_MS}, and a check is made only when the rule asks for one. The line under the row goes away with the module.
  */
 public final class LumenAutoColorSpaceService extends ModuleService {
     static final long STEP_MS = 250;
