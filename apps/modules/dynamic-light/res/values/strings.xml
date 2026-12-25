@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<!-- Dynamic laser (apps/modules/dynamic-light): the line under its row while it does nothing, and why. The row itself has the texts of the menu (lumen_strings_dynamic_light.xml). -->
+<resources>
+    <string name="dl_note_hdr">Paused: HDR video keeps its normal light.</string>
+    <string name="dl_note_3d">Paused: 3D keeps its normal light.</string>
+    <string name="dl_note_game">Paused: game mode keeps its normal light.</string>
+    <string name="dl_note_dble">Paused: the projector\'s own dynamic black is on. Turn that off and Dynamic laser goes on.</string>
+    <string name="dl_note_frames">Waiting: the picture cannot be measured now, for example because the video is protected. The light stays as set.</string>
+    <string name="dl_note_busy">Waiting: another add-on holds the light now.</string>
+    <string name="dl_note_refused">The projector refuses to change the light now. It stays as set.</string>
+    <string name="dl_note_none">This projector gives add-ons no control of its light. Dynamic laser can do nothing here.</string>
+    <string name="dl_note_lowest">Your brightness is at its lowest step. There is nothing left to dim.</string>
+</resources>

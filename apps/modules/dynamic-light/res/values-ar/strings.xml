@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="dl_note_hdr">متوقف مؤقتًا: يبقى الضوء عاديًا مع فيديو HDR.</string>
+    <string name="dl_note_3d">متوقف مؤقتًا: يبقى الضوء عاديًا مع 3D.</string>
+    <string name="dl_note_game">متوقف مؤقتًا: يبقى الضوء عاديًا في وضع الألعاب.</string>
+    <string name="dl_note_dble">متوقف مؤقتًا: الأسود الديناميكي الخاص بجهاز العرض يعمل. أوقفه ليتابع الليزر الديناميكي عمله.</string>
+    <string name="dl_note_frames">في الانتظار: لا يمكن قياس الصورة الآن، مثلًا لأن الفيديو محمي. يبقى الضوء كما ضُبط.</string>
+    <string name="dl_note_busy">في الانتظار: إضافة أخرى تتحكم في الضوء الآن.</string>
+    <string name="dl_note_refused">لا يسمح جهاز العرض بتغيير الضوء الآن. يبقى كما ضُبط.</string>
+    <string name="dl_note_none">لا يتيح جهاز العرض هذا للإضافات التحكم في ضوئه. لا يستطيع الليزر الديناميكي فعل شيء هنا.</string>
+    <string name="dl_note_lowest">سطوعك في أدنى درجة. لم يبقَ ما يمكن خفضه.</string>
+</resources>

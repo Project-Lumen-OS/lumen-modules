@@ -8,13 +8,13 @@
       "Follows the picture and gives dark scenes less laser light for deeper black.",
       "Bright scenes get your brightness back.",
       "Starts with the Balanced preset. A softer or a stronger one, or Off, is on its Picture row.",
-      "Pauses by itself in HDR, 3D and game mode. Remove it to go back to the stock light."
+      "Pauses by itself in HDR, 3D and game mode, and says so under its row. Remove it to go back to the stock light."
     ],
     "ru": [
       "Следит за картинкой и в тёмных сценах убавляет свет лазера, чтобы чёрный был глубже.",
       "В светлых сценах возвращает вашу яркость.",
       "Начинает с режима Сбалансированный. Мягче, сильнее или Выкл выбираются в его строке на странице Изображение.",
-      "Сам встаёт на паузу в HDR, 3D и игровом режиме. Удалите модуль, чтобы вернуть стоковый свет."
+      "Сам встаёт на паузу в HDR, 3D и игровом режиме и говорит об этом под своей строкой. Удалите модуль, чтобы вернуть стоковый свет."
     ]
   }
 }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="dl_note_hdr">Duraklatıldı: HDR videoda ışık normal kalır.</string>
+    <string name="dl_note_3d">Duraklatıldı: 3D görüntüde ışık normal kalır.</string>
+    <string name="dl_note_game">Duraklatıldı: oyun modunda ışık normal kalır.</string>
+    <string name="dl_note_dble">Duraklatıldı: projektörün kendi dinamik siyahı açık. Onu kapatın, Dinamik lazer devam eder.</string>
+    <string name="dl_note_frames">Bekliyor: görüntü şu anda ölçülemiyor, örneğin video korumalı. Işık ayarlandığı gibi kalır.</string>
+    <string name="dl_note_busy">Bekliyor: ışığı şu anda başka bir eklenti yönetiyor.</string>
+    <string name="dl_note_refused">Projektör şu anda ışığı değiştirmeye izin vermiyor. Işık ayarlandığı gibi kalır.</string>
+    <string name="dl_note_none">Bu projektör eklentilerin ışığını yönetmesine izin vermiyor. Dinamik lazer burada bir şey yapamaz.</string>
+    <string name="dl_note_lowest">Parlaklığınız en düşük basamakta. Kısılacak bir şey kalmadı.</string>
+</resources>

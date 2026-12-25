@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="dl_note_hdr">Pause: Bei HDR bleibt das normale Licht.</string>
+    <string name="dl_note_3d">Pause: Bei 3D bleibt das normale Licht.</string>
+    <string name="dl_note_game">Pause: Im Spielemodus bleibt das normale Licht.</string>
+    <string name="dl_note_dble">Pause: Das eigene dynamische Schwarz des Projektors ist an. Schalten Sie es aus, dann arbeitet der dynamische Laser weiter.</string>
+    <string name="dl_note_frames">Wartet: Das Bild lässt sich gerade nicht messen, zum Beispiel weil das Video geschützt ist. Das Licht bleibt wie eingestellt.</string>
+    <string name="dl_note_busy">Wartet: Eine andere Erweiterung steuert gerade das Licht.</string>
+    <string name="dl_note_refused">Der Projektor lässt das Licht gerade nicht ändern. Es bleibt wie eingestellt.</string>
+    <string name="dl_note_none">Dieser Projektor lässt Erweiterungen sein Licht nicht steuern. Der dynamische Laser kann hier nichts tun.</string>
+    <string name="dl_note_lowest">Ihre Helligkeit steht auf der niedrigsten Stufe. Es gibt nichts mehr zu dimmen.</string>
+</resources>

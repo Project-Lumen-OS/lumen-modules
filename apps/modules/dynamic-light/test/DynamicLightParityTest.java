@@ -19,6 +19,7 @@ import org.lumen.moduleapi.ModuleRows;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.ModuleLink;
 import org.lumen.module.dynamiclight.CoreDynamicLight;
+import org.lumen.module.dynamiclight.Status;
 
 /**
  * Dynamic laser moved into its Store module: the same light calls as before. One scripted film (a dark scene, a cut to
@@ -182,8 +183,9 @@ public final class DynamicLightParityTest {
             DynamicLight.Preset p = CoreDynamicLight.preset(link, t, "dynamic_light");
             ok(preset.name + ": the module reads its preset from Core", p == preset);
             r2.preset(p);
-            DynamicLightRun now = new DynamicLightRun(r2, new CoreDynamicLight.Frames(link, t),
-                    new CoreDynamicLight.Light(link), new CoreDynamicLight.Journal(), clock, line -> { });
+            Status status = new Status(link);
+            DynamicLightRun now = new DynamicLightRun(r2, new CoreDynamicLight.Frames(link, t, status),
+                    new CoreDynamicLight.Light(link, status, clock), new CoreDynamicLight.Journal(), clock, line -> { });
 
             int steps = 0;
             boolean same = true;
@@ -278,7 +280,8 @@ public final class DynamicLightParityTest {
         CoreCalls.Caller module = new CoreCalls.Caller(true, false, "uid:10091 dynamiclight", 10091, "org.lumen.module.dynamiclight");
         ModuleLink link = new ModuleLink((op, args) -> core.call(module, op, args));
         Thread test = Thread.currentThread();
-        CoreDynamicLight.Frames frames = new CoreDynamicLight.Frames(link, t);
+        Status status = new Status(link);
+        CoreDynamicLight.Frames frames = new CoreDynamicLight.Frames(link, t, status);
         DynamicLight rule = new DynamicLight(t, null);
         rule.preset(t.presets.get(1));
         DynamicLightRun run = new DynamicLightRun(rule, new DynamicLightRun.Frames() {
@@ -297,7 +300,7 @@ public final class DynamicLightParityTest {
             @Override public FrameStats next() { return frames.next(); }
 
             @Override public void close() { frames.close(); }
-        }, new CoreDynamicLight.Light(link), new CoreDynamicLight.Journal(), new BlackFrameRun.Clock() {
+        }, new CoreDynamicLight.Light(link, status, clock), new CoreDynamicLight.Journal(), new BlackFrameRun.Clock() {
             @Override public long now() { return clock.now; }
 
             @Override public void sleep(long ms) throws InterruptedException { Thread.sleep(Long.MAX_VALUE); }

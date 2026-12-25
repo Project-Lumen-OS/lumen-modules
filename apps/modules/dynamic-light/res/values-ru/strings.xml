@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="dl_note_hdr">Пауза: в HDR свет остаётся обычным.</string>
+    <string name="dl_note_3d">Пауза: в 3D свет остаётся обычным.</string>
+    <string name="dl_note_game">Пауза: в игровом режиме свет остаётся обычным.</string>
+    <string name="dl_note_dble">Пауза: включён собственный динамический чёрный проектора. Выключите его, и Динамический лазер продолжит работу.</string>
+    <string name="dl_note_frames">Ожидание: картинку сейчас нельзя измерить, например, видео защищено. Свет остаётся как задан.</string>
+    <string name="dl_note_busy">Ожидание: светом сейчас управляет другое дополнение.</string>
+    <string name="dl_note_refused">Проектор сейчас не даёт менять свет. Он остаётся как задан.</string>
+    <string name="dl_note_none">Этот проектор не даёт дополнениям управлять светом. Динамический лазер здесь ничего не может сделать.</string>
+    <string name="dl_note_lowest">Ваша яркость на самой низкой ступени. Приглушать уже нечего.</string>
+</resources>

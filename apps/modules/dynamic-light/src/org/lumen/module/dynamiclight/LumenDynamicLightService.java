@@ -23,20 +23,25 @@ import org.lumen.moduleapi.ModuleService;
  * (org.lumen.aipq.DynamicLight with this module's dynamic_light.tsv) on Core's frame stats, dims through Core
  * (CoreDynamicLight) and holds the vendor's dynamic black off while the rule acts (CoreDynamicLight.DbleHold: Core's
  * dble lease as its owner, given back while the rule is paused for HDR, 3D, game or Full frame to black). Another preset:
- * the rule retunes; a source change: Core already gave the light back, the rule starts over from the user's light.
- * Unbound or dead: Core gives the light and the dynamic black back.
+ * the rule retunes; a source change: Core already gave the light back, the rule starts over from the user's light. While
+ * the rule cannot move the light, the line under the row says why ({@link Status}). Unbound or dead: Core gives the light
+ * and the dynamic black back.
  */
 public final class LumenDynamicLightService extends ModuleService {
     private static final String TAG = "LumenDynamicLight";
     /** The module's own row (its rows asset). */
     static final String ROW = "dynamic_light";
-    /** How often the rule's state is looked at for the dynamic black (a pause gives DBLE back within this). */
-    private static final long DBLE_CHECK_MS = 250L;
+    /** How often the rule's state is looked at: for the dynamic black (a pause gives DBLE back within this) and the page. */
+    private static final long LOOK_MS = 250L;
     private DynamicLightRun run;
     private DynamicLight.Tuning tuning;
-    private java.util.Timer dble;
+    private java.util.Timer looks;
+    /** Null once the module stops: then nothing is held or said any more. */
     private CoreDynamicLight.DbleHold hold;
     private volatile CoreDynamicLight.Light light;
+    private volatile Status status;
+    /** What the line under the row says now, null: not said yet. */
+    private Status.Why told;
 
     @Override protected String tag() { return TAG; }
 
@@ -47,26 +52,43 @@ public final class LumenDynamicLightService extends ModuleService {
         DynamicLight rule = new DynamicLight(tuning, null);
         DynamicLight.Preset p = CoreDynamicLight.preset(link, tuning, ROW);
         if (p != null) rule.preset(p);
-        light = new CoreDynamicLight.Light(link);
-        run = new DynamicLightRun(rule, new CoreDynamicLight.Frames(link, tuning), light,
-                new CoreDynamicLight.Journal(), new BlackFrameRun.Clock() {
-                    @Override public long now() { return android.os.SystemClock.uptimeMillis(); }
+        BlackFrameRun.Clock clock = new BlackFrameRun.Clock() {
+            @Override public long now() { return android.os.SystemClock.uptimeMillis(); }
 
-                    @Override public void sleep(long ms) { LockSupport.parkNanos(ms * 1_000_000L); }
-                }, line -> Log.i(TAG, line));
+            @Override public void sleep(long ms) { LockSupport.parkNanos(ms * 1_000_000L); }
+        };
+        status = new Status(link);
+        light = new CoreDynamicLight.Light(link, status, clock);
+        run = new DynamicLightRun(rule, new CoreDynamicLight.Frames(link, tuning, status), light,
+                new CoreDynamicLight.Journal(), clock, line -> Log.i(TAG, line));
         if (p != null) run.start();
         hold = new CoreDynamicLight.DbleHold(link);
-        dble = new java.util.Timer(TAG + "-dble", true);
-        dble.schedule(new java.util.TimerTask() {
-            @Override public void run() { holdDble(); }
-        }, 0L, DBLE_CHECK_MS);
+        looks = new java.util.Timer(TAG + "-looks", true);
+        looks.schedule(new java.util.TimerTask() {
+            @Override public void run() {
+                try {
+                    look();
+                } catch (RuntimeException e) {                 // the next look tries again, the lease of the DBLE runs on
+                    Log.w(TAG, "look: " + e);
+                }
+            }
+        }, 0L, LOOK_MS);
     }
 
-    /** The vendor's dynamic black off while the rule acts (the lease renewed), given back on a pause or the stop. */
-    private synchronized void holdDble() {
+    /**
+     * The vendor's dynamic black off while the rule acts (the lease renewed), given back on a pause or the stop; and the
+     * line under the row while the rule cannot move the light.
+     */
+    private synchronized void look() {
         DynamicLightRun r = run;
-        CoreDynamicLight.DbleHold h = hold;
-        if (h != null) h.tick(r != null && r.active(), android.os.SystemClock.uptimeMillis());
+        if (hold == null || r == null) return;
+        long now = android.os.SystemClock.uptimeMillis();
+        hold.tick(r.active(), now);
+        Status.Why why = status.look(now);
+        if (why == told) return;
+        told = why;
+        CoreDynamicLight.note(link, ROW, why.note == null ? null
+                : getString(getResources().getIdentifier(why.note, "string", getPackageName())));
     }
 
     @Override protected void onEvent(String name, String value) {
@@ -87,21 +109,25 @@ public final class LumenDynamicLightService extends ModuleService {
         }
     }
 
-    /** The picture HUD's field: the dim the rule holds (DL 420/1000), DL USER, DL PAUSE (HDR, 3D, game, a DBLE on). */
+    /** The picture HUD's field: the dim the rule holds (DL 420/1000), DL USER, or why it holds none (DL PAUSE HDR). */
     @Override protected String[] hudFields() {
         DynamicLightRun r = run;
         CoreDynamicLight.Light l = light;
         if (r == null || l == null || !r.running()) return null;
-        return new String[] {"dl=" + (r.active() ? l.hud() : "DL PAUSE")};
+        String why = status.now().hud;
+        return new String[] {"dl=" + (why != null ? "DL " + why : r.active() ? l.hud() : "DL PAUSE")};
     }
 
     @Override protected void end() {
-        java.util.Timer t = dble;
+        java.util.Timer t = looks;
         if (t != null) t.cancel();
         DynamicLightRun r = run;
         if (r != null) r.stop(true);
         synchronized (this) {
-            if (hold != null) hold.release();
+            if (hold == null) return;
+            hold.release();
+            hold = null;
+            CoreDynamicLight.note(link, ROW, null);
         }
     }
 

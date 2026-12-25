@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="dl_note_hdr">일시 중지: HDR 영상에서는 원래 밝기를 유지합니다.</string>
+    <string name="dl_note_3d">일시 중지: 3D에서는 원래 밝기를 유지합니다.</string>
+    <string name="dl_note_game">일시 중지: 게임 모드에서는 원래 밝기를 유지합니다.</string>
+    <string name="dl_note_dble">일시 중지: 프로젝터 자체의 다이내믹 블랙이 켜져 있습니다. 끄면 다이내믹 레이저가 다시 작동합니다.</string>
+    <string name="dl_note_frames">대기 중: 보호된 영상 등으로 지금은 화면을 측정할 수 없습니다. 밝기는 설정한 대로 유지됩니다.</string>
+    <string name="dl_note_busy">대기 중: 지금은 다른 추가 기능이 광원을 제어하고 있습니다.</string>
+    <string name="dl_note_refused">프로젝터가 지금은 광원 변경을 허용하지 않습니다. 설정한 대로 유지됩니다.</string>
+    <string name="dl_note_none">이 프로젝터는 추가 기능이 광원을 제어하도록 허용하지 않습니다. 다이내믹 레이저가 여기서는 작동하지 않습니다.</string>
+    <string name="dl_note_lowest">밝기가 가장 낮은 단계입니다. 더 낮출 수 없습니다.</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="dl_note_hdr">已暂停：HDR 视频保持正常亮度。</string>
+    <string name="dl_note_3d">已暂停：3D 保持正常亮度。</string>
+    <string name="dl_note_game">已暂停：游戏模式保持正常亮度。</string>
+    <string name="dl_note_dble">已暂停：投影仪自带的动态黑色已开启。关闭它后，动态激光会继续工作。</string>
+    <string name="dl_note_frames">等待中：现在无法测量画面，例如视频受保护。光源保持您的设置。</string>
+    <string name="dl_note_busy">等待中：现在由另一个附加组件控制光源。</string>
+    <string name="dl_note_refused">投影仪现在不允许更改光源。光源保持您的设置。</string>
+    <string name="dl_note_none">此投影仪不允许附加组件控制光源。动态激光在这里无法工作。</string>
+    <string name="dl_note_lowest">您的亮度已是最低一档，无法再降低。</string>
+</resources>

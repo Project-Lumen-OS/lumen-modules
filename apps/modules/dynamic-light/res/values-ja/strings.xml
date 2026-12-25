@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="dl_note_hdr">一時停止中：HDR映像では通常の明るさのままです。</string>
+    <string name="dl_note_3d">一時停止中：3Dでは通常の明るさのままです。</string>
+    <string name="dl_note_game">一時停止中：ゲームモードでは通常の明るさのままです。</string>
+    <string name="dl_note_dble">一時停止中：プロジェクター本体のダイナミックブラックがオンです。オフにするとダイナミックレーザーが再開します。</string>
+    <string name="dl_note_frames">待機中：保護された映像などのため、今は画面を測定できません。明るさは設定のままです。</string>
+    <string name="dl_note_busy">待機中：今は別のアドオンが光源を制御しています。</string>
+    <string name="dl_note_refused">プロジェクターが今は光源の変更を受け付けません。明るさは設定のままです。</string>
+    <string name="dl_note_none">このプロジェクターではアドオンが光源を制御できません。ダイナミックレーザーは動作しません。</string>
+    <string name="dl_note_lowest">明るさが最も低い段階です。これ以上暗くできません。</string>
+</resources>

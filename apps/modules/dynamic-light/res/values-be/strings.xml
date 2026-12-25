@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="dl_note_hdr">Паўза: у HDR святло застаецца звычайным.</string>
+    <string name="dl_note_3d">Паўза: у 3D святло застаецца звычайным.</string>
+    <string name="dl_note_game">Паўза: у гульнявым рэжыме святло застаецца звычайным.</string>
+    <string name="dl_note_dble">Паўза: уключаны ўласны дынамічны чорны праектара. Выключыце яго, і Дынамічны лазер будзе працаваць далей.</string>
+    <string name="dl_note_frames">Чаканне: выяву зараз нельга вымераць, напрыклад, відэа абаронена. Святло застаецца як зададзена.</string>
+    <string name="dl_note_busy">Чаканне: святлом зараз кіруе іншае дапаўненне.</string>
+    <string name="dl_note_refused">Праектар зараз не дае змяняць святло. Яно застаецца як зададзена.</string>
+    <string name="dl_note_none">Гэты праектар не дае дапаўненням кіраваць святлом. Дынамічны лазер тут нічога не можа зрабіць.</string>
+    <string name="dl_note_lowest">Ваша яркасць на самай нізкай ступені. Прыглушаць ужо няма чаго.</string>
+</resources>

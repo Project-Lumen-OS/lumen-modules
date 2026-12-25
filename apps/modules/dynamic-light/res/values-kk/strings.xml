@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="dl_note_hdr">Кідіріс: HDR кезінде жарық қалыпты күйде қалады.</string>
+    <string name="dl_note_3d">Кідіріс: 3D кезінде жарық қалыпты күйде қалады.</string>
+    <string name="dl_note_game">Кідіріс: ойын режимінде жарық қалыпты күйде қалады.</string>
+    <string name="dl_note_dble">Кідіріс: проектордың өз динамикалық қарасы қосулы. Оны өшіріңіз, сонда Динамикалық лазер жалғасады.</string>
+    <string name="dl_note_frames">Күту: кескінді қазір өлшеу мүмкін емес, мысалы, бейне қорғалған. Жарық орнатылғандай қалады.</string>
+    <string name="dl_note_busy">Күту: жарықты қазір басқа қосымша басқарып тұр.</string>
+    <string name="dl_note_refused">Проектор қазір жарықты өзгертуге рұқсат бермейді. Ол орнатылғандай қалады.</string>
+    <string name="dl_note_none">Бұл проектор қосымшаларға жарығын басқаруға рұқсат бермейді. Динамикалық лазер мұнда ештеңе істей алмайды.</string>
+    <string name="dl_note_lowest">Жарықтығыңыз ең төменгі деңгейде. Азайтатын ештеңе қалмады.</string>
+</resources>

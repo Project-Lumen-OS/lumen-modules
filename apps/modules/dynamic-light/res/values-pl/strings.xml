@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="dl_note_hdr">Pauza: przy HDR światło pozostaje zwykłe.</string>
+    <string name="dl_note_3d">Pauza: przy 3D światło pozostaje zwykłe.</string>
+    <string name="dl_note_game">Pauza: w trybie gry światło pozostaje zwykłe.</string>
+    <string name="dl_note_dble">Pauza: własna dynamiczna czerń projektora jest włączona. Wyłącz ją, a dynamiczny laser będzie działać dalej.</string>
+    <string name="dl_note_frames">Oczekiwanie: obrazu nie można teraz zmierzyć, na przykład dlatego, że wideo jest chronione. Światło pozostaje takie, jak ustawiono.</string>
+    <string name="dl_note_busy">Oczekiwanie: światłem steruje teraz inny dodatek.</string>
+    <string name="dl_note_refused">Projektor nie pozwala teraz zmienić światła. Pozostaje takie, jak ustawiono.</string>
+    <string name="dl_note_none">Ten projektor nie pozwala dodatkom sterować światłem. Dynamiczny laser nic tu nie może zrobić.</string>
+    <string name="dl_note_lowest">Jasność jest na najniższym poziomie. Nie ma już czego przyciemniać.</string>
+</resources>

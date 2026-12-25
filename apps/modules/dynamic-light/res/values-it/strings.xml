@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="dl_note_hdr">In pausa: con HDR la luce resta normale.</string>
+    <string name="dl_note_3d">In pausa: con il 3D la luce resta normale.</string>
+    <string name="dl_note_game">In pausa: in modalità gioco la luce resta normale.</string>
+    <string name="dl_note_dble">In pausa: il nero dinamico del proiettore è attivo. Disattivalo e il laser dinamico riprende.</string>
+    <string name="dl_note_frames">In attesa: ora l\'immagine non si può misurare, per esempio perché il video è protetto. La luce resta come impostata.</string>
+    <string name="dl_note_busy">In attesa: un altro componente controlla ora la luce.</string>
+    <string name="dl_note_refused">Il proiettore ora non permette di cambiare la luce. Resta come impostata.</string>
+    <string name="dl_note_none">Questo proiettore non lascia controllare la sua luce ai componenti aggiuntivi. Il laser dinamico qui non può fare nulla.</string>
+    <string name="dl_note_lowest">La tua luminosità è al livello più basso. Non resta nulla da attenuare.</string>
+</resources>
