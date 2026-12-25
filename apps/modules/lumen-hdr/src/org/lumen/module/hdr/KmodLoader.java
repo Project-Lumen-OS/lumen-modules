@@ -2,6 +2,7 @@
 package org.lumen.module.hdr;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -16,7 +17,14 @@ import org.lumen.moduleapi.CoreProtocol;
  * again after every power-on until Off. No adb, no root of this app, no debugging setting. Before it asks Core, the unit
  * is checked against the proven sets ({@link Support}, the same table as the legacy path) with the probe in this app's
  * own shell: model, kernel, the three vendor display drivers. Off = Core unloads it (the hub puts the vendor curve back
- * byte for byte); removing the module makes Core unload it too. Plain Java: the host tests run it against a fake Core.
+ * byte for byte); removing the module makes Core unload it too.
+ *
+ * <p>Every parameter is a request of its own to the image's root loader, two of them while the kernel module is loaded,
+ * and one that the loader misses costs Core's whole wait for an answer, 20 s: "On" with all eight parameters could take
+ * minutes. So only what changes is asked for: against the values that the loaded module really has ({@link Live}) and,
+ * before a load, against what Core got the last time ({@link Handed}; Core sets that again with the load itself). The
+ * curve is then in the picture with the first HDR10 frame: the hub looks at the signal 25 times a second. Plain Java: the
+ * host tests run it against a fake Core.
  */
 final class KmodLoader {
     /** The kernel module's name in kmod.rows (its .modinfo name). */
@@ -29,12 +37,30 @@ final class KmodLoader {
     static final String LOADED = "loaded", BLOCKED = "blocked";
     /** The module's status file (world-readable sysfs; first line "enable N mode N ... hdr10 N ... pq_active N"). */
     static final String STATS = "/sys/kernel/lumen_hdr/stats";
-    /** The screen peak of a level in tenths of a nit: 200 (brighter mid tones) or 340.5 (the panel value of HDR.ini). */
-    static final String DNITS_200 = "2000", DNITS_340 = "3405";
+    /** The live value of one of its parameters (world-readable sysfs). */
+    static final String LIVE = "/sys/module/" + NAME + "/parameters/";
+    /**
+     * The levels to choose from: the screen peak in nits that the curve is made for. Fewer nits give brighter middle tones,
+     * more are closer to the film. 340 stands for 340.5, the panel value of the projector's own HDR.ini.
+     */
+    static final String[] LEVELS = {"150", "200", "225", "250", "275", "300", "340", "400"};
+    static final String DEFAULT_LEVEL = "340";
 
     /** This app's own shell (no root): runs the Support probe. */
     interface Shell {
         String run(String cmd) throws IOException;
+    }
+
+    /** The value that the loaded kernel module has for a parameter, null when it cannot be read. */
+    interface Live {
+        String param(String key);
+    }
+
+    /** The parameters that Core has got from this module, as one text the module keeps ("" unknown). */
+    interface Handed {
+        String get();
+
+        void put(String params);
     }
 
     /** Why Lumen HDR is not on: the unit (a Support verdict) or Core's reason (a refusal, an error, no answer). */
@@ -81,13 +107,20 @@ final class KmodLoader {
     private final CorePort core;
     private final Support.Table table;
     private final Shell shell;
+    private final Live live;
+    private final Handed handed;
     Support.Facts facts;
 
-    KmodLoader(CorePort core, Support.Table table, Shell shell) {
+    KmodLoader(CorePort core, Support.Table table, Shell shell, Live live, Handed handed) {
         this.core = core;
         this.table = table;
         this.shell = shell;
+        this.live = live;
+        this.handed = handed;
     }
+
+    /** {@code level} when it is one of {@link #LEVELS}, else {@link #DEFAULT_LEVEL}. */
+    static String level(String level) { return Arrays.asList(LEVELS).contains(level) ? level : DEFAULT_LEVEL; }
 
     /**
      * The parameters of a level, in the order of kmod.rows (Core sets them after a load in that order: the curve's
@@ -95,7 +128,7 @@ final class KmodLoader {
      * mastering peak capping the scene peak, knee 200 %, knee floor 25 %, end slope 85 %, on.
      */
     static Map<String, String> params(String level) {
-        String n = "200".equals(level) ? DNITS_200 : DNITS_340;
+        String nits = level(level), n = "340".equals(nits) ? "3405" : nits + "0";      // tenths of a nit
         Map<String, String> p = new LinkedHashMap<>();
         p.put("mode", "3");
         p.put("panel_dnits", n);
@@ -140,22 +173,65 @@ final class KmodLoader {
     }
 
     /**
-     * On at a level: the unit checked against the proven sets first (nothing is asked of Core on a unit that fails it),
-     * the level's parameters handed to Core (Core keeps them; a module not loaded yet takes them at its load), then the
-     * load. Returns Core's state after it.
+     * On at a level: the unit checked against the proven sets first (nothing is asked of Core on a unit that fails it), then
+     * the parameters that differ from what Core or the loaded kernel module has, and the load when it is not loaded.
+     * Returns Core's state after it.
      */
     State on(String level) throws Failure {
         Support.Match m = check();
         if (m.verdict != Support.Verdict.OK) throw new Failure(m.verdict, "");
-        for (Map.Entry<String, String> e : params(level).entrySet()) {
+        Map<String, String> want = params(level);
+        State s = state();
+        String before = handed.get();
+        handed.put("");                                    // unknown until Core has all of them
+        boolean load = !s.loaded() || !s.on;
+        if (load) {
+            hand(want, parse(before));
+            handed.put(text(want));
+            refusal(core.call(LOAD, new HashMap<>()), null);
+        }
+        Map<String, String> now = live(want);
+        if (!load || !now.isEmpty()) hand(want, now);      // unreadable right after a load: Core has set them with it
+        handed.put(text(want));
+        return state();
+    }
+
+    /** Hands Core the parameters that {@code has} does not have at this value, in their order. */
+    private void hand(Map<String, String> want, Map<String, String> has) throws Failure {
+        for (Map.Entry<String, String> e : want.entrySet()) {
+            if (e.getValue().equals(has.get(e.getKey()))) continue;
             Map<String, Object> a = new HashMap<>();
             a.put(CoreProtocol.KEY_NAME, NAME);
             a.put(CoreProtocol.KEY_KEY, e.getKey());
             a.put(CoreProtocol.KEY_VALUE, e.getValue());
             refusal(core.call(PARAM, a), CoreProtocol.KMOD_NOT_LOADED);
         }
-        refusal(core.call(LOAD, new HashMap<>()), null);
-        return state();
+    }
+
+    /** The loaded module's own values of the parameters in {@code want}, empty when one cannot be read. */
+    private Map<String, String> live(Map<String, String> want) {
+        Map<String, String> v = new HashMap<>();
+        for (String key : want.keySet()) {
+            String x = live.param(key);
+            if (x == null) return new HashMap<>();
+            v.put(key, x.trim());
+        }
+        return v;
+    }
+
+    private static String text(Map<String, String> params) {
+        StringBuilder b = new StringBuilder();
+        for (Map.Entry<String, String> e : params.entrySet()) b.append(e.getKey()).append('=').append(e.getValue()).append(' ');
+        return b.toString().trim();
+    }
+
+    private static Map<String, String> parse(String params) {
+        Map<String, String> v = new HashMap<>();
+        for (String p : params == null ? new String[0] : params.split(" ")) {
+            int eq = p.indexOf('=');
+            if (eq > 0) v.put(p.substring(0, eq), p.substring(eq + 1));
+        }
+        return v;
     }
 
     /** Off: Core unloads it (and the hub when nothing else needs it) and no longer loads it after a power-on. */

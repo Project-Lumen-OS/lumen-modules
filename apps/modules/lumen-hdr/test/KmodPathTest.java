@@ -18,8 +18,9 @@ import org.lumen.moduleapi.CoreProtocol;
  * Host tests of the way Lumen HDR gets into the kernel (sh test/run.sh): {@link LoadPath} on the answers of Cores of
  * every kind (no Core, an older level, no kmod, no loader in the image, kmod with and without a reason) and
  * {@link KmodLoader} against a scripted Core (the unit checked before Core is asked, the level's parameters in the
- * order of kmod.rows with enable last, a module not loaded yet taking them at its load, refusals and errors as failures,
- * Off, Core's state of the module, the module's stats line, the user's message for Core's reasons).
+ * order of kmod.rows with enable last, a module not loaded yet taking them at its load, only what changes asked for,
+ * refusals and errors as failures, Off, Core's state of the module, the module's stats line, the user's message for Core's
+ * reasons).
  */
 public final class KmodPathTest {
     private static int pass, fail;
@@ -36,6 +37,7 @@ public final class KmodPathTest {
                 StandardCharsets.UTF_8));
         loadPath();
         kmodLoader();
+        requests();
         reasons();
         stats();
         System.out.println("KmodPathTest: " + pass + " ok, " + fail + " failed");
@@ -165,40 +167,66 @@ public final class KmodPathTest {
         return null;
     }
 
+    /** The module's own memory of what Core has got. */
+    static final class Memory implements KmodLoader.Handed {
+        String text = "";
+
+        @Override public String get() { return text; }
+
+        @Override public void put(String params) { text = params; }
+    }
+
+    static KmodLoader loader(CorePort core, KmodLoader.Shell shell) {
+        return new KmodLoader(core, table, shell, key -> null, new Memory());
+    }
+
     static void kmodLoader() throws Exception {
         FakeCore core = new FakeCore();
-        core.answers.put(KmodLoader.INFO, kinfo("loaded", true));
+        core.answers.put(KmodLoader.INFO, kinfo("off", false));
         List<String> ran = new ArrayList<>();
-        KmodLoader k = new KmodLoader(core, table, cmd -> {
+        KmodLoader k = loader(core, cmd -> {
             ran.add(cmd);
             return UNIT;
         });
-        KmodLoader.State s = k.on("200");
+        k.on("200");
         check("on: the probe of the table ran in the app's own shell", ran.equals(List.of(table.probe)));
         check("on: the level's parameters in kmod.rows order, enable last, then the load, then the state",
                 new ArrayList<>(core.params.keySet()).equals(List.of("mode", "panel_dnits", "target_dnits", "meta_mode",
                         "knee_pct", "knee_min_pct", "end_slope_pct", "enable"))
                         && core.calls.get(core.calls.size() - 2).equals(KmodLoader.LOAD)
                         && core.calls.get(core.calls.size() - 1).equals(KmodLoader.INFO)
-                        && core.calls.indexOf(KmodLoader.LOAD) == 8);
+                        && core.calls.stream().filter(KmodLoader.PARAM::equals).count() == 8);
         check("on 200: curve 3, 200 nits panel and target, highlights from the stream, on",
                 core.params.equals(KmodLoader.params("200")) && "3".equals(core.params.get("mode"))
                         && "2000".equals(core.params.get("panel_dnits")) && "2000".equals(core.params.get("target_dnits"))
                         && "1".equals(core.params.get("meta_mode")) && "1".equals(core.params.get("enable")));
+        core.answers.put(KmodLoader.INFO, kinfo("loaded", true));
+        KmodLoader.State s = k.state();
         check("on: Core's state of this module (not the other one)", s.loaded() && s.on && s.profile.equals("k192"));
         check("340: 340.5 nits", "3405".equals(KmodLoader.params("340").get("panel_dnits"))
                 && "3405".equals(KmodLoader.params("340").get("target_dnits")));
-        check("any other level: 340", KmodLoader.params("x").equals(KmodLoader.params("340")));
+        for (String level : new String[] {"150", "225", "250", "275", "300", "400"}) {
+            check(level + " nits", (level + "0").equals(KmodLoader.params(level).get("panel_dnits"))
+                    && (level + "0").equals(KmodLoader.params(level).get("target_dnits")));
+        }
+        int last = 0, below = 0, between = 0, above = 0;
+        for (String level : KmodLoader.LEVELS) {
+            int nits = Integer.parseInt(level);
+            check(level + ": after " + last + ", never the same twice", nits > last);
+            check(level + ": 50 nits at most to the next one between 200 and 340", nits <= 200 || nits > 340 || nits - last <= 50);
+            if (nits < 200) below++;
+            else if (nits > 340) above++;
+            else between++;
+            last = nits;
+        }
+        check("steps between the two old levels and outside of them", between >= 5 && below >= 1 && above >= 1);
+        check("what was chosen before is still a level", KmodLoader.level("200").equals("200") && KmodLoader.level("340").equals("340"));
+        check("any other level: 340", KmodLoader.params("x").equals(KmodLoader.params("340")) && KmodLoader.level(null).equals("340"));
 
-        core.calls.clear();
-        core.paramAnswer = ok();
-        k.on("340");
-        check("on while loaded: parameters set live, the load once more (the loader keeps a loaded build)",
-                core.calls.indexOf(KmodLoader.LOAD) == 8 && "3405".equals(core.params.get("panel_dnits")));
-
+        core.answers.put(KmodLoader.INFO, kinfo("off", false));
         core.calls.clear();
         core.paramAnswer = refused(CoreProtocol.KMOD_PARAM_KEY);
-        KmodLoader.Failure f = failure(() -> k.on("200"));
+        KmodLoader.Failure f = failure(() -> loader(core, cmd -> UNIT).on("200"));
         check("a parameter Core refuses for another reason: failure, no load",
                 f != null && f.verdict == null && f.reason.equals(CoreProtocol.KMOD_PARAM_KEY)
                         && !core.calls.contains(KmodLoader.LOAD));
@@ -215,17 +243,17 @@ public final class KmodPathTest {
         for (String[] unit : new String[][] {{"MODEL", "M0001", "M0009"}, {"KERNEL", "g0123abcd", "g9999abcd"},
                 {"DRIVER", "a".repeat(64), "d".repeat(64)}, {"MODULES_DISABLED", "mdis=0", "mdis=1"}}) {
             FakeCore c2 = new FakeCore();
-            KmodLoader k2 = new KmodLoader(c2, table, cmd -> UNIT.replace(unit[1], unit[2]));
+            KmodLoader k2 = loader(c2, cmd -> UNIT.replace(unit[1], unit[2]));
             f = failure(() -> k2.on("200"));
             check("a unit off the proven sets (" + unit[0] + "): refused before Core is asked",
                     f != null && f.verdict == Support.Verdict.valueOf(unit[0]) && c2.calls.isEmpty());
         }
         FakeCore c3 = new FakeCore();
-        KmodLoader k3 = new KmodLoader(c3, table, cmd -> UNIT.replaceAll("drv_([a-z_0-9]+)=[0-9a-f]+", "drv_$1="));
+        KmodLoader k3 = loader(c3, cmd -> UNIT.replaceAll("drv_([a-z_0-9]+)=[0-9a-f]+", "drv_$1="));
         f = failure(() -> k3.on("200"));
         check("drivers this app cannot read: refused (no root on this path), Core not asked",
                 f != null && f.verdict == Support.Verdict.NEED_ROOT && c3.calls.isEmpty());
-        KmodLoader k4 = new KmodLoader(c3, table, cmd -> {
+        KmodLoader k4 = loader(c3, cmd -> {
             throw new IOException("sh gone");
         });
         f = failure(() -> k4.on("200"));
@@ -254,6 +282,98 @@ public final class KmodPathTest {
         other.put(CoreProtocol.KEY_STATES, new String[] {"loaded"});
         core.answers.put(KmodLoader.INFO, other);
         check("state without this module: not loaded", !k.state().loaded());
+    }
+
+    /**
+     * The report: "it takes a few minutes". Core over an image whose root loader is played as it is: a parameter asks it for
+     * the state first and, while the kernel module is loaded, once more for the value; a load is one request and sets what
+     * Core keeps. Counts the requests.
+     */
+    static final class Image implements CorePort {
+        final Map<String, String> kept = new HashMap<>(), live = new HashMap<>();
+        boolean loaded, wanted;
+        int requests;
+        String dropped;
+
+        @Override public Map<String, Object> call(String op, Map<String, Object> a) {
+            if (KmodLoader.PARAM.equals(op)) {
+                String key = (String) a.get(CoreProtocol.KEY_KEY), value = (String) a.get(CoreProtocol.KEY_VALUE);
+                requests++;
+                kept.put(key, value);
+                if (!loaded) return refused(CoreProtocol.KMOD_NOT_LOADED);
+                requests++;
+                live.put(key, value);
+                return ok();
+            }
+            if (KmodLoader.LOAD.equals(op)) {
+                requests++;
+                loaded = wanted = true;
+                for (String key : KmodLoader.params("200").keySet()) live.put(key, "0\n");      // its own start values
+                live.putAll(kept);
+                if (dropped != null) live.put(dropped, "0");
+                return ok();
+            }
+            if (KmodLoader.UNLOAD.equals(op)) {
+                requests++;
+                loaded = wanted = false;
+                live.clear();
+                return ok();
+            }
+            return kinfo(loaded ? "loaded" : "off", wanted);
+        }
+
+        /** Asked for since the last look. */
+        int asked() {
+            int n = requests;
+            requests = 0;
+            return n;
+        }
+    }
+
+    static void requests() throws Exception {
+        Image image = new Image();
+        Memory memory = new Memory();
+        KmodLoader k = new KmodLoader(image, table, cmd -> UNIT, image.live::get, memory);
+        k.on("200");
+        int n = image.asked();
+        check("the first time: eight parameters and the load, " + n + " requests", n == 9 && image.live.equals(KmodLoader.params("200")));
+        k.on("250");
+        n = image.asked();
+        check("another level while it runs: only the two values that change, " + n + " requests", n == 4 && image.live.equals(KmodLoader.params("250")));
+        k.on("250");
+        check("the same level again: nothing", image.asked() == 0);
+        k.off();
+        image.asked();
+        k.on("250");
+        n = image.asked();
+        check("off and on again: the load alone, " + n + " requests", n == 1 && image.live.equals(KmodLoader.params("250")));
+        k.off();
+        image.asked();
+        k.on("340");
+        n = image.asked();
+        check("off, then another level: its two values and the load, " + n + " requests", n == 3 && image.live.equals(KmodLoader.params("340")));
+
+        memory.text = "";                                       // updated from a version that kept nothing: it runs already
+        k.on("300");
+        check("the running module itself says what it has", image.asked() == 4 && image.live.equals(KmodLoader.params("300")));
+        KmodLoader blind = new KmodLoader(image, table, cmd -> UNIT, key -> null, memory);
+        blind.on("225");
+        check("a module that cannot be read gets everything", image.asked() == 16 && image.live.equals(KmodLoader.params("225")));
+        k.off();
+        image.kept.clear();                                     // Core forgot them, this app did not
+        k.on("225");
+        check("what the loaded module does not have after all is set", image.live.equals(KmodLoader.params("225")));
+        k.off();
+        image.dropped = "panel_dnits";
+        k.on("225");
+        check("so is a value that the load did not take", image.live.equals(KmodLoader.params("225")));
+        image.dropped = null;
+        k.off();
+        image.asked();
+        CorePort breaks = (op, a) -> KmodLoader.PARAM.equals(op) && "target_dnits".equals(a.get(CoreProtocol.KEY_KEY)) ? error("gone") : image.call(op, a);
+        failure(() -> new KmodLoader(breaks, table, cmd -> UNIT, image.live::get, memory).on("200"));
+        new KmodLoader(image, table, cmd -> UNIT, key -> null, memory).on("200");
+        check("after a failure in the middle everything is handed over again", image.live.equals(KmodLoader.params("200")));
     }
 
     // ---- messages and stats ------------------------------------------------------------------------------------------

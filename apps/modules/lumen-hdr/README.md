@@ -13,8 +13,9 @@ app domains, system_app included). Which way it gets in is decided in one place,
   its `.ko`): it imports only the kernel and the hub's `lumen_port_v1_*` and registers on the hub's stage `pq.tmo_lut`;
   the image's hub owns the vendor picture path. On: the unit is checked first in this app's own shell against
   `assets/lumen_hdr/support.rows` (model, kernel, the three vendor display drivers; anything else is refused with the
-  reason and Core is not asked), then Core gets the level's parameters (`kmod.param`, in the row's order, enable last)
-  and loads it (`kmod.load`: Core checks the file against this kernel, the loader loads the hub first, rolls back on
+  reason and Core is not asked), then Core gets the level's parameters (`kmod.param`, in the row's order, enable last;
+  only those that differ from what the loaded module has, or from what Core got before a load: each is a request of its
+  own to the root loader) and, when it is not loaded, loads it (`kmod.load`: Core checks the file against this kernel, the loader loads the hub first, rolls back on
   any fault and blocks a build after a crash), and Core loads it again after every power-on. Off: `kmod.unload` (the
   hub puts the vendor curve back byte for byte). Removing the module: Core unloads it. No debugging setting, no prompt,
   no root of this app.
@@ -32,6 +33,11 @@ app domains, system_app included). Which way it gets in is decided in one place,
 
 Nothing is written to a partition, to /data outside the module's own files and Core's own data, to a persistent
 property or a setting.
+
+## The levels
+The screen peak that the curve is made for: 150, 200, 225, 250, 275, 300, 340 (340.5, the panel value of the projector's
+own HDR.ini) and 400 nits. It is a parameter of the kernel module, so a new level needs no new build of it. Fewer nits give
+brighter middle tones. The old path has the two levels that its guard knows, 200 and 340.
 
 ## Where it runs
 The table, the built kernel modules and the guard come from the vendor module the recipe takes first

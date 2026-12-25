@@ -30,7 +30,9 @@ public final class KmodRowsTest {
         File rows = new File(assets, "lumen_kmod/kmod.rows");
         List<String> want = new ArrayList<>(KmodLoader.params("200").keySet());
         check("KmodLoader sets enable last", want.get(want.size() - 1).equals("enable"));
-        check("both levels set the same parameters", want.equals(new ArrayList<>(KmodLoader.params("340").keySet())));
+        for (String level : KmodLoader.LEVELS) {
+            check("level " + level + " sets the same parameters", want.equals(new ArrayList<>(KmodLoader.params(level).keySet())));
+        }
         int n = 0;
         for (String raw : new String(Files.readAllBytes(rows.toPath()), StandardCharsets.UTF_8).split("\n")) {
             String l = raw.replaceAll("#.*", "").trim();

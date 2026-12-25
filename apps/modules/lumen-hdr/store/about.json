@@ -7,12 +7,14 @@
     "en": [
       "HDR10 films get brighter mid tones, and highlights stay up to the film's own peak.",
       "For HDR10 video only.",
+      "Eight levels from 150 to 400 nits: fewer nits are brighter, more nits are closer to the film.",
       "Off until you switch it on on its Picture row. Then it stays on after every power-on.",
       "Turn it off or remove it to get the stock picture back."
     ],
     "ru": [
       "В фильмах HDR10 средние тона становятся ярче, а блики сохраняются до пика самого фильма.",
       "Только для видео HDR10.",
+      "Восемь уровней от 150 до 400 нит: меньше нит ярче, больше нит ближе к фильму.",
       "Выключен, пока вы не включите его в строке на странице Изображение. Потом остаётся включённым после каждого включения проектора.",
       "Выключите или удалите модуль, чтобы вернуть стоковую картинку."
     ]

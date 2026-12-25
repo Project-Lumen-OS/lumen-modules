@@ -13,6 +13,7 @@
     <string name="now_not_hdr10">Сейчас не HDR10: картинка стоковая</string>
     <string name="now_works_only">Работает только в видео HDR10. Dolby Vision, HLG, обычное видео и меню остаются стоковыми.</string>
     <string name="btn_200">Включить: 200 нит (ярче)</string>
+    <string name="btn_level">Включить: %1$d нит</string>
     <string name="btn_340">Включить: 340 нит (точнее)</string>
     <string name="btn_off">@string/lumen_turn_off</string>
     <string name="btn_check">Проверить проектор</string>
@@ -41,7 +42,7 @@
     <string name="e_guard">Lumen HDR отказал: %1$s</string>
     <string name="off_nothing">Выключать нечего: картинка стоковая</string>
     <string name="info_title">Что это</string>
-    <string name="info_body">Своя тон-кривая HDR10 от Lumen: средние тона немного ярче, блики плавно сжимаются до пика самого фильма (MaxCLL), поэтому яркое небо, солнце и лампы не теряют деталей. Только видео HDR10. 200 нит: ярче. 340 нит: точнее, средние тона темнее. Вернуть стоковую картинку можно всегда: «Выключить» или удаление Lumen HDR в Lumen Store.</string>
+    <string name="info_body">Своя тон-кривая HDR10 от Lumen: средние тона немного ярче, блики плавно сжимаются до пика самого фильма (MaxCLL), поэтому яркое небо, солнце и лампы не теряют деталей. Только видео HDR10. Меньше нит: средние тона ярче. Больше нит: ближе к фильму, средние тона темнее. Вернуть стоковую картинку можно всегда: «Выключить» или удаление Lumen HDR в Lumen Store.</string>
     <string name="info_kmod_title">Как он запускается</string>
     <string name="info_kmod_body">Lumen Core загружает его в ядро проектора и снова после каждого включения, пока вы не нажмёте «Выключить». Настройки отладки не нужны.</string>
     <string name="e_blocked">Lumen HDR остановлен после сбоя на этом проекторе и останется выключенным до обновления.</string>

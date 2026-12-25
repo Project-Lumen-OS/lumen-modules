@@ -11,3 +11,14 @@
   projectors and firmware it was proven on (the vendor module's table: today the X50 line on stock v1.3.38).
 - 1.2: the row stands beside the projector's own HDR row in the professional settings (with a
   Lumen OS whose Lumen Core reads module places; an older one keeps it at the end of the Picture page).
+- 1.3: more levels, 150, 200, 225, 250, 275, 300, 340 and 400 nits, and a much shorter wait. Only what changes is set, so
+  another level is there in a second or two, and turning Lumen HDR on again takes one step instead of nine. With each step
+  less there is one less that could hang for 20 seconds, which is how "On" could take minutes. The curve starts with the
+  first HDR10 frame. Turn off is the first row now. A level chosen before stays.
+
+## What the Store says about 1.3
+
+| language | text |
+|---|---|
+| en | More levels to choose from: 150, 200, 225, 250, 275, 300, 340 and 400 nits. Turning it on and changing the level is much faster now, a second or two instead of up to minutes. The level that you had stays. |
+| ru | Больше уровней на выбор: 150, 200, 225, 250, 275, 300, 340 и 400 нит. Включение и смена уровня теперь намного быстрее: секунда или две вместо ожидания до нескольких минут. Ваш прежний уровень остаётся. |

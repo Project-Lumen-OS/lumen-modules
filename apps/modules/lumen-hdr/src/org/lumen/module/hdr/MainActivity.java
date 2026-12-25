@@ -9,6 +9,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
+import android.view.View;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -19,6 +20,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.security.MessageDigest;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -44,7 +47,7 @@ public final class MainActivity extends Activity {
     static final String TAG = "LumenHDR";
     private static final int PROMPT_MS = 120000;
     /** The level the user turned on through Core (the status line's screen peak); Core keeps the parameters. */
-    private static final String PREFS = "lumen_hdr", PREF_LEVEL = "level";
+    private static final String PREFS = "lumen_hdr", PREF_LEVEL = "level", PREF_HANDED = "handed";
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final ExecutorService status = Executors.newSingleThreadExecutor();
@@ -58,7 +61,8 @@ public final class MainActivity extends Activity {
     private volatile KmodLoader.Now know;
     private TwoPane page;
     private PaneProgress progress;
-    private PaneRow on200;
+    /** The row of each level, by its nits. */
+    private final Map<String, PaneRow> levels = new LinkedHashMap<>();
     private CharSequence stepNow = "";
     private float stepDone;
     private volatile boolean busy;
@@ -88,7 +92,7 @@ public final class MainActivity extends Activity {
             LoadPath p = path();
             ui.post(() -> howItStarts(p));
         });
-        on200.requestFocus();
+        levels.get("200").requestFocus();
     }
 
     @Override
@@ -133,8 +137,16 @@ public final class MainActivity extends Activity {
 
     private Drawable icon(int id) { return getDrawable(id); }
 
-    private PaneRow action(int icon, int label, Runnable r) {
-        PaneRow row = page.row(icon(icon), getString(label), null);
+    private String label(String level) {
+        switch (level) {
+            case "200": return getString(R.string.btn_200);
+            case "340": return getString(R.string.btn_340);
+            default: return getString(R.string.btn_level, Integer.parseInt(level));
+        }
+    }
+
+    private PaneRow action(int icon, String label, Runnable r) {
+        PaneRow row = page.row(icon(icon), label, null);
         row.setOnClickListener(v -> r.run());
         return row;
     }
@@ -144,18 +156,26 @@ public final class MainActivity extends Activity {
         page.guide(getString(R.string.hdr_path), getString(R.string.app_name), getString(R.string.info_body));
         page.footer(icon(org.lumen.icons.R.drawable.lumen_ic_info), getString(R.string.version_line, version()));
         page.clear(false);
-        on200 = action(org.lumen.icons.R.drawable.lumen_ic_brightness, R.string.btn_200, () -> level("200"));
-        action(org.lumen.icons.R.drawable.lumen_ic_contrast, R.string.btn_340, () -> level("340"));
-        action(org.lumen.icons.R.drawable.lumen_ic_power, R.string.btn_off, this::off);
-        action(org.lumen.icons.R.drawable.lumen_ic_check_circle, R.string.btn_check, this::check);
+        action(org.lumen.icons.R.drawable.lumen_ic_power, getString(R.string.btn_off), this::off);
+        for (String l : KmodLoader.LEVELS) {
+            PaneRow row = action(org.lumen.icons.R.drawable.lumen_ic_brightness, label(l), () -> level(l));
+            row.setVisibility(GuardLink.known(l) ? View.VISIBLE : View.GONE);      // the others: howItStarts
+            levels.put(l, row);
+        }
+        action(org.lumen.icons.R.drawable.lumen_ic_check_circle, getString(R.string.btn_check), this::check);
         progress = page.progress();
         return page;
     }
 
-    /** How it starts on this unit: Core after every power-on, or the debugging steps of the legacy path. */
+    /**
+     * How it starts on this unit: Core after every power-on, with every level, or the debugging steps of the legacy path,
+     * whose guard knows two levels ({@link GuardLink#LEVELS}).
+     */
     private void howItStarts(LoadPath p) {
         if (isDestroyed()) return;
         if (p == LoadPath.CORE_KMOD) {
+            for (PaneRow row : levels.values()) row.setVisibility(View.VISIBLE);
+            if (prefs().contains(PREF_LEVEL)) levels.get(String.valueOf(levelNits())).requestFocus();
             page.section(getString(R.string.info_kmod_title));
             page.item(icon(org.lumen.icons.R.drawable.lumen_ic_info), getString(R.string.info_kmod_body), false);
             return;
@@ -180,7 +200,7 @@ public final class MainActivity extends Activity {
                 try {
                     KmodLoader.State s = kmod().state();
                     kstate = s;
-                    know = s.loaded() ? KmodLoader.now(readStats()) : null;
+                    know = s.loaded() ? KmodLoader.now(text(KmodLoader.STATS)) : null;
                 } finally {
                     statusBusy.set(false);
                 }
@@ -190,9 +210,10 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private static String readStats() {
+    /** A small file of the kernel, null when it cannot be read. */
+    private static String text(String file) {
         try {
-            return new String(Files.readAllBytes(Paths.get(KmodLoader.STATS)), StandardCharsets.UTF_8);
+            return new String(Files.readAllBytes(Paths.get(file)), StandardCharsets.UTF_8);
         } catch (IOException | RuntimeException e) {
             return null;
         }
@@ -250,7 +271,7 @@ public final class MainActivity extends Activity {
 
     private SharedPreferences prefs() { return getSharedPreferences(PREFS, MODE_PRIVATE); }
 
-    private int levelNits() { return "200".equals(prefs().getString(PREF_LEVEL, "340")) ? 200 : 340; }
+    private int levelNits() { return Integer.parseInt(KmodLoader.level(prefs().getString(PREF_LEVEL, null))); }
 
     /** The last message (for the log and the progress line of the pane). */
     private void note(String line) {
@@ -292,7 +313,11 @@ public final class MainActivity extends Activity {
     // ---- the Core path (LoadPath.CORE_KMOD) ---------------------------------------------------------------------------
 
     private KmodLoader kmod() {
-        return new KmodLoader(core, table, MainActivity::shell);
+        return new KmodLoader(core, table, MainActivity::shell, key -> text(KmodLoader.LIVE + key), new KmodLoader.Handed() {
+            @Override public String get() { return prefs().getString(PREF_HANDED, ""); }
+
+            @Override public void put(String params) { prefs().edit().putString(PREF_HANDED, params).commit(); }
+        });
     }
 
     /** This app's own shell, no root: the Support probe. */

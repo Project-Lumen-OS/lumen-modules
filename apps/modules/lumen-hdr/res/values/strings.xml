@@ -13,6 +13,7 @@
     <string name="now_not_hdr10">No HDR10 video now: the picture stays stock</string>
     <string name="now_works_only">Works only in HDR10 video. Dolby Vision, HLG, SDR and the menus stay stock.</string>
     <string name="btn_200">On: 200 nits (brighter)</string>
+    <string name="btn_level">On: %1$d nits</string>
     <string name="btn_340">On: 340 nits (more accurate)</string>
     <string name="btn_off">@string/lumen_turn_off</string>
     <string name="btn_check">Check this projector</string>
@@ -41,7 +42,7 @@
     <string name="e_guard">Lumen HDR refused: %1$s</string>
     <string name="off_nothing">Nothing to switch off: the picture is stock</string>
     <string name="info_title">What it does</string>
-    <string name="info_body">Lumen\'s own HDR10 tone curve: mid tones a little brighter, highlights rolled off smoothly up to the film\'s own peak (MaxCLL), so bright sky, sun and lamps keep their detail. HDR10 video only. 200 nits: brighter. 340 nits: more accurate, darker mid tones. Back to the stock picture any time: Off or removing Lumen HDR in Lumen Store.</string>
+    <string name="info_body">Lumen\'s own HDR10 tone curve: mid tones a little brighter, highlights rolled off smoothly up to the film\'s own peak (MaxCLL), so bright sky, sun and lamps keep their detail. HDR10 video only. Fewer nits: brighter middle tones. More nits: closer to the film, darker middle tones. Back to the stock picture any time: Off or removing Lumen HDR in Lumen Store.</string>
     <string name="info_kmod_title">How it starts</string>
     <string name="info_kmod_body">Lumen Core loads it into the projector\'s kernel, and again after every power-on until you press Off. No debugging settings are needed.</string>
     <string name="e_blocked">Lumen HDR was stopped after a fault on this projector and stays off until it is updated.</string>
