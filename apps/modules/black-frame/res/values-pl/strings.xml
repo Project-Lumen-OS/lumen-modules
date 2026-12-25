@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="bf_level">Czarna klatka: czułość</string>
+    <string name="bf_level_note">Tylko prawdziwa czerń: światło gaśnie tylko wtedy, gdy cały obraz jest naprawdę czarny. Ciemna scena, logo lub napisy pozostawiają je włączone. Także ciemne sceny: gaśnie tak łatwo jak dotąd.</string>
+    <string name="bf_level_black">Tylko prawdziwa czerń</string>
+    <string name="bf_level_near">Także prawie czerń</string>
+    <string name="bf_level_dark">Także ciemne sceny</string>
+    <string name="bf_speed">Czarna klatka: szybkość</string>
+    <string name="bf_speed_fade">Łagodnie</string>
+    <string name="bf_speed_instant">Natychmiast</string>
+</resources>

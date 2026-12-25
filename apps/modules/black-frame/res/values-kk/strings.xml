@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="bf_level">Қара кадр: сезімталдық</string>
+    <string name="bf_level_note">Тек нағыз қара: жарық бүкіл кескін шынымен қара болғанда ғана сөнеді. Күңгірт көрініс, логотип немесе субтитр оны қосулы қалдырады. Күңгірт көріністер де: бұрынғыдай оңай сөнеді.</string>
+    <string name="bf_level_black">Тек нағыз қара</string>
+    <string name="bf_level_near">Қараға жақыны да</string>
+    <string name="bf_level_dark">Күңгірт көріністер де</string>
+    <string name="bf_speed">Қара кадр: жылдамдық</string>
+    <string name="bf_speed_fade">Біртіндеп</string>
+    <string name="bf_speed_instant">Бірден</string>
+</resources>

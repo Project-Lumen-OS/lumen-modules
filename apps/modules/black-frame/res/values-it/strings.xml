@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="bf_level">Immagine nera: sensibilità</string>
+    <string name="bf_level_note">Solo nero vero: la luce si spegne solo quando tutta l\'immagine è davvero nera. Una scena scura, un logo o un sottotitolo la lasciano accesa. Anche scene scure: si spegne facilmente come prima.</string>
+    <string name="bf_level_black">Solo nero vero</string>
+    <string name="bf_level_near">Anche quasi nero</string>
+    <string name="bf_level_dark">Anche scene scure</string>
+    <string name="bf_speed">Immagine nera: velocità</string>
+    <string name="bf_speed_fade">Graduale</string>
+    <string name="bf_speed_instant">Immediata</string>
+</resources>

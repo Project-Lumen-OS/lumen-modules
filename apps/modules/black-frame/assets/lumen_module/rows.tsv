@@ -1,9 +1,15 @@
-# Turn off light on black frames (apps/modules/black-frame): the module's own row on the Picture page (grammar:
+# Turn off light on black frames (apps/modules/black-frame): the module's own rows on the Picture page (grammar:
 # apps/core/lumen-module-api ModuleRows; 2026-12-12: installed = on, the user may switch it off, put it on the
-# quick menu or a favourite key; removing the module removes the row, its places and its value). Core binds the
-# module's run service while the row is on and Android is awake.
+# quick menu or a favourite key; removing the module removes the rows, their places and their values). Core binds the
+# module's run service while the switch is on and Android is awake. How black a frame has to be and how the light goes are
+# rows of their own (Choice.java has the numbers): a user who never chose gets only frames that are really black.
 row	picture	black_frame	toggle	lumen_m_black_frame
 summary	black_frame	lumen_qpd_tip_black_frame
 default	black_frame	on
 pin	black_frame	quick	keys
 run	black_frame
+row	picture	black_frame_level	choice	bf_level	black=bf_level_black	near=bf_level_near	dark=bf_level_dark
+summary	black_frame_level	bf_level_note
+default	black_frame_level	black
+row	picture	black_frame_speed	choice	bf_speed	fade=bf_speed_fade	instant=bf_speed_instant
+default	black_frame_speed	fade

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="bf_level">Imagen negra: sensibilidad</string>
+    <string name="bf_level_note">Solo negro real: la luz se apaga solo cuando toda la imagen es negra de verdad. Una escena oscura, un logotipo o un subtítulo la mantienen encendida. También escenas oscuras: se apaga con la misma facilidad que antes.</string>
+    <string name="bf_level_black">Solo negro real</string>
+    <string name="bf_level_near">También casi negro</string>
+    <string name="bf_level_dark">También escenas oscuras</string>
+    <string name="bf_speed">Imagen negra: velocidad</string>
+    <string name="bf_speed_fade">Suave</string>
+    <string name="bf_speed_instant">Al instante</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="bf_level">黑场：灵敏度</string>
+    <string name="bf_level_note">仅纯黑：只有整个画面真正全黑时才关闭光源。暗场景、台标或字幕都会让它保持点亮。包括暗场景：和以前一样容易关闭。</string>
+    <string name="bf_level_black">仅纯黑</string>
+    <string name="bf_level_near">包括接近全黑</string>
+    <string name="bf_level_dark">包括暗场景</string>
+    <string name="bf_speed">黑场：速度</string>
+    <string name="bf_speed_fade">柔和</string>
+    <string name="bf_speed_instant">立即</string>
+</resources>

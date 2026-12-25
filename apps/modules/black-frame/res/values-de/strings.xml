@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="bf_level">Schwarzbild: Empfindlichkeit</string>
+    <string name="bf_level_note">Nur echtes Schwarz: Das Licht geht nur aus, wenn das ganze Bild wirklich schwarz ist. Eine dunkle Szene, ein Logo oder ein Untertitel lässt es an. Auch dunkle Szenen: geht so leicht aus wie bisher.</string>
+    <string name="bf_level_black">Nur echtes Schwarz</string>
+    <string name="bf_level_near">Auch fast Schwarz</string>
+    <string name="bf_level_dark">Auch dunkle Szenen</string>
+    <string name="bf_speed">Schwarzbild: Tempo</string>
+    <string name="bf_speed_fade">Weich</string>
+    <string name="bf_speed_instant">Sofort</string>
+</resources>

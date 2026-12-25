@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="bf_level">Чорний кадр: чутливість</string>
+    <string name="bf_level_note">Лише чистий чорний: світло гасне, тільки коли все зображення справді чорне. Темна сцена, логотип або субтитр залишають його ввімкненим. І темні сцени: гасне так само легко, як раніше.</string>
+    <string name="bf_level_black">Лише чистий чорний</string>
+    <string name="bf_level_near">І майже чорний</string>
+    <string name="bf_level_dark">І темні сцени</string>
+    <string name="bf_speed">Чорний кадр: швидкість</string>
+    <string name="bf_speed_fade">Плавно</string>
+    <string name="bf_speed_instant">Миттєво</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="bf_level">Чорны кадр: адчувальнасць</string>
+    <string name="bf_level_note">Толькі чысты чорны: святло гасне, толькі калі ўся выява сапраўды чорная. Цёмная сцэна, лагатып або субцітр пакідаюць яго ўключаным. І цёмныя сцэны: гасне гэтак жа лёгка, як раней.</string>
+    <string name="bf_level_black">Толькі чысты чорны</string>
+    <string name="bf_level_near">І амаль чорны</string>
+    <string name="bf_level_dark">І цёмныя сцэны</string>
+    <string name="bf_speed">Чорны кадр: хуткасць</string>
+    <string name="bf_speed_fade">Плаўна</string>
+    <string name="bf_speed_instant">Імгненна</string>
+</resources>

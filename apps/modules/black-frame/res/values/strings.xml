@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<!-- Turn off light on black frames (apps/modules/black-frame): the rows of its sensitivity and its speed. The switch itself has the texts of the menu (lumen_strings_black_frame.xml). -->
+<resources>
+    <string name="bf_level">Black frame: sensitivity</string>
+    <string name="bf_level_note">Only true black: the light goes off only when the whole picture is really black. A dark scene, a logo or a subtitle keeps it on. Dark scenes too: goes off as easily as before.</string>
+    <string name="bf_level_black">Only true black</string>
+    <string name="bf_level_near">Almost black too</string>
+    <string name="bf_level_dark">Dark scenes too</string>
+    <string name="bf_speed">Black frame: speed</string>
+    <string name="bf_speed_fade">Soft</string>
+    <string name="bf_speed_instant">Instant</string>
+</resources>

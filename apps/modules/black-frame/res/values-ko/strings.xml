@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="bf_level">검은 화면: 민감도</string>
+    <string name="bf_level_note">완전한 검은색만: 화면 전체가 정말 검을 때만 광원이 꺼집니다. 어두운 장면, 로고, 자막이 있으면 켜져 있습니다. 어두운 장면도: 이전처럼 쉽게 꺼집니다.</string>
+    <string name="bf_level_black">완전한 검은색만</string>
+    <string name="bf_level_near">거의 검은색도</string>
+    <string name="bf_level_dark">어두운 장면도</string>
+    <string name="bf_speed">검은 화면: 속도</string>
+    <string name="bf_speed_fade">부드럽게</string>
+    <string name="bf_speed_instant">즉시</string>
+</resources>

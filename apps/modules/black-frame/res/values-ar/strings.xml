@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="bf_level">الإطار الأسود: الحساسية</string>
+    <string name="bf_level_note">الأسود الحقيقي فقط: ينطفئ الضوء فقط عندما تكون الصورة كلها سوداء فعلًا. المشهد المظلم أو الشعار أو الترجمة يبقيه مضاءً. المشاهد المظلمة أيضًا: ينطفئ بسهولة كما كان من قبل.</string>
+    <string name="bf_level_black">الأسود الحقيقي فقط</string>
+    <string name="bf_level_near">القريب من الأسود أيضًا</string>
+    <string name="bf_level_dark">المشاهد المظلمة أيضًا</string>
+    <string name="bf_speed">الإطار الأسود: السرعة</string>
+    <string name="bf_speed_fade">تدريجي</string>
+    <string name="bf_speed_instant">فوري</string>
+</resources>

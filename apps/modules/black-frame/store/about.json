@@ -7,12 +7,14 @@
     "en": [
       "Fades to black and dark pauses between scenes become truly black, not grey.",
       "The light comes back with the very first frame that has a picture.",
+      "Only true black by default, so dark scenes keep their light. You choose how sensitive it is, and whether the light fades or goes at once.",
       "On once installed. Its row on the Picture page can go on the quick menu or a remote key.",
       "Remove it and the stock light is back at once."
     ],
     "ru": [
       "Затемнения и чёрные паузы между сценами становятся по-настоящему чёрными, а не серыми.",
       "Свет возвращается с первым же кадром, в котором есть картинка.",
+      "По умолчанию только чистый чёрный, поэтому тёмные сцены остаются со светом. Чувствительность выбираете вы, как и то, гаснет свет плавно или мгновенно.",
       "После установки включён. Его строку на странице Изображение можно вынести в быстрое меню или на кнопку пульта.",
       "Удалите модуль, и стоковый свет сразу вернётся."
     ]

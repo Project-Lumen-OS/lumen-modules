@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="bf_level">Imagem preta: sensibilidade</string>
+    <string name="bf_level_note">Só preto verdadeiro: a luz apaga-se apenas quando toda a imagem é mesmo preta. Uma cena escura, um logótipo ou uma legenda mantém-na ligada. Também cenas escuras: apaga-se tão facilmente como antes.</string>
+    <string name="bf_level_black">Só preto verdadeiro</string>
+    <string name="bf_level_near">Também quase preto</string>
+    <string name="bf_level_dark">Também cenas escuras</string>
+    <string name="bf_speed">Imagem preta: velocidade</string>
+    <string name="bf_speed_fade">Suave</string>
+    <string name="bf_speed_instant">Imediata</string>
+</resources>

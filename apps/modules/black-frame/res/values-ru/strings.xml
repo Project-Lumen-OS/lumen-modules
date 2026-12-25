@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="bf_level">Чёрный кадр: чувствительность</string>
+    <string name="bf_level_note">Только чистый чёрный: свет гаснет, только когда вся картинка действительно чёрная. Тёмная сцена, логотип или субтитр оставляют его включённым. И тёмные сцены: гаснет так же легко, как раньше.</string>
+    <string name="bf_level_black">Только чистый чёрный</string>
+    <string name="bf_level_near">И почти чёрный</string>
+    <string name="bf_level_dark">И тёмные сцены</string>
+    <string name="bf_speed">Чёрный кадр: скорость</string>
+    <string name="bf_speed_fade">Плавно</string>
+    <string name="bf_speed_instant">Мгновенно</string>
+</resources>

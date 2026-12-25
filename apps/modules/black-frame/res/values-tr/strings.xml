@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="bf_level">Siyah kare: hassasiyet</string>
+    <string name="bf_level_note">Yalnızca gerçek siyah: ışık yalnızca görüntünün tamamı gerçekten siyah olduğunda söner. Karanlık bir sahne, bir logo veya altyazı ışığı açık tutar. Karanlık sahneler de: eskisi kadar kolay söner.</string>
+    <string name="bf_level_black">Yalnızca gerçek siyah</string>
+    <string name="bf_level_near">Neredeyse siyah da</string>
+    <string name="bf_level_dark">Karanlık sahneler de</string>
+    <string name="bf_speed">Siyah kare: hız</string>
+    <string name="bf_speed_fade">Yumuşak</string>
+    <string name="bf_speed_instant">Anında</string>
+</resources>

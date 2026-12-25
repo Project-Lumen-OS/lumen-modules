@@ -11,6 +11,16 @@ black-frame/black_frame	beside picture.dynamic_black (page picture.settings)	g01
 black-frame/black_frame	beside picture.dynamic_contrast (page picture.settings)	g0104 g0153
 black-frame/black_frame	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture	g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130 g0147
 black-frame/black_frame	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else beside picture.dynamic_contrast (section picture)	g0058
+black-frame/black_frame_level	beside picture.black_tuning (page picture.settings)	g0100 g0109 g0110 g0111 h0061 h0062 h0063
+black-frame/black_frame_level	beside picture.dynamic_black (page picture.settings)	g0114 g0115 g0124 g0125 g0155 g0168 g0169 g0170 g0171
+black-frame/black_frame_level	beside picture.dynamic_contrast (page picture.settings)	g0104 g0153
+black-frame/black_frame_level	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture	g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130 g0147
+black-frame/black_frame_level	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else beside picture.dynamic_contrast (section picture)	g0058
+black-frame/black_frame_speed	beside picture.black_tuning (page picture.settings)	g0100 g0109 g0110 g0111 h0061 h0062 h0063
+black-frame/black_frame_speed	beside picture.dynamic_black (page picture.settings)	g0114 g0115 g0124 g0125 g0155 g0168 g0169 g0170 g0171
+black-frame/black_frame_speed	beside picture.dynamic_contrast (page picture.settings)	g0104 g0153
+black-frame/black_frame_speed	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture	g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130 g0147
+black-frame/black_frame_speed	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else beside picture.dynamic_contrast (section picture)	g0058
 clipguard/clipguard	beside picture.black_tuning (page picture.settings)	g0100 g0109 g0110 g0111 h0061 h0062 h0063
 clipguard/clipguard	beside picture.dynamic_black (page picture.settings)	g0114 g0115 g0124 g0125 g0155 g0168 g0169 g0170 g0171
 clipguard/clipguard	the end of picture	g0104 g0153

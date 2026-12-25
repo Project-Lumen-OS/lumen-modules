@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Turn off light on black frames module host test (apps/modules/black-frame): the rule as the module runs it on Lumen
 # Core makes the same light calls as the projector app's wiring did (BlackFrameParityTest, golden/black_frame_hal.txt),
-# plus Core's kill switch, lease and the user's own light off. LUMEN_UPDATE=1 rewrites the golden.
+# plus Core's kill switch, lease and the user's own light off. LUMEN_UPDATE=1 rewrites the golden. Then what the user can
+# choose, over captured frames (BlackFrameChoiceTest): the sensitivities, the speeds, a film of dark scenes.
 #   sh apps/modules/black-frame/test/run.sh
 set -eu
 HERE=$(cd "$(dirname "$0")/.." && pwd)
@@ -14,7 +15,10 @@ A=$G/apps/core/lumen-light-rules/src/org/lumen/aipq
 C=$G/apps/core/lumen-core/src/org/lumen/core
 M=$G/apps/core/lumen-module-api/src/org/lumen/moduleapi
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$A/BlackFrame.java" "$A/BlackFrameRun.java" \
-  "$A/OptionStore.java" "$C/CoreCalls.java" "$C/LightGovernor.java" "$C/CoreEvents.java" \
+  "$A/OptionStore.java" "$A/FrameStats.java" "$C/CoreCalls.java" "$C/LightGovernor.java" "$C/CoreEvents.java" \
+  "$C/ModuleRowValues.java" "$C/ModuleSettings.java" "$M/ModuleRows.java" \
   "$G/apps/core/lumen-netapi/src/org/lumen/netapi/Projector.java" "$M/CoreProtocol.java" "$M/CorePort.java" \
-  "$M/ModuleLink.java" "$HERE/src/org/lumen/module/blackframe/CoreBlackFrame.java" "$HERE/test/BlackFrameParityTest.java"
+  "$M/ModuleLink.java" "$HERE/src/org/lumen/module/blackframe/CoreBlackFrame.java" "$HERE/src/org/lumen/module/blackframe/Choice.java" \
+  "$HERE/test/BlackFrameParityTest.java" "$HERE/test/BlackFrameChoiceTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.aipq.BlackFrameParityTest "$HERE/test/golden/black_frame_hal.txt"
+"$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.aipq.BlackFrameChoiceTest "$HERE" "$G/apps/core/lumen-light-rules/assets/lumen_aipq/black_frame.tsv"

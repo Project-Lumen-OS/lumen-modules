@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="bf_level">黒画面：感度</string>
+    <string name="bf_level_note">完全な黒のみ：画面全体が本当に黒いときだけ光源を消します。暗いシーン、ロゴ、字幕があれば点灯したままです。暗いシーンも：これまでと同じように消えます。</string>
+    <string name="bf_level_black">完全な黒のみ</string>
+    <string name="bf_level_near">ほぼ黒も</string>
+    <string name="bf_level_dark">暗いシーンも</string>
+    <string name="bf_speed">黒画面：速さ</string>
+    <string name="bf_speed_fade">なめらか</string>
+    <string name="bf_speed_instant">瞬時</string>
+</resources>
