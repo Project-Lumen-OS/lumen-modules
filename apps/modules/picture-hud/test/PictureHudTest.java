@@ -14,8 +14,11 @@ import java.util.regex.Pattern;
 
 import org.lumen.core.CoreCalls;
 import org.lumen.core.CoreEvents;
+import org.lumen.core.CoreSessions;
 import org.lumen.core.HudCap;
 import org.lumen.core.HudHandover;
+import org.lumen.core.ModuleMenuPlan;
+import org.lumen.core.ModuleRowValues;
 import org.lumen.core.ModuleSettings;
 import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
@@ -55,7 +58,8 @@ public final class PictureHudTest {
         long openedAt, closedAt;
         /** The first frame of a capture comes no sooner; the last frame's number, and how old one was at most when it was answered. */
         long notBefore, lastSeq = -1, latest;
-        final HudCap hud = new HudCap(new CoreEvents(), () -> now, c -> rowOn, this, this);
+        java.util.function.BooleanSupplier row = () -> rowOn;
+        final HudCap hud = new HudCap(new CoreEvents(), () -> now, c -> row.getAsBoolean(), this, this);
         final HudLoop loop = new HudLoop(this, () -> now);
 
         Unit(boolean camera) {
@@ -139,6 +143,138 @@ public final class PictureHudTest {
         }
     }
 
+    /**
+     * Lumen Core and the module as they stand on a projector: the switch in Core's store, the module bound while it is on
+     * (ModuleMenuPlan.runs, the rule of ModuleRuns), its session, its loop. Either side can start again; the store stays.
+     */
+    private static final class Host {
+        static final String PKG = "org.lumen.module.picturehud";
+        final Map<String, String> store = new HashMap<>();
+        final ModuleRows rows;
+        final ModuleRowValues values;
+        final boolean camera;
+        Unit u;
+        HudLoop loop;
+        boolean bound;
+        /** Runs between Core's look at the row and its taking of the line: the user presses off just then. */
+        Runnable meanwhile;
+
+        Host(File module, boolean camera) throws Exception {
+            this.camera = camera;
+            rows = ModuleRows.parse(read(new File(module, "assets/lumen_module/rows.tsv")));
+            values = new ModuleRowValues(new ModuleSettings.Store() {
+                @Override public Map<String, String> all(String p) { return new HashMap<>(store); }
+
+                @Override public boolean put(String p, String k, String v) { store.put(k, v); return true; }
+
+                @Override public boolean remove(String p, String k) { return store.remove(k) != null; }
+            }, p -> rows, (k, v) -> runs());
+            startCore();
+        }
+
+        /** Core starts: nothing of the last one is left but its store. */
+        void startCore() {
+            bound = false;
+            u = new Unit(camera);
+            u.row = () -> {
+                boolean on = bound;
+                Runnable r = meanwhile;
+                meanwhile = null;
+                if (r != null) r.run();
+                return on;
+            };
+            u.caps.put(CoreProtocol.CAP_SESSION, new CoreSessions(new CoreSessions.Deaths() {
+                @Override public boolean watch(Object token, Runnable died) { return true; }
+
+                @Override public void unwatch(Object token) { }
+            }, u.core::clientGone));
+            runs();
+        }
+
+        /** What ModuleRuns does after every change of a row. */
+        void runs() {
+            boolean want = ModuleMenuPlan.runs(List.of(new ModuleMenuPlan.Entry(PKG, 1, rows)), values::get, true).contains(PKG);
+            if (want == bound) return;
+            bound = want;
+            if (want) startModule();
+            else u.core.clientGone(HUD);
+        }
+
+        void startModule() {
+            u.lastSeq = -1;
+            loop = new HudLoop((op, args) -> u.call(op, args), () -> u.now);     // the Core of now, also after a new start
+            u.core.call(HUD, "session.open", new HashMap<>(Map.of(CoreProtocol.KEY_TOKEN, new Object())));
+        }
+
+        /** The module's service is destroyed (ModuleService.onDestroy). */
+        void destroyed() { u.core.call(HUD, "session.close", new HashMap<>()); }
+
+        void set(String v) { ok("the row takes " + v, values.set(PKG, rows.row("picture_hud"), v)); }
+
+        void run(long ms) {
+            long end = u.now + ms;
+            while (u.now < end) {
+                u.now += Math.max(1, loop.step());
+                u.hud.tick();
+            }
+        }
+
+        boolean seen() { return !u.last().isEmpty() && !u.last().equals("-"); }
+    }
+
+    /** The report: once on, the line stayed after off, until the projector was started again. */
+    private static void off(File module) throws Exception {
+        for (boolean camera : new boolean[] {true, false}) {
+            String on = camera ? "with a capture: " : "without a capture: ";
+            Host h = new Host(module, camera);
+            ok(on + "off until it is switched on", !h.bound);
+            h.set("on");
+            h.run(2000);
+            ok(on + "the line is there", h.seen());
+            h.set("off");
+            same(on + "off takes it away at once", h.u.last(), "-");
+            h.u.forget();
+            h.run(8000);                                       // its loop goes on until Android has ended the service
+            ok(on + "and nothing brings it back", h.u.drawn.isEmpty() && !h.u.hud.on());
+            h.destroyed();
+
+            h.set("on");
+            h.run(1000);
+            ok(on + "on again, the line is back", h.seen());
+            h.meanwhile = () -> h.set("off");
+            h.loop.step();                                     // off in the middle of the module's call
+            h.destroyed();
+            same(on + "off in the middle of a call: gone as well", h.u.last(), "-");
+
+            h.set("on");
+            h.run(1000);
+            h.startCore();
+            ok(on + "Core starts again: the module runs by itself", h.bound);
+            h.run(1000);
+            ok(on + "and the line is there", h.seen());
+            h.set("off");
+            same(on + "off after a new start of Core", h.u.last(), "-");
+            HudLoop old = h.loop;
+            long seq = h.u.lastSeq;
+            h.startCore();
+            h.u.lastSeq = seq;
+            ok(on + "Core starts again after off: the module does not run", !h.bound);
+            h.loop = old;
+            h.run(3000);
+            ok(on + "and one that still lives draws nothing", h.u.drawn.isEmpty());
+
+            h.set("on");
+            h.run(1000);
+            h.u.core.clientGone(HUD);                          // its process died: ModuleRuns' kill switch
+            same(on + "the module dies: gone", h.u.last(), "-");
+            h.startModule();                                   // and Android binds it again
+            h.run(1000);
+            ok(on + "it starts again: the line is back", h.seen());
+            h.set("off");
+            same(on + "off after a new start of the module", h.u.last(), "-");
+        }
+    }
+
     public static void main(String[] a) throws Exception {
         words();
         theLine();
@@ -147,6 +283,7 @@ public final class PictureHudTest {
         protectedVideo();
         aCaptureThatGotStuck();
         whenCoreSaysNo();
+        off(new File(a[0]));
         rows(new File(a[0]));
         System.out.println((bad == 0 ? "ok   " : "FAIL ") + "PictureHudTest: " + checks + " checks, " + bad + " failed");
         System.exit(bad == 0 ? 0 : 1);
