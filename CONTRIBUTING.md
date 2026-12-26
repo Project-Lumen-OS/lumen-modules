@@ -26,16 +26,16 @@ Anybody can. For a new module or a large change open an issue first, so that nob
 
 ## From a clone to a pull request
 
+[docs/NEW_MODULE.md](docs/NEW_MODULE.md) goes the whole way of a new module, step by step. To change one that is there:
+
 ```sh
 git clone https://github.com/<you>/lumen-modules.git && cd lumen-modules
 export ANDROID_HOME=~/Android/Sdk      # platforms;android-34 and build-tools;36.0.0
-cp -r template/module apps/modules/scene-light     # rename in it what its README says, or change a module that is there
-./gradlew :scene-light:assemble :scene-light:check :scene-light:mutants checkModules
+./gradlew :waveform:assemble :waveform:check :waveform:mutants checkModules checkStore
 ./gradlew checkLumenOs -Pupdate        # only if rows.tsv or places.tsv is new or changed
-git switch -c scene-light && git add -A && git commit && git push -u origin scene-light
 ```
 
-[template/module/README.md](template/module/README.md) says what to rename. `checkModules` reads all modules and names what the menu or the Store would refuse. `checkLumenOs` fetches lumen-os at the commit of `MIRROR.tsv` (25 MB, once) and writes `checks/places.txt`, where each row stands on each model. Look at the difference: it is what users will see.
+`checkModules` and `checkStore` read all modules and name what the menu or the Store would refuse. `checkLumenOs` fetches lumen-os at the commit of `MIRROR.tsv` (25 MB, once) and writes `checks/places.txt`, where each row stands on each model. Look at the difference: it is what users will see.
 
 One module and one purpose for each pull request. Say on which projector you tried it, or that you could not. You cannot install the package on a projector with Lumen OS, because only the key of the Store counts there. The owner does that for you.
 
@@ -48,9 +48,9 @@ One module and one purpose for each pull request. Say on which projector you tri
 | `assets/lumen_module/rows.tsv` | its rows in the menu |
 | `assets/lumen_module/places.tsv` | beside which rows of the projector they stand, if not at the end of the page |
 | `src`, `res` | Java 17 against the public SDK of Android 14, and the texts. No library from outside |
-| `store` | picture and text for the Store |
+| `store` | `entry.json`, what the catalog says of it, the picture, and the text for the website |
 | `test` | its tests ([docs/TESTING.md](docs/TESTING.md)) |
-| `CHANGELOG.md` | what is new, in words for users |
+| `CHANGELOG.md` | what is new, in words for users, and below it what the Store says about the version, by language |
 | `LICENSE`, `NOTICE` | only if the module has another licence than this repository |
 
 ## The SDK
@@ -61,7 +61,11 @@ What `MIRROR.tsv` lists is a copy of [lumen-os](https://github.com/Project-Lumen
 2. `./gradlew syncSdk -PlumenOsCommit=main` here writes the copy anew and names the commit. `-PlumenOs=<checkout>` takes your own checkout instead, to try a change of both.
 3. `./gradlew assemble check checkLumenOs`, and a pull request with the result.
 
-Every week a run on GitHub does steps 2 and 3 without a commit. When it is red, something in lumen-os would break a module that is published, and one of the two has to change.
+Mostly nobody has to do that by hand. Every night a run on GitHub does steps 2 and 3, and if a shared part is another one and all modules are green with it, it opens the pull request. When it is red, something in lumen-os would break a module that is published, and one of the two has to change. In lumen-os `./gradlew storeModules` asks the same before a change is merged there.
+
+If the modules have to follow a change of lumen-os, make both branches with the same name. The check there takes the branch from here then, and the first one to be merged is the one of lumen-os.
+
+What several modules do alike belongs into the SDK (`ModuleService`, `CorePort` in `apps/core/lumen-module-api`) or into Lumen Core. A second copy in a module goes its own way sooner or later.
 
 ## Commits and licence
 

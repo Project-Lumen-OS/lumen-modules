@@ -306,10 +306,10 @@ core lens flag dropped
 
 == src/org/lumen/module/autocolorspace/CoreReads.java
 mark not sent
--core.call(CoreProtocol.CAP_COLOR_SPACE + "." + CoreProtocol.COLORSPACE_AUTO, a);
+-core.call(CoreProtocol.CAP_COLOR_SPACE + "." + CoreProtocol.COLORSPACE_AUTO, CoreProtocol.KEY_VALUE, token == null ? "" : token);
 mark not cleared
--a.put(CoreProtocol.KEY_VALUE, token == null ? "" : token);
-+a.put(CoreProtocol.KEY_VALUE, token == null ? "bt2020" : token);
+-CoreProtocol.KEY_VALUE, token == null ? "" : token);
++CoreProtocol.KEY_VALUE, token == null ? "bt2020" : token);
 
 == apps/core/lumen-core/src/org/lumen/core/ColorSpaceCap.java
 core mark any token

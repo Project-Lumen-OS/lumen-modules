@@ -20,6 +20,21 @@ row target
 -.ExampleActivity
 +.OtherActivity
 
+== src/org/lumen/module/example/SignalLine.java
+the same line again and again
+-if (line.equals(said)) return;
+size without a signal
+-(width > 0 && height > 0 ? ", " + width + " x " + height : "")
++", " + width + " x " + height
+
+== src/org/lumen/module/example/ExampleService.java
+line stays after the end
+-link.note(SignalLine.ROW, null);
+
 == AndroidManifest.xml
 screen unguarded
--android:permission="org.lumen.permission.MODULE_HOST"
+-android:name=".ExampleActivity"
+-            android:exported="true"
+-            android:permission="org.lumen.permission.MODULE_HOST"
++android:name=".ExampleActivity"
++            android:exported="true"

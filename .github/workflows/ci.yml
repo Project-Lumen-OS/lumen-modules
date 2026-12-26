@@ -46,6 +46,15 @@ jobs:
           fi
       - name: Build all modules and run their tests
         run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue assemble check
+      # The one documented way to a new module, docs/NEW_MODULE.md: made out of the template, built, tested, and ready for the catalog.
+      - name: A new module
+        run: |
+          JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain newModule -Pid=ci-module "-Pname=New module"
+          JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain :ci-module:assemble :ci-module:check checkStore -Pupdate checkModules
+          grep '^| \[`ci-module`]' README.md
+          rm -r apps/modules/ci-module build/apks/ci-module.apk
+          git checkout -- README.md
+          test -z "$(git status --porcelain)"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: unsigned-packages

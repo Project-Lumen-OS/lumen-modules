@@ -27,7 +27,7 @@ pick any input
 
 # the choice is kept per input for the next start
 pick not kept
--core.call(CoreProtocol.CAP_SETTINGS + ".put", keep());          // kept for the next start
+-keep();          // kept for the next start
 
 # a refused pick leaves the kept choice as it was
 refusal kept

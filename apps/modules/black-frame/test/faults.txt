@@ -46,18 +46,20 @@ instant at one frame
 instant fades out
 -, "fade_out_ms 0"
 level not heard
--value.startsWith(ModuleRows.Row.key(pkg, LEVEL) + "=")
+-ModuleRows.Row.chosen(pkg, LEVEL, name, value) != null
 +false
 speed not heard
--value.startsWith(ModuleRows.Row.key(pkg, SPEED) + "=")
+-ModuleRows.Row.chosen(pkg, SPEED, name, value) != null
 +false
+
+== apps/core/lumen-module-api/src/org/lumen/moduleapi/ModuleRows.java
 every event heard
 -CoreProtocol.EV_FEATURE.equals(name) &&
 +true &&
 
 == src/org/lumen/module/blackframe/CoreBlackFrame.java
 row never read
--return v instanceof String ? (String) v : null;
+-return link.row(id);
 +return null;
 
 == assets/lumen_module/rows.tsv

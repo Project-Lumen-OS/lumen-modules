@@ -6,7 +6,7 @@ An image of Lumen OS has Lumen Store and Lumen Core and no module. The Store ins
 
 ## Modules
 
-The last column is the oldest level of Lumen Core that has what the module asks for. The Store can bring a newer Core as well.
+The last column is the oldest level of Lumen Core that has what the module asks for, worked out by the build (`./gradlew checkStore -Pupdate`). The Store can bring a newer Core as well.
 
 | module | what it does | Core API |
 |---|---|---|
@@ -46,7 +46,7 @@ The packages are not signed, so a projector does not install them. The same sour
 
 | folder | what is in it |
 |---|---|
-| `template/module` | a small module to start from |
+| `docs/NEW_MODULE.md`, `template/module` | how to write a module, and the small one that a new one is made of: `./gradlew newModule` |
 | `apps/core`, `vendors`, `docs/architecture/LUMEN_CORE_API*.md` | the SDK: the way to Lumen Core, the shared libraries, what Core offers. A copy out of lumen-os, `MIRROR.tsv` names the commit |
 | `checks` | what the menu and the Store ask of every module |
 | `docs/TESTING.md`, `tools/testkit` | how a module is tested |

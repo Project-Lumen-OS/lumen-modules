@@ -33,18 +33,22 @@ Core keeps the values of the rows. A module reads them with `rows.value` and hea
 
 ## The catalog
 
-`https://api.lumen-os.net/store/v4/catalog.json` with its signature `catalog.json.sig`. It has a `serial` that only grows, and one entry for each module:
+`https://api.lumen-os.net/store/v4/catalog.json` with its signature `catalog.json.sig`. It has a `serial` that only grows, and one entry for each module. Older Stores read `store/v3`, which has the same modules. Nobody writes an entry by hand: `./gradlew storeDraft` makes both catalogs out of the live ones and the folders of the modules.
 
-| key | what |
+| in the catalog | where it comes from |
 |---|---|
-| `id`, `package`, `name`, `summary`, `developer` | who it is, in English at least. You can be the developer |
-| `category`, `icon` | the tab of the Store (`picture`, `sound`, `3d`, `control`, `system`, `other`) and the sign on the tile |
-| `level` | `optional` for a module that everybody sees, `tester` or `developer` for one that only named projectors see |
-| `builds` | the versions, each with `version_code`, `version_name`, `url`, `sha256`, `size` and `signer` |
+| `id`, `package`, `version_code`, `version_name` | the folder of the module and its manifest |
+| `name`, `summary`, `category`, `icon`, `level`, `developer` | `store/entry.json`. `level` is `optional` for a module that everybody sees, `tester` or `developer` for one that only named projectors see |
+| `models` | `store/entry.json`: codes, or the name of a Lumen Core recipe for all of its models |
+| `min_core`, the oldest level of Lumen Core | the finished classes. Each operation that they ask for has its level in `apps/core/lumen-module-api/levels.tsv`. Only a repair in Core that the calls do not show is written down, with its reason: `core` in `store/entry.json` |
+| `min_os`, the oldest Lumen OS | the releases. It is the first image of the model whose own Core has that level, or that gets such a Core from the Store. `./gradlew :release:storeImages` of lumen-os makes the table of the images out of the release tags, and says of Core itself which image can take it |
+| `changes` | the table `## What the Store says about VERSION` in `CHANGELOG.md` |
+| `rows`, `sha256`, `size`, `signer` | the package |
+| `art` | `store/art.png` |
 
-A build also says for whom it is: `models`, the oldest Lumen OS (`min_os`) and the oldest level of Lumen Core (`min_core`). `changes` is what is new in it, `rows` a copy of the module's `rows.tsv`, so that the Store shows the row before the module is there, and `art` its picture.
+A version of before stays in the catalog for the images whose own Core is too old for the new one, so nobody loses what he can have.
 
-The Store reads the catalog strictly: one unknown key or one wrong value, and it keeps the one that it has.
+The Store reads the catalog strictly: one unknown key or one wrong value, and it keeps the one that it has. So `storeDraft` gives both files to the classes of the Store itself, and writes down what each image would show (`build/store/OFFERS.tsv`).
 
 ## The page of a module
 
@@ -60,9 +64,10 @@ If there is no such Core yet, the module waits: first Core gets the new level in
 
 ## From a merged change to the projectors
 
-1. Build the package from the merged commit: `./gradlew :<id>:assemble`. The same commit gives the same bytes, so the result can be compared with the package of the check on GitHub.
-2. Sign it with the module key, on the computer for signing.
-3. Add the version to the catalog with its models, `min_os`, `min_core` and what is new, and raise `serial`.
-4. Sign the catalog and put both on the server of the Store.
+1. In lumen-os: `./gradlew :release:storeImages -Pto=/tmp/images.tsv` (it needs the release tags, `git fetch --tags`).
+2. Here, on the merged commit: `./gradlew assemble storeDraft -Pimages=/tmp/images.tsv`. Without `-Pmodules` it takes every module whose version is higher than the one of the catalog. `build/store` has the unsigned packages, and `CHANGES.md` says what is different. The same commit gives the same bytes, so the packages can be compared with those of the check on GitHub.
+3. Sign the packages with the module key, on the computer for signing.
+4. `./gradlew assemble storeDraft -Pimages=/tmp/images.tsv -Ppackages=<the signed ones>`: the two catalogs with the real sums. It refuses a package that is not the one of this commit or has another signature.
+5. Sign the two catalogs and put them on the server of the Store with the new packages and pictures, the catalogs last.
 
-The owner does this by hand today. A step that starts it by itself after a merge does not exist yet.
+The owner starts it, and steps 3 and 5 are his. No key is in this repository or on GitHub.

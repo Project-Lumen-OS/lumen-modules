@@ -22,8 +22,8 @@ frames not told
 user light not told
 -status.user(user);
 line never taken away
--(text == null ? ".remove" : ".put")
-+".put"
+-link.note(row, text);
++if (text != null) link.note(row, text);
 
 == src/org/lumen/module/dynamiclight/Status.java
 a moment counts

@@ -155,6 +155,6 @@ abstract class CoreLevelTask : DefaultTask() {
         const val LEVELS = "apps/core/lumen-module-api/levels.tsv"
 
         /** The level that the module of [id] needs, after its task has run. */
-        fun read(root: File, id: String): CoreLevel = File(root, "build/modules/$id/$FILE").readLines().first().split('\t').let { CoreLevel(it[0].toInt(), it[1]) }
+        internal fun read(root: File, id: String): CoreLevel = File(root, "build/modules/$id/$FILE").readLines().first().split('\t').let { CoreLevel(it[0].toInt(), it[1]) }
     }
 }

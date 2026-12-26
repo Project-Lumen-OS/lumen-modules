@@ -1,13 +1,16 @@
 name: with the newest lumen-os
-# Would the published modules still work with what is merged in lumen-os since the commit of MIRROR.tsv? Once a week, and by hand: the SDK of its main goes
-# into this checkout, then all modules are built and tested with it, and their rows are looked up in its menus. Nothing is committed. When it is red, either
-# lumen-os takes the change back or the modules follow it (CONTRIBUTING.md, "The SDK").
+# The shared parts of this repository follow lumen-os by themselves. Every night the SDK of its main goes into this checkout. If a file of it is another one, all modules are built
+# and tested with it, and their rows are looked up in its menus. Green: the second job puts the new SDK on the branch `sdk`, opens a pull request and starts its checks, and a person
+# merges it. Red: something in lumen-os breaks a module. Either lumen-os takes it back or the modules follow it by hand (CONTRIBUTING.md, "The SDK").
+# The first job runs the code of both repositories and may only read. The second one may write and runs none of it: it takes a patch, and only for the paths of MIRROR.tsv.
 "on":
   schedule:
-    - cron: "17 4 * * 1"
+    - cron: "17 4 * * *"
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: lumen-os-main
 defaults:
   run:
     shell: bash
@@ -15,6 +18,8 @@ jobs:
   modules:
     runs-on: ubuntu-26.04
     timeout-minutes: 40
+    outputs:
+      new: ${{ steps.sdk.outputs.new }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -32,8 +37,58 @@ jobs:
             printf 'y\n%.0s' {1..20} | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;36.0.0" > /dev/null
           fi
       - name: Take the SDK of main
+        id: sdk
         run: |
           JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain syncSdk -PlumenOsCommit=main
-          git diff --stat
+          git add -A
+          # another commit with the same files is no news
+          if git diff --cached --quiet -- . ':(exclude)MIRROR.tsv'; then new=false; else new=true; fi
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+          git diff --cached --stat | tee -a "$GITHUB_STEP_SUMMARY"
+          git diff --cached --binary > "$RUNNER_TEMP/sdk.patch"
       - name: Build and test all modules with it
+        if: steps.sdk.outputs.new == 'true'
         run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue assemble check checkLumenOs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: steps.sdk.outputs.new == 'true'
+        with:
+          name: sdk
+          path: ${{ runner.temp }}/sdk.patch
+          retention-days: 7
+
+  follow:
+    needs: modules
+    if: needs.modules.outputs.new == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: sdk
+          path: ${{ runner.temp }}
+      - name: A pull request with the new SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git apply --index "$RUNNER_TEMP/sdk.patch"
+          # only what MIRROR.tsv lists, and its own line with the commit
+          strange=$(git diff --cached --name-only | while read -r file; do
+            awk -F'\t' -v file="$file" '!/^#/ && $1 != "commit" && (file == $1 || index(file, $1 "/") == 1) { found = 1 } END { exit !(found || file == "MIRROR.tsv") }' MIRROR.tsv || echo "$file"
+          done)
+          test -z "$strange" || { echo "::error::not a part of the SDK: $strange"; exit 1; }
+          test "$(git diff --cached --numstat -- MIRROR.tsv | cut -f1,2)" = "$(printf '1\t1')" || { echo "::error::more than the commit has changed in MIRROR.tsv"; exit 1; }
+          commit=$(sed -n 's/^commit\t//p' MIRROR.tsv)
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Take the shared parts of Lumen OS at ${commit:0:9}"
+          git push --force origin HEAD:refs/heads/sdk
+          if [ -z "$(gh pr list --head sdk --state open --json number --jq '.[].number')" ]; then
+            gh pr create --head sdk --base main --title "Take the shared parts of Lumen OS at ${commit:0:9}" \
+              --body "Made by the workflow \`with the newest lumen-os\`, which has built and tested all modules with it. Look at what has changed in the texts and the API." ||
+              { echo "::error::GitHub does not let a workflow open a pull request here. The new SDK is on the branch sdk"; exit 1; }
+          fi
+          # a push of a workflow starts no checks, but a workflow may start them for a branch. They count for the commit of the pull request
+          gh workflow run ci.yml --ref sdk
