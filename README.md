@@ -10,21 +10,21 @@ The last column is the oldest level of Lumen Core that has what the module asks 
 
 | module | what it does | Core API |
 |---|---|---|
-| [`auto3d`](apps/modules/auto3d) | Auto 3D: the 3D mode follows what the HDMI source says about its signal | 6 |
 | [`auto-colorspace`](apps/modules/auto-colorspace) | Auto color space: BT.2020 or BT.709 as the HDMI source labels it, with a choice for each input | 12 |
-| [`black-frame`](apps/modules/black-frame) | Turn off light on black frames: the light goes off while the picture is black | 4 |
+| [`auto3d`](apps/modules/auto3d) | Auto 3D: the 3D mode follows what the HDMI source says about its signal | 6 |
+| [`black-frame`](apps/modules/black-frame) | Turn off light on black frames: the light goes off while the picture is black | 13 |
 | [`cec-tools`](apps/modules/cec-tools) | CEC tools: HDMI-CEC Inspector by Avalones on a page of the projector, for testers | 8 |
-| [`clipguard`](apps/modules/clipguard) | ClipGuard by FenceMan: the projector's dynamic black (DBLE) is off when highlights would clip. GPL-3.0 | 1 |
+| [`clipguard`](apps/modules/clipguard) | ClipGuard by FenceMan: the projector's dynamic black (DBLE) is off when highlights would clip. GPL-3.0 | 4 |
 | [`core-check`](apps/modules/core-check) | Core check: a screen for developers with what Lumen Core tells a module | 4 |
-| [`dv-input`](apps/modules/dv-input) | Dolby Vision on or off for each HDMI input, and its black level (level 11) | 10 |
-| [`dynamic-light`](apps/modules/dynamic-light) | Dynamic laser: the light follows the picture | 4 |
+| [`dv-input`](apps/modules/dv-input) | Dolby Vision on or off for each HDMI input, and its black level (level 11) | 11 |
+| [`dynamic-light`](apps/modules/dynamic-light) | Dynamic laser: the light follows the picture | 13 |
 | [`edid-info`](apps/modules/edid-info) | EDID info: HDMI Edid Center by Avalones on a page of the projector, read only, for testers | 8 |
-| [`lumen-hdr`](apps/modules/lumen-hdr) | Lumen HDR: a tone curve of our own for HDR10. Its kernel module is GPL-2.0 | 7 |
-| [`mcpcm`](apps/modules/mcpcm) | Multichannel audio from HDMI: 5.1 or 7.1 PCM for an eARC receiver | 3 |
+| [`lumen-hdr`](apps/modules/lumen-hdr) | Lumen HDR: a tone curve of our own for HDR10. Its kernel module is GPL-2.0 | 15 |
+| [`mcpcm`](apps/modules/mcpcm) | Multichannel audio from HDMI: 5.1 or 7.1 PCM for an eARC receiver | 4 |
 | [`modes3d`](apps/modules/modes3d) | 3D: the 3D modes of a projector whose own menu hides them | 6 |
 | [`netapi`](apps/modules/netapi) | Network control: the projector's control API on the local network | 5 |
 | [`picture-brightness`](apps/modules/picture-brightness) | Brightness meter: the light of the picture as a histogram in nits | 9 |
-| [`picture-hud`](apps/modules/picture-hud) | Picture HUD: one thin line with the signal, the average picture level and the light | 13 |
+| [`picture-hud`](apps/modules/picture-hud) | Picture HUD: one thin line with the signal, the average picture level and the light | 15 |
 | [`soundinfo`](apps/modules/soundinfo) | Sound info: format, channels and Atmos objects of a film that Kodi plays | 9 |
 | [`vectorscope`](apps/modules/vectorscope) | Vectorscope: the colors of the picture as a scope | 9 |
 | [`waveform`](apps/modules/waveform) | Waveform: the brightness of the picture as a scope, or an RGB parade | 9 |

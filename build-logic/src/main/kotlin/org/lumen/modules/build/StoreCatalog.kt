@@ -214,7 +214,7 @@ abstract class StoreDraft : SdkTask() {
         report.append(if (before == null) "New in the Store.\n" else "Now: ${old.map { "${it["version_name"]} (${it["version_code"]})" }.distinct().joinToString()}.\n")
         report.append("It needs Lumen Core ${module.core.level}: ${module.core.why}.\n\n| from | models |\n|---|---|\n")
         for ((os, models) in groups) report.append("| ${os.version}${if (first.getValue(models.first()).out) "" else ", which is not out yet"} | ${models.joinToString(" ")} |\n")
-        for (build in kept) report.append("\n${build["version_name"]} stays for the images from ${build["min_os"]} whose own Core is older: ${models(build).joinToString(" ")}.\n")
+        for ((version, builds) in kept.groupBy { it["version_name"] }) report.append("\n$version stays for the images whose own Core is older: ${builds.joinToString { "${models(it).joinToString(" ")} from ${it["min_os"]}" }}.\n")
         val gone = old.flatMap(::models).toSet() - groups.flatMap { it.second }.toSet()
         val come = groups.flatMap { it.second }.toSet() - old.flatMap(::models).toSet()
         if (before != null && come.isNotEmpty()) report.append("\nNew models: ${come.sorted().joinToString(" ")}.\n")
