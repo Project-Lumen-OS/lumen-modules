@@ -76,13 +76,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           git apply --index "$RUNNER_TEMP/sdk.patch"
-          # only what MIRROR.tsv lists, and its own line with the commit
+          # of MIRROR.tsv only the line with the commit, and beside it only what this table lists
+          test "$(git show HEAD:MIRROR.tsv | sed '/^commit\t/d')" = "$(sed '/^commit\t/d' MIRROR.tsv)" || { echo "::error::more than the commit is another one in MIRROR.tsv"; exit 1; }
           strange=$(git diff --cached --name-only | while read -r file; do
             awk -F'\t' -v file="$file" '!/^#/ && $1 != "commit" && (file == $1 || index(file, $1 "/") == 1) { found = 1 } END { exit !(found || file == "MIRROR.tsv") }' MIRROR.tsv || echo "$file"
           done)
           test -z "$strange" || { echo "::error::not a part of the SDK: $strange"; exit 1; }
-          test "$(git diff --cached --numstat -- MIRROR.tsv | cut -f1,2)" = "$(printf '1\t1')" || { echo "::error::more than the commit has changed in MIRROR.tsv"; exit 1; }
           commit=$(sed -n 's/^commit\t//p' MIRROR.tsv)
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::MIRROR.tsv names no commit"; exit 1; }
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Take the shared parts of Lumen OS at ${commit:0:9}"
           git push --force origin HEAD:refs/heads/sdk
           if [ -z "$(gh pr list --head sdk --state open --json number --jq '.[].number')" ]; then
