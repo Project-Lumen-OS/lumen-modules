@@ -15,7 +15,7 @@ in its first lines, or its folder has the text.
 
 ## Inter typeface
 
-- Licence: OFL-1.1 (apps/core/lumen-menu/assets/fonts/OFL-Inter.txt)
+- Licence: OFL-1.1 (apps/core/lumen-ui/assets/fonts/OFL-Inter.txt)
 - Copyright: Copyright (c) 2016 The Inter Project Authors
 - Source: https://github.com/rsms/inter
 - What: the font of the shared menu

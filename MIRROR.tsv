@@ -15,7 +15,7 @@ apps/core/lumen-menu	res/values*/lumen_strings_3d.xml,res/values*/lumen_strings_
 apps/core/lumen-module-api	!test/,!tools/
 apps/core/lumen-module-web	!test/,!tools/
 apps/core/lumen-netapi	!test/,!tools/
-apps/core/lumen-privacy	!test/,!tools/
+apps/core/lumen-privacy	module.conf,src/org/lumen/privacy/LumenServers.java,src/org/lumen/privacy/NoContact.java
 apps/core/lumen-qr	!test/,!tools/
 apps/core/lumen-scopes	!test/,!tools/
 apps/core/lumen-ui	!test/,!tools/
