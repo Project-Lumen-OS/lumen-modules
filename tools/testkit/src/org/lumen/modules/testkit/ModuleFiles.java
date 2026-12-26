@@ -17,8 +17,8 @@ import java.util.regex.Pattern;
 public final class ModuleFiles {
     private static final Path ROOT = Path.of(System.getProperty("lumen.root"));
     private static final String MODULE = System.getProperty("lumen.module");
-    /** The planted fault: the file in this repository and its broken copy. */
-    private static final String[] BROKEN = System.getProperty("lumen.broken", "=").split("=", 2);
+    /** The planted fault, if there is one: the file in this repository and its broken copy. */
+    private static final String[] BROKEN = System.getProperty("lumen.broken", "none=").split("=", 2);
 
     private ModuleFiles() { }
 
@@ -27,6 +27,9 @@ public final class ModuleFiles {
 
     /** A file or a folder of this repository. */
     public static Path tree(String name) { return name.equals(BROKEN[0]) ? Path.of(BROKEN[1]) : ROOT.resolve(name); }
+
+    /** A file of the finished package, where the recipe of the module puts it: {@code assets/web/js/lumen-pair.js} comes from a shared module. */
+    public static Path inPackage(String name) { return (MODULE + "/" + name).equals(BROKEN[0]) ? Path.of(BROKEN[1]) : Path.of(System.getProperty("lumen.tree"), name); }
 
     /** The text of a file of the module under test. */
     public static String text(String name) { return read(of(name)); }

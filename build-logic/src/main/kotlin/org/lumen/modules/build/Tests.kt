@@ -39,7 +39,7 @@ import org.gradle.work.DisableCachingByDefault
 
 /**
  * Plugin lumen.tests: the tests of a project, on a computer and without a projector (docs/TESTING.md). The plugin lumen.module brings it to every module.
- *   test/java         JUnit 5, for plain classes: the task `test`
+ *   test/java         JUnit 5, for plain classes, and with Rhino for the JavaScript of a page: the task `test`
  *   test/robolectric  JUnit 4 with Robolectric, for classes that need Android 14: the task `robolectricTest`, with the texts and pictures of the finished package
  *   test/faults.txt   what is broken on purpose, to ask whether the tests see it: the task `mutants` ([PlantedFaults])
  * A test names a class and has it: the compiler takes it out of the sources that the recipe of the module puts together, then out of the shared modules of this repository, Lumen Core
@@ -55,7 +55,7 @@ private class Tests(private val project: Project) {
     private val work = File(root, "build/modules/${project.name}")
     private val kit = File(root, "tools/testkit/src")
     private val androidKit = File(root, "apps/core/lumen-testkit/robolectric")
-    private val libs = project.extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
+    private val libs = project.rootProject.extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
     private val sets: SourceSetContainer
 
     init {
@@ -88,6 +88,7 @@ private class Tests(private val project: Project) {
         val set = sets.create("test") { java.setSrcDirs(listOf(folder)); resources.setSrcDirs(emptyList<Any>()) }
         library(set, "org.junit.jupiter:junit-jupiter")
         library(set, library("truth"))
+        library(set, library("rhino"))
         val from = sources()
         compile(set, from)
         val task = test("test", "the JUnit tests of ${project.name} (test/java)", set)
@@ -108,6 +109,7 @@ private class Tests(private val project: Project) {
         val instrumented = single("robolectricAndroidAll", "robolectric-android-34")
         library(set, library("junit4"))
         library(set, library("robolectric"))
+        library(set, "org.junit.platform:junit-platform-launcher")
         library(set, library("truth"))
         project.dependencies.add(set.runtimeOnlyConfigurationName, "org.junit.vintage:junit-vintage-engine")
         val described = project.tasks.register("robolectricConfig", RobolectricConfig::class.java) {
@@ -166,6 +168,7 @@ private class Tests(private val project: Project) {
         testClassesDirs = set.output.classesDirs
         classpath = set.runtimeClasspath
         useJUnitPlatform()
+        workingDir = project.projectDir
         include("**/*Test.class")          // the classes under test lie beside them
         systemProperties(places())
         // a test that hangs ends. Robolectric's have a limit of their own (Hangs in lumen-testkit)
@@ -177,7 +180,8 @@ private class Tests(private val project: Project) {
         addTestListener(Tally(path))
     }.also { task -> project.tasks.named("check").configure { dependsOn(task) } }
 
-    private fun places() = mapOf("lumen.root" to root.path, "lumen.module" to project.projectDir.relativeTo(root).invariantSeparatorsPath)
+    /** What ModuleFiles goes by. */
+    private fun places() = mapOf("lumen.root" to root.path, "lumen.module" to project.projectDir.relativeTo(root).invariantSeparatorsPath, "lumen.tree" to File(work, "tree").path)
 
     private fun faults(runs: List<FaultRun>) {
         val table = project.file("test/faults.txt")
