@@ -1,0 +1,100 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# What is broken on purpose, to ask whether the tests of this module see it: ./gradlew :lumen-hdr:mutants (docs/TESTING.md).
+#   == FILE        the faults below are in this file of the module, or of this repository
+#   some words     what is wrong now
+#   -TEXT          the text that goes. It stands in the file once, and may begin and end in the middle of a line
+#   +TEXT          what comes in its place, nothing without such a line
+
+== src/org/lumen/module/hdr/LoadPath.java
+# LoadPath: which Core loads through kmod
+api floor
+-< KMOD_API) return false;
++< KMOD_API - 1) return false;
+any capability
+-if (CoreProtocol.CAP_KMOD.equals(c)) return true;
++if (c != null) return true;
+no loader ignored
+-return CoreProtocol.KMOD_NO_LOADER.equals(kmodInfo.get(CoreProtocol.KEY_REASON)) ? LEGACY_ROOT : CORE_KMOD;
++return CORE_KMOD;
+kmod info unchecked
+-if (!hasKmod(info) || !CorePort.ok(kmodInfo)) return LEGACY_ROOT;
++if (!hasKmod(info)) return LEGACY_ROOT;
+ask old core kmod
+-hasKmod(info) ? core.call(KMOD_INFO, new HashMap<>()) : null
++core.call(KMOD_INFO, new HashMap<>())
+
+== src/org/lumen/module/hdr/KmodLoader.java
+# KmodLoader: the unit first, then Core
+unit not checked
+-if (m.verdict != Support.Verdict.OK) throw new Failure(m.verdict, "");
+unreadable drivers pass
+-if (m.verdict != Support.Verdict.OK) throw new Failure(m.verdict, "");
++if (m.verdict != Support.Verdict.OK && m.verdict != Support.Verdict.NEED_ROOT) throw new Failure(m.verdict, "");
+param refusal ignored
+-refusal(core.call(PARAM, a), CoreProtocol.KMOD_NOT_LOADED);
++core.call(PARAM, a);
+param before load fails
+-refusal(core.call(PARAM, a), CoreProtocol.KMOD_NOT_LOADED);
++refusal(core.call(PARAM, a), null);
+load refusal ignored
+-refusal(core.call(LOAD, new HashMap<>()), null);
++core.call(LOAD, new HashMap<>());
+enable first
+-p.put("mode", "3");
++p.put("enable", "1");
++        p.put("mode", "3");
+one level
+-String nits = level(level), n
++String nits = DEFAULT_LEVEL, n
+old level forgotten
+-{"150", "200", "225",
++{"150", "210", "225",
+no step between
+-"200", "225", "250", "275", "300", "340"
++"200", "340"
+stock peak rounded
+-"340".equals(nits) ? "3405" : nits + "0"
++nits + "0"
+
+# KmodLoader: only what changes is asked for
+all parameters every time
+-if (e.getValue().equals(has.get(e.getKey()))) continue;
+loaded module loaded again
+-boolean load = !s.loaded() || !s.on;
++boolean load = true;
+nothing remembered
+-hand(want, parse(before));
++hand(want, new HashMap<>());
+remembered too early
+-handed.put("");
++handed.put(text(want));
+loaded module not looked at
+-if (!load || !now.isEmpty()) hand(want, now);
++if (!load) hand(want, now);
+blind module gets nothing
+-if (!load || !now.isEmpty()) hand(want, now);
++if (!now.isEmpty()) hand(want, now);
+blind module gets it twice
+-if (!load || !now.isEmpty()) hand(want, now);
++hand(want, now);
+no metadata
+-p.put("meta_mode", "1");
++p.put("meta_mode", "0");
+off no unload
+-refusal(core.call(UNLOAD, new HashMap<>()), null);
+state any module
+-if (!NAME.equals(n[k])) continue;
+state error ignored
+-if (!CorePort.ok(r)) reason = str(r, CoreProtocol.KEY_ERROR);
+hub reason shown raw
+-return reason.startsWith("hub_") ? Support.Verdict.KERNEL : null;
++return null;
+modules off shown raw
+-return Support.Verdict.MODULES_DISABLED;
++return null;
+stats active ignores enable
+-hdr10 && "1".equals(v.get("enable")) && "1".equals(v.get("pq_active"))
++hdr10 && "1".equals(v.get("pq_active"))
+stats any file
+-if (!v.containsKey("hdr10") || !v.containsKey("pq_active") || !v.containsKey("enable")) return null;
++if (v.isEmpty()) return null;
