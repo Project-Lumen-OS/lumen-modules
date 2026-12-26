@@ -21,7 +21,12 @@ final class CoreDeaths implements CoreSessions.Deaths {
         if (!(token instanceof IBinder)) return false;
         IBinder b = (IBinder) token;
         unwatch(token);                                       // the same process opens its session again: one watch is enough
-        IBinder.DeathRecipient r = died::run;
+        IBinder.DeathRecipient r = () -> {
+            synchronized (this) {
+                watched.remove(token);                        // or every process of every module would stay here
+            }
+            died.run();
+        };
         try {
             b.linkToDeath(r, 0);
         } catch (RemoteException e) {
