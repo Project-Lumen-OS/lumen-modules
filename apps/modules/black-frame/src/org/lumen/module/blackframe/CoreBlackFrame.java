@@ -23,10 +23,7 @@ public final class CoreBlackFrame {
     private CoreBlackFrame() {}
 
     /** The value of one of the module's own rows ("rows.value": the user's choice or the row's default), null unread. */
-    public static String row(ModuleLink link, String id) {
-        Object v = link.call(CoreProtocol.CAP_ROWS + ".value", CoreProtocol.KEY_ID, id).get(CoreProtocol.KEY_VALUE);
-        return v instanceof String ? (String) v : null;
-    }
+    public static String row(ModuleLink link, String id) { return link.row(id); }
 
     public static final class Frames implements BlackFrameRun.Frames {
         private final ModuleLink link;

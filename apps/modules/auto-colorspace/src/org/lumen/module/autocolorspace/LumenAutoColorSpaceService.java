@@ -15,32 +15,31 @@ import org.lumen.moduleapi.ModuleService;
  */
 public final class LumenAutoColorSpaceService extends ModuleService {
     static final long STEP_MS = 250;
-    private Driver driver;
-    private CoreReads reads;
-    private volatile Thread loop;
+    private volatile Driver driver;
 
     @Override protected String tag() { return "LumenAutoColorSpace"; }
 
     @Override protected void begin() {
-        reads = new CoreReads(link, SystemClock::uptimeMillis, ms -> {
+        CoreReads reads = new CoreReads(link, SystemClock::uptimeMillis, ms -> {
             try {
                 Thread.sleep(ms);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
         });
-        driver = new Driver(reads, new Driver.Out() {
+        Driver d = new Driver(reads, new Driver.Out() {
             @Override public void pick(String token) {
                 reads.pick(token, token == null ? null : text("acs_pick", name(token)));
             }
 
             @Override public void line(String s) { Log.i(tag(), s); }
         }, reads);
-        driver.begin();
-        Thread t = new Thread(this::run, "lumen-auto-colorspace");
-        t.setDaemon(true);
-        loop = t;
-        t.start();
+        driver = d;
+        d.begin();
+        work(() -> {
+            d.tick();
+            return STEP_MS;
+        });
     }
 
     /** The standards' own names, the same in every language. */
@@ -53,36 +52,12 @@ public final class LumenAutoColorSpaceService extends ModuleService {
         }
     }
 
-    private String text(String name, Object arg) {
-        int id = getResources().getIdentifier(name, "string", getPackageName());
-        if (id == 0) return name.equals("acs_pick") ? "Auto (" + arg + ")" : String.valueOf(arg);
-        return name.equals("acs_pick") ? getString(id, arg) : getString(id);
-    }
-
-    private void run() {
-        try {
-            while (loop == Thread.currentThread()) {
-                try {
-                    driver.tick();
-                } catch (RuntimeException e) {
-                    Log.w(tag(), "step: " + e);
-                }
-                Thread.sleep(STEP_MS);
-            }
-        } catch (InterruptedException e) {
-            // stopped
-        }
-    }
-
     @Override protected void onEvent(String name, String value) {
         Driver d = driver;
         if (d != null) d.event(name, value);
     }
 
     @Override protected void end() {
-        Thread t = loop;
-        loop = null;
-        if (t != null) t.interrupt();
         Driver d = driver;
         if (d == null) return;
         // the colour space on screen goes back to the user's value; never on the main thread (a Core call waits)

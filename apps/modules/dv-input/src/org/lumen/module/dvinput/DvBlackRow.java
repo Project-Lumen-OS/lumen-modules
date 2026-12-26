@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.module.dvinput;
 
-import java.util.HashMap;
 import java.util.Map;
 
 import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
+import org.lumen.moduleapi.ModuleRows;
 
 /**
  * The rule of the Dolby Vision black level row (plain Java over Lumen Core, host tested): Corrected (Lumen) or Stock,
@@ -33,7 +33,7 @@ public final class DvBlackRow {
 
     private final CorePort core;
     private final DvInputs.Notice notice;
-    private final String rowKey;
+    private final String pkg;
     /** the user's pick, or what Core has in effect after a refusal (the row shows it) */
     private String want = STOCK;
     private int retry;
@@ -41,13 +41,12 @@ public final class DvBlackRow {
     public DvBlackRow(CorePort core, DvInputs.Notice notice, String pkg) {
         this.core = core;
         this.notice = notice;
-        this.rowKey = pkg + "/" + ROW;
+        this.pkg = pkg;
     }
 
     /** The module started: the kept pick goes to Core. Off the main thread (Core's apply takes seconds). */
     public synchronized void begin() {
-        Map<String, Object> v = core.call(CoreProtocol.CAP_ROWS + "." + CoreProtocol.ROWS_VALUE, args(CoreProtocol.KEY_ID, ROW));
-        want = CORRECTED.equals(v.get(CoreProtocol.KEY_VALUE)) ? CORRECTED : STOCK;
+        want = CORRECTED.equals(core.row(ROW)) ? CORRECTED : STOCK;
         if (CORRECTED.equals(want)) {
             send(CORRECTED);
             retry = RETRY_POLLS;                                // a refusal is not asked again at the next poll
@@ -56,8 +55,7 @@ public final class DvBlackRow {
 
     /** A Core event: the user's pick on this row (the module's own row write comes back equal to {@link #want}). */
     public synchronized void event(String name, String value) {
-        if (!CoreProtocol.EV_FEATURE.equals(name) || value == null || !value.startsWith(rowKey + "=")) return;
-        String v = value.substring(rowKey.length() + 1);
+        String v = ModuleRows.Row.chosen(pkg, ROW, name, value);
         if (!CORRECTED.equals(v) && !STOCK.equals(v)) return;
         if (v.equals(want)) return;
         Map<String, Object> r = send(v);
@@ -89,25 +87,17 @@ public final class DvBlackRow {
 
     /** The pick to Core; null when Core took it, else Core's answer (a refusal, or not ok). */
     private Map<String, Object> send(String v) {
-        Map<String, Object> r = core.call(CoreProtocol.CAP_DV_BLACK + "." + CoreProtocol.DV_BLACK_SET, args(CoreProtocol.KEY_VALUE, v));
+        Map<String, Object> r = core.call(CoreProtocol.CAP_DV_BLACK + "." + CoreProtocol.DV_BLACK_SET, CoreProtocol.KEY_VALUE, v);
         return CorePort.ok(r) && !CorePort.b(r, CoreProtocol.KEY_REFUSED) ? null : r;
     }
 
     private Map<String, Object> info() {
-        return core.call(CoreProtocol.CAP_DV_BLACK + "." + CoreProtocol.DV_BLACK_INFO, new HashMap<>());
+        return core.call(CoreProtocol.CAP_DV_BLACK + "." + CoreProtocol.DV_BLACK_INFO);
     }
 
     /** The row shows {@code value}; its event comes back equal to {@link #want}, so it is no pick. */
     private void row(String value) {
         want = value;
-        Map<String, Object> a = args(CoreProtocol.KEY_ID, ROW);
-        a.put(CoreProtocol.KEY_VALUE, value);
-        core.call(CoreProtocol.CAP_ROWS + "." + CoreProtocol.ROWS_SET, a);
-    }
-
-    private static Map<String, Object> args(String k, Object v) {
-        Map<String, Object> a = new HashMap<>();
-        a.put(k, v);
-        return a;
+        core.row(ROW, value);
     }
 }

@@ -8,18 +8,32 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.os.Binder;
 import android.os.IBinder;
 import android.util.Log;
 
+import java.util.Map;
+
+import org.lumen.moduleapi.CoreClient;
+import org.lumen.moduleapi.CorePort;
+import org.lumen.moduleapi.CoreProtocol;
+import org.lumen.moduleapi.ModuleLink;
+
 /**
  * Runs while 5.1 or 7.1 is chosen: every {@value #TICK_MS} ms it reads Core's hdmi_audio and takes the one step of
- * {@link Pcm#step}. Off: it gives the inputs back (hdmi_audio.back) and ends; its session's death does the same.
+ * {@link Pcm#step}. Off: it gives the inputs back (hdmi_audio.back) and ends; the end of its session does the same. It is no
+ * ModuleService, because it goes on over a sleep: the inputs keep what they offer, and no source reads its EDID again at the wake.
  */
 public final class PcmService extends Service {
     static final String TAG = "LumenMcpcm";
     static final String PREFS = "mcpcm", CHOICE = "choice";
     static final long TICK_MS = 3_000L;
-    private volatile Thread loop;
+    private static final String HDMI_AUDIO = CoreProtocol.CAP_HDMI_AUDIO + ".";
+    /** A Binder of this process: Core watches it and gives the stock EDID back the moment this process dies. */
+    private final Binder token = new Binder();
+    /** The thread at work and the last start that Android gave this service; both under the monitor of this object. */
+    private Thread loop;
+    private int asked;
     /** The last state for the screen (any thread). */
     static volatile Pcm.State last = new Pcm.State();
 
@@ -40,47 +54,73 @@ public final class PcmService extends Service {
         Notification n = new Notification.Builder(this, "mcpcm").setSmallIcon(android.R.drawable.ic_lock_silent_mode_off)
                 .setContentTitle(getString(R.string.mcpcm_running)).build();
         startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
-        if (loop == null) {
-            Thread t = new Thread(this::run, TAG);
-            loop = t;
-            t.start();
+        synchronized (this) {
+            asked = startId;
+            if (loop == null) {
+                loop = new Thread(this::run, TAG);
+                loop.start();
+            }
         }
         return START_STICKY;
     }
 
     private void run() {
-        CoreLink core = new CoreLink(this);
-        core.open();
+        ModuleLink core = new ModuleLink(CoreClient.port(this));
         try {
-            while (loop == Thread.currentThread()) {
-                Pcm.State s = new Pcm.State();
-                core.info(s);
+            while (goesOn()) {
+                Pcm.State s = read(core.call(HDMI_AUDIO + "info"));
                 Pcm.Choice c = choice(this);
                 Pcm.Action a = Pcm.step(c, s);
                 if (a == Pcm.Action.ASK) {
-                    core.pcm(c.channels, s);
+                    core.open(token);                       // again each time: Core may be a new one that knows no session of ours
+                    s = read(core.call(HDMI_AUDIO + "pcm", CoreProtocol.KEY_CHANNELS, c.channels));
                     if (s.refused) Log.i(TAG, "Core refused " + c.token + ": " + s.reason);
                     else Log.i(TAG, "inputs offer " + c.token + " PCM");
                 } else if (a == Pcm.Action.BACK) {
-                    core.back(s);
+                    s = read(core.call(HDMI_AUDIO + "back"));
                     Log.i(TAG, "inputs back to stock");
                 }
                 last = s;
-                if (a == Pcm.Action.STOP || a == Pcm.Action.BACK) break;
-                try {
-                    Thread.sleep(TICK_MS);
-                } catch (InterruptedException e) {
-                    break;
-                }
+                if ((a == Pcm.Action.STOP || a == Pcm.Action.BACK) && ended()) return;
+                Thread.sleep(TICK_MS);
             }
+        } catch (InterruptedException e) {
+            // stopped
         } finally {
             core.close();                                   // Core gives back whatever is still held
-            loop = null;
-            stopSelf();
         }
     }
 
-    @Override public void onDestroy() {
+    private synchronized boolean goesOn() { return loop == Thread.currentThread(); }
+
+    /**
+     * The service ends, unless the user has chosen again while the last step ran: his start found this thread at work and began none of
+     * its own. The number of the start keeps Android from ending the service of a start that is still on its way.
+     */
+    private synchronized boolean ended() {
+        if (choice(this) != Pcm.Choice.OFF) return false;
+        if (loop == Thread.currentThread()) loop = null;
+        stopSelf(asked);
+        return true;
+    }
+
+    /** An answer of hdmi_audio; {@code core} false when this Core has none or does not answer now. */
+    private static Pcm.State read(Map<String, Object> r) {
+        Pcm.State s = new Pcm.State();
+        s.core = CorePort.ok(r);
+        if (!s.core) return s;
+        s.refused = CorePort.b(r, CoreProtocol.KEY_REFUSED);
+        String why = CorePort.s(r, CoreProtocol.KEY_REASON);
+        s.reason = why == null ? "" : why;
+        if (s.refused) return s;                            // a refusal carries no state: the next info reads it
+        s.earc = CorePort.b(r, CoreProtocol.KEY_EARC);
+        s.held = CorePort.b(r, CoreProtocol.KEY_HELD);
+        s.busy = CorePort.b(r, CoreProtocol.KEY_BUSY);
+        s.channels = CorePort.i(r, CoreProtocol.KEY_CHANNELS, 2);
+        return s;
+    }
+
+    @Override public synchronized void onDestroy() {
         Thread t = loop;
         loop = null;
         if (t != null) t.interrupt();

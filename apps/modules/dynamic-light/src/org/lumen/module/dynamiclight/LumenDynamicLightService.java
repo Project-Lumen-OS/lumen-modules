@@ -3,10 +3,6 @@ package org.lumen.module.dynamiclight;
 
 import android.util.Log;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.locks.LockSupport;
@@ -15,6 +11,7 @@ import org.lumen.aipq.BlackFrameRun;
 import org.lumen.aipq.DynamicLight;
 import org.lumen.aipq.DynamicLightRun;
 import org.lumen.moduleapi.CoreProtocol;
+import org.lumen.moduleapi.ModuleRows;
 import org.lumen.moduleapi.ModuleService;
 
 /**
@@ -35,7 +32,6 @@ public final class LumenDynamicLightService extends ModuleService {
     private static final long LOOK_MS = 250L;
     private DynamicLightRun run;
     private DynamicLight.Tuning tuning;
-    private java.util.Timer looks;
     /** Null once the module stops: then nothing is held or said any more. */
     private CoreDynamicLight.DbleHold hold;
     private volatile CoreDynamicLight.Light light;
@@ -47,7 +43,7 @@ public final class LumenDynamicLightService extends ModuleService {
 
     @Override protected void begin() {
         List<String> bad = new ArrayList<>();
-        tuning = DynamicLight.Tuning.parse(rows("lumen_aipq/dynamic_light.tsv"), bad);
+        tuning = DynamicLight.Tuning.parse(table("lumen_aipq/dynamic_light.tsv"), bad);
         for (String b : bad) Log.w(TAG, b);
         DynamicLight rule = new DynamicLight(tuning, null);
         DynamicLight.Preset p = CoreDynamicLight.preset(link, tuning, ROW);
@@ -63,16 +59,10 @@ public final class LumenDynamicLightService extends ModuleService {
                 new CoreDynamicLight.Journal(), clock, line -> Log.i(TAG, line));
         if (p != null) run.start();
         hold = new CoreDynamicLight.DbleHold(link);
-        looks = new java.util.Timer(TAG + "-looks", true);
-        looks.schedule(new java.util.TimerTask() {
-            @Override public void run() {
-                try {
-                    look();
-                } catch (RuntimeException e) {                 // the next look tries again, the lease of the DBLE runs on
-                    Log.w(TAG, "look: " + e);
-                }
-            }
-        }, 0L, LOOK_MS);
+        work(() -> {
+            look();                                            // one that fails: the next tries again, the lease of the DBLE runs on
+            return LOOK_MS;
+        });
     }
 
     /**
@@ -87,16 +77,15 @@ public final class LumenDynamicLightService extends ModuleService {
         Status.Why why = status.look(now);
         if (why == told) return;
         told = why;
-        CoreDynamicLight.note(link, ROW, why.note == null ? null
-                : getString(getResources().getIdentifier(why.note, "string", getPackageName())));
+        link.note(ROW, why.note == null ? null : text(why.note));
     }
 
     @Override protected void onEvent(String name, String value) {
         DynamicLightRun r = run;
         if (r == null) return;
-        String mine = org.lumen.moduleapi.ModuleRows.Row.key(getPackageName(), ROW) + "=";
-        if (CoreProtocol.EV_FEATURE.equals(name) && value.startsWith(mine)) {
-            DynamicLight.Preset p = CoreDynamicLight.byName(tuning, value.substring(mine.length()));
+        String chosen = ModuleRows.Row.chosen(getPackageName(), ROW, name, value);
+        if (chosen != null) {
+            DynamicLight.Preset p = CoreDynamicLight.byName(tuning, chosen);
             if (p == null) {
                 r.stop(true);
             } else {
@@ -119,25 +108,13 @@ public final class LumenDynamicLightService extends ModuleService {
     }
 
     @Override protected void end() {
-        java.util.Timer t = looks;
-        if (t != null) t.cancel();
         DynamicLightRun r = run;
         if (r != null) r.stop(true);
         synchronized (this) {
             if (hold == null) return;
             hold.release();
             hold = null;
-            CoreDynamicLight.note(link, ROW, null);
+            link.note(ROW, null);
         }
-    }
-
-    private List<String> rows(String asset) {
-        List<String> rows = new ArrayList<>();
-        try (BufferedReader r = new BufferedReader(new InputStreamReader(getAssets().open(asset), StandardCharsets.UTF_8))) {
-            for (String l; (l = r.readLine()) != null; ) rows.add(l);
-        } catch (IOException e) {
-            Log.w(TAG, asset + ": " + e + ", the defaults");
-        }
-        return rows;
     }
 }

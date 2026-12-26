@@ -36,7 +36,9 @@ public final class GuardService extends Service {
     private static final long FRAME_TICK_MS = 16L;
     /** The settings, the frame rate and the DBLE strength are read again this often. */
     static final long RELOAD_MS = 1000L;
-    private volatile Thread loop;
+    /** The thread at work and the last start that Android gave this service; both under the monitor of this object. */
+    private Thread loop;
+    private int asked;
 
     static Guard.Mode mode(Context c) {
         return Guard.Mode.of(c.getSharedPreferences(PREFS, MODE_PRIVATE).getString(MODE, Guard.Mode.OFF.token));
@@ -101,12 +103,27 @@ public final class GuardService extends Service {
         Notification n = new Notification.Builder(this, "clipguard").setSmallIcon(android.R.drawable.ic_menu_view)
                 .setContentTitle(getString(R.string.clipguard_running)).build();
         startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
-        if (loop == null) {
-            Thread t = new Thread(this::run, TAG);
-            loop = t;
-            t.start();
+        synchronized (this) {
+            asked = startId;
+            if (loop == null) {
+                loop = new Thread(this::run, TAG);
+                loop.start();
+            }
         }
         return START_STICKY;
+    }
+
+    private synchronized boolean goesOn() { return loop == Thread.currentThread(); }
+
+    /**
+     * The service ends, unless the user has switched it on again while the last step ran: his start found this thread at work and began
+     * none of its own. The number of the start keeps Android from ending the service of a start that is still on its way.
+     */
+    private synchronized boolean ended() {
+        if (wanted(this)) return false;
+        if (loop == Thread.currentThread()) loop = null;
+        stopSelf(asked);
+        return true;
     }
 
     private void run() {
@@ -117,7 +134,7 @@ public final class GuardService extends Service {
         long cuts = 0, react = -1, loaded = Long.MIN_VALUE;
         boolean stepOff = false, perFrame = false;
         try {
-            while (loop == Thread.currentThread()) {
+            while (goesOn()) {
                 Guard.Mode m = mode(this);
                 long now = android.os.SystemClock.uptimeMillis();
                 if (loaded == Long.MIN_VALUE || now - loaded >= RELOAD_MS) {   // the screen's changes, the signal, DBLE
@@ -137,7 +154,7 @@ public final class GuardService extends Service {
                     if (!perFrame) perFrame = core.perFrame();
                     loaded = now;
                 }
-                if (m == Guard.Mode.OFF && !scene.any()) break;
+                if (m == Guard.Mode.OFF && !scene.any() && ended()) break;
                 try {
                     if (perFrame) {
                         g.tick(m, now);
@@ -177,10 +194,9 @@ public final class GuardService extends Service {
             }
             core.close();
         }
-        stopSelf();
     }
 
-    @Override public void onDestroy() {
+    @Override public synchronized void onDestroy() {
         Thread t = loop;
         loop = null;
         if (t != null) t.interrupt();

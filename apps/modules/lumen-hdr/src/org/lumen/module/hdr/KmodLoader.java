@@ -2,9 +2,11 @@
 package org.lumen.module.hdr;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.lumen.moduleapi.CorePort;
@@ -19,12 +21,11 @@ import org.lumen.moduleapi.CoreProtocol;
  * own shell: model, kernel, the three vendor display drivers. Off = Core unloads it (the hub puts the vendor curve back
  * byte for byte); removing the module makes Core unload it too.
  *
- * <p>Every parameter is a request of its own to the image's root loader, two of them while the kernel module is loaded,
- * and one that the loader misses costs Core's whole wait for an answer, 20 s: "On" with all eight parameters could take
- * minutes. So only what changes is asked for: against the values that the loaded module really has ({@link Live}) and,
- * before a load, against what Core got the last time ({@link Handed}; Core sets that again with the load itself). The
- * curve is then in the picture with the first HDR10 frame: the hub looks at the signal 25 times a second. Plain Java: the
- * host tests run it against a fake Core.
+ * <p>A request to the image's root loader costs Core's whole wait for an answer, 20 s, if the loader misses it. So all parameters
+ * go in one request (Core API 15), and only those that change: against the values that the loaded module really has
+ * ({@link Live}) and, before a load, against what Core got the last time ({@link Handed}; Core sets that again with the load
+ * itself). The curve is then in the picture with the first HDR10 frame: the hub looks at the signal 25 times a second. Plain
+ * Java: the host tests run it against a fake Core.
  */
 final class KmodLoader {
     /** The kernel module's name in kmod.rows (its .modinfo name). */
@@ -196,16 +197,19 @@ final class KmodLoader {
         return state();
     }
 
-    /** Hands Core the parameters that {@code has} does not have at this value, in their order. */
+    /** Hands Core the parameters that {@code has} does not have at this value, in their order and in one request. */
     private void hand(Map<String, String> want, Map<String, String> has) throws Failure {
+        List<String> keys = new ArrayList<>(), values = new ArrayList<>();
         for (Map.Entry<String, String> e : want.entrySet()) {
             if (e.getValue().equals(has.get(e.getKey()))) continue;
-            Map<String, Object> a = new HashMap<>();
-            a.put(CoreProtocol.KEY_NAME, NAME);
-            a.put(CoreProtocol.KEY_KEY, e.getKey());
-            a.put(CoreProtocol.KEY_VALUE, e.getValue());
-            refusal(core.call(PARAM, a), CoreProtocol.KMOD_NOT_LOADED);
+            keys.add(e.getKey());
+            values.add(e.getValue());
         }
+        if (keys.isEmpty()) return;
+        Map<String, Object> a = CorePort.args(CoreProtocol.KEY_NAME, NAME);
+        a.put(CoreProtocol.KEY_KEYS, keys.toArray(new String[0]));
+        a.put(CoreProtocol.KEY_VALUES, values.toArray(new String[0]));
+        refusal(core.call(PARAM, a), CoreProtocol.KMOD_NOT_LOADED);
     }
 
     /** The loaded module's own values of the parameters in {@code want}, empty when one cannot be read. */

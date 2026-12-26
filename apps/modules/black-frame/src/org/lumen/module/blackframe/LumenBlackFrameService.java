@@ -3,10 +3,6 @@ package org.lumen.module.blackframe;
 
 import android.util.Log;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -38,8 +34,8 @@ public final class LumenBlackFrameService extends ModuleService {
         BlackFrameRun before = run;
         if (before != null) before.stop(true);
         List<String> bad = new ArrayList<>();
-        BlackFrame rule = new BlackFrame(Choice.tuning(rows("lumen_aipq/black_frame.tsv"),
-                CoreBlackFrame.row(link, Choice.LEVEL), CoreBlackFrame.row(link, Choice.SPEED), bad));
+        BlackFrame rule = new BlackFrame(Choice.tuning(table("lumen_aipq/black_frame.tsv"),
+                link.row(Choice.LEVEL), link.row(Choice.SPEED), bad));
         this.rule = rule;
         for (String b : bad) Log.w(TAG, b);
         CoreBlackFrame.Frames frames = new CoreBlackFrame.Frames(link, rule.tuning());
@@ -73,15 +69,5 @@ public final class LumenBlackFrameService extends ModuleService {
         ended = true;
         BlackFrameRun r = run;
         if (r != null) r.stop(true);
-    }
-
-    private List<String> rows(String asset) {
-        List<String> rows = new ArrayList<>();
-        try (BufferedReader r = new BufferedReader(new InputStreamReader(getAssets().open(asset), StandardCharsets.UTF_8))) {
-            for (String l; (l = r.readLine()) != null; ) rows.add(l);
-        } catch (IOException e) {
-            Log.w(TAG, asset + ": " + e + ", the defaults");
-        }
-        return rows;
     }
 }

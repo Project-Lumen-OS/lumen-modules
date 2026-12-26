@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 
 import org.lumen.aipq.BlackFrame;
-import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.ModuleRows;
 
 /**
@@ -44,8 +43,7 @@ public final class Choice {
 
     /** The Core event {@code name}, {@code value} says that the user of module {@code pkg} chose on one of the two rows. */
     public static boolean made(String pkg, String name, String value) {
-        return CoreProtocol.EV_FEATURE.equals(name) && (value.startsWith(ModuleRows.Row.key(pkg, LEVEL) + "=")
-                || value.startsWith(ModuleRows.Row.key(pkg, SPEED) + "="));
+        return ModuleRows.Row.chosen(pkg, LEVEL, name, value) != null || ModuleRows.Row.chosen(pkg, SPEED, name, value) != null;
     }
 
     /** The tuning for the values of the two rows; a value that is unread (null) or unknown is the row's default. */
