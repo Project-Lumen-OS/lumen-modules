@@ -1,15 +1,22 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.aipq;
 
-import java.io.File;
-import java.nio.charset.StandardCharsets;
+import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
+
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.lumen.core.CoreCalls;
 import org.lumen.core.CoreEvents;
 import org.lumen.core.LightGovernor;
@@ -20,25 +27,15 @@ import org.lumen.module.dynamiclight.Status;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.ModuleLink;
 import org.lumen.moduleapi.ModuleRows;
+import org.lumen.modules.testkit.ModuleFiles;
 
 /**
  * Dynamic laser that does nothing says why, and one that works does not flash: the module's rule, light and page on Lumen
  * Core (its light with the limits of every projector that has one, its rows and its live line) over a projector whose
  * signal, 3D mode, frames and light the test plays, and whose answers take a different time in every step.
  */
-public final class StatusTest {
-    private static int checks, bad;
-
-    private static void ok(String what, boolean good) {
-        checks++;
-        if (good) return;
-        bad++;
-        System.out.println("FAIL " + what);
-    }
-
-    private static void same(String what, Object got, Object want) { ok(what + ": " + got + ", not " + want, String.valueOf(want).equals(String.valueOf(got))); }
-
-    private static final String PKG = "org.lumen.module.dynamiclight";
+class StatusTest {
+    private static final String PKG = "org.lumen.module.dynamiclight", ROW = "dynamic_light";
 
     private static final class Unit implements LightGovernor.Hal, BlackFrameRun.Clock {
         final DynamicLight.Tuning t = DynamicLight.Tuning.DEFAULT;
@@ -61,8 +58,8 @@ public final class StatusTest {
         String stereo = "off";
         Status.Why told;
 
-        Unit(File module) throws Exception {
-            rows = ModuleRows.parse(read(new File(module, "assets/lumen_module/rows.tsv")));
+        Unit() throws Exception {
+            rows = ModuleRows.parse(ModuleFiles.text("assets/lumen_module/rows.tsv"));
             ModuleSettings.Store store = new ModuleSettings.Store() {
                 @Override public Map<String, String> all(String p) { return new HashMap<>(settings); }
 
@@ -82,18 +79,13 @@ public final class StatusTest {
             caps.put(CoreProtocol.CAP_SIGNAL, (verb, a, c) -> new HashMap<>(Map.of(CoreProtocol.KEY_HDR_TYPE, hdr, CoreProtocol.KEY_GAME, game)));
             caps.put(CoreProtocol.CAP_STEREO, (verb, a, c) -> new HashMap<>(Map.of(CoreProtocol.KEY_VALUE, stereo)));
             caps.put(CoreProtocol.CAP_FRAMES, (verb, a, c) -> {
-                Map<String, Object> r = new HashMap<>();
-                if (!"stats".equals(verb) || !frames) return r;
+                if (!"stats".equals(verb) || !frames) return new HashMap<>();
                 governor.renew(c);
                 FrameStats f = FrameStats.flat(luma, 180);
-                r.put(CoreProtocol.KEY_MEAN, f.mean);
-                r.put(CoreProtocol.KEY_HIGH, f.high);
-                r.put(CoreProtocol.KEY_BOTTOM, f.bottom);
-                r.put(CoreProtocol.KEY_HIST, f.hist.clone());
-                r.put(CoreProtocol.KEY_PIXELS, f.pixels);
-                return r;
+                return new HashMap<>(Map.of(CoreProtocol.KEY_MEAN, f.mean, CoreProtocol.KEY_HIGH, f.high, CoreProtocol.KEY_BOTTOM, f.bottom,
+                        CoreProtocol.KEY_HIST, f.hist.clone(), CoreProtocol.KEY_PIXELS, f.pixels));
             });
-            DynamicLight rule = new DynamicLight(t, CoreDynamicLight.preset(link, t, "dynamic_light"));
+            DynamicLight rule = new DynamicLight(t, CoreDynamicLight.preset(link, t, ROW));
             run = new DynamicLightRun(rule, new CoreDynamicLight.Frames(link, t, status), new CoreDynamicLight.Light(link, status, this),
                     new CoreDynamicLight.Journal(), this, line -> { });
         }
@@ -130,7 +122,7 @@ public final class StatusTest {
         }
 
         /** The module works for {@code ms}: its loop, and the service's look at the state four times a second. */
-        void run(long ms) throws Exception {
+        void run(long ms) {
             long end = now + ms, look = now;
             while (now < end) {
                 long began = now, wait = run.step();
@@ -139,121 +131,114 @@ public final class StatusTest {
             }
         }
 
+        /** Scenes of another brightness, so that there is something to change. */
+        void film(long ms) {
+            for (long end = now + ms; now < end; run(250)) luma = luma == 20 ? 90 : 20;
+        }
+
         private void page(long at) {
             Status.Why w = status.look(at);
             if (w == told) return;
             told = w;
-            CoreDynamicLight.note(link, "dynamic_light", w.note);
+            CoreDynamicLight.note(link, ROW, w.note);
         }
 
         /** The line that the menu shows under the row, null: the row's own text. */
-        String line() { return values.note(PKG, rows.row("dynamic_light")); }
+        String line() { return values.note(PKG, rows.row(ROW)); }
 
         long count(String op) { return calls.stream().filter(op::equals).count(); }
-    }
 
-    public static void main(String[] a) throws Exception {
-        File module = new File(a[0]);
-        noFlash(module);
-        reasons(module);
-        otherProjectors(module);
-        texts(module);
-        System.out.println((bad == 0 ? "ok   " : "FAIL ") + "StatusTest: " + checks + " checks, " + bad + " failed");
-        System.exit(bad == 0 ? 0 : 1);
+        /** What makes the module stand still for this reason, or lets it go on. */
+        void meets(Status.Why why, boolean on) {
+            switch (why) {
+                case HDR -> hdr = on ? 1 : 0;
+                case GAME -> game = on;
+                case STEREO -> stereo = on ? "sbs" : "off";
+                case DBLE -> dble = on;
+                case NO_FRAMES -> frames = !on;
+                case REFUSED -> refuses = on;
+                case LOWEST -> user = on ? 0 : 800;
+                case BUSY -> {
+                    core.clientGone(on ? me : other);
+                    if (!on) return;
+                    now += 100;
+                    core.call(other, "light.dim", new HashMap<>(Map.of(CoreProtocol.KEY_PERMILLE, 300)));
+                }
+                default -> throw new IllegalArgumentException(why.name());
+            }
+        }
     }
 
     /** A fire in a dark room: the light follows it for a minute, and never jumps back to the user's in between. */
-    private static void noFlash(File module) throws Exception {
-        Unit u = new Unit(module);
+    @Test void aLightThatWorksNeverFlashes() throws Exception {
+        Unit u = new Unit();
         for (int k = 0; k < 150; k++) {
             u.luma = k % 2 == 0 ? 14 : 34;
             u.run(400);
         }
-        ok("the light follows the scene: " + u.dims.size() + " changes", u.dims.size() > 150);
-        ok("it is never given back while the rule works", !u.light.contains("back"));
+        assertWithMessage("the light follows the scene").that(u.dims.size()).isGreaterThan(150);
+        assertThat(u.light).doesNotContain("back");
         long closest = Long.MAX_VALUE;
         for (int k = 1; k < u.dims.size(); k++) closest = Math.min(closest, u.dims.get(k) - u.dims.get(k - 1));
-        ok("two changes are never closer than Core allows: " + closest, closest >= 80);
-        same("a rule that works says nothing", u.line(), null);
-        ok("and asks for no reason", u.count("signal.info") == 0 && u.count("stereo.info") == 0);
+        assertWithMessage("ms between two changes, as Core allows").that(closest).isAtLeast(80);
+        assertWithMessage("the line of a rule that works").that(u.line()).isNull();
+        assertWithMessage("nobody asks for a reason").that(u.calls).containsNoneOf("signal.info", "stereo.info");
     }
 
-    /** Scenes of another brightness, so that there is something to change. */
-    private static void film(Unit u, long ms) throws Exception {
-        for (long end = u.now + ms; u.now < end; u.run(250)) u.luma = u.luma == 20 ? 90 : 20;
+    @ParameterizedTest @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = {"WORKS", "NO_LIGHT"})
+    void aLightThatStaysSaysWhyUnderItsRow(Status.Why why) throws Exception {
+        Unit u = new Unit();
+        u.run(5000);
+        assertWithMessage("it works at first").that(u.line()).isNull();
+        u.calls.clear();
+        u.meets(why, true);
+        u.film(1500);
+        assertWithMessage("a moment is no reason").that(u.line()).isNull();
+        u.film(6000);
+        assertWithMessage("the line under the row").that(u.line()).isEqualTo(why.note);
+        assertWithMessage("the reason for the HUD").that(u.status.now()).isEqualTo(why);
+        assertWithMessage("the reason is asked for once a second at most").that(u.count("signal.info")).isAtMost(9);
+        u.meets(why, false);
+        u.luma = 60;
+        u.run(3500);
+        assertWithMessage("over, the row has its own text again").that(u.line()).isNull();
+        assertWithMessage("and the light follows the scene again").that(u.light.get(u.light.size() - 1)).startsWith("dim ");
     }
 
-    interface Set {
-        void set(Unit u, boolean on);
-    }
-
-    private static void reasons(File module) throws Exception {
-        Map<Status.Why, Set> all = new LinkedHashMap<>();
-        all.put(Status.Why.HDR, (u, on) -> u.hdr = on ? 1 : 0);
-        all.put(Status.Why.GAME, (u, on) -> u.game = on);
-        all.put(Status.Why.STEREO, (u, on) -> u.stereo = on ? "sbs" : "off");
-        all.put(Status.Why.DBLE, (u, on) -> u.dble = on);
-        all.put(Status.Why.NO_FRAMES, (u, on) -> u.frames = !on);
-        all.put(Status.Why.REFUSED, (u, on) -> u.refuses = on);
-        all.put(Status.Why.LOWEST, (u, on) -> u.user = on ? 0 : 800);
-        all.put(Status.Why.BUSY, (u, on) -> {
-            if (!on) {
-                u.core.clientGone(u.other);
-                return;
-            }
-            u.core.clientGone(u.me);
-            u.now += 100;
-            u.core.call(u.other, "light.dim", new HashMap<>(Map.of(CoreProtocol.KEY_PERMILLE, 300)));
-        });
-        for (Map.Entry<Status.Why, Set> e : all.entrySet()) {
-            Status.Why w = e.getKey();
-            Unit u = new Unit(module);
-            u.run(5000);
-            same(w + ": it works at first", u.line(), null);
-            u.calls.clear();
-            e.getValue().set(u, true);
-            film(u, 1500);
-            same(w + ": a moment is no reason", u.line(), null);
-            film(u, 6000);
-            same(w + ": then the row says why", u.line(), w.note);
-            same(w + ": and the HUD", u.status.now(), w);
-            ok(w + ": the reason is asked for once a second at most: " + u.count("signal.info"), u.count("signal.info") <= 9);
-            e.getValue().set(u, false);
-            u.luma = 60;
-            u.run(3500);
-            same(w + ": over, the row has its own text again", u.line(), null);
-            ok(w + ": and the light follows the scene again", u.light.get(u.light.size() - 1).startsWith("dim "));
-        }
-        for (int kind : new int[] {1, 2, 4, 5, 6}) {
-            Unit u = new Unit(module);
-            u.hdr = kind;
-            u.run(4500);
-            same("every kind of HDR, " + kind, u.status.now(), Status.Why.HDR);
-        }
+    @ParameterizedTest @ValueSource(ints = {1, 2, 4, 5, 6})
+    void everyKindOfHdrIsOne(int kind) throws Exception {
+        Unit u = new Unit();
+        u.hdr = kind;
+        u.run(4500);
+        assertThat(u.status.now()).isEqualTo(Status.Why.HDR);
     }
 
     /** A projector whose Core gives no light or no frames (every family but one): the module says that it can do nothing. */
-    private static void otherProjectors(File module) throws Exception {
-        for (String missing : new String[] {CoreProtocol.CAP_LIGHT, CoreProtocol.CAP_FRAMES}) {
-            Unit u = new Unit(module);
-            u.caps.remove(missing);
-            u.run(8000);
-            same("without " + missing, u.line(), Status.Why.NO_LIGHT.note);
+    @ParameterizedTest @ValueSource(strings = {CoreProtocol.CAP_LIGHT, CoreProtocol.CAP_FRAMES})
+    void aProjectorThatGivesNoLightIsTold(String missing) throws Exception {
+        Unit u = new Unit();
+        u.caps.remove(missing);
+        u.run(8000);
+        assertThat(u.line()).isEqualTo(Status.Why.NO_LIGHT.note);
+    }
+
+    @Test void everyReasonHasItsTextInTheLanguagesOfTheMenu() throws Exception {
+        List<Path> languages;
+        try (Stream<Path> folders = Files.list(ModuleFiles.of("res"))) {
+            languages = folders.toList();
+        }
+        assertThat(languages).hasSize(18);
+        for (Path language : languages) {
+            Map<String, String> texts = ModuleFiles.strings("res/" + language.getFileName() + "/strings.xml");
+            for (Status.Why why : Status.Why.values()) {
+                if (why.note != null) assertWithMessage("%s", language.getFileName()).that(texts).containsKey(why.note);
+            }
         }
     }
 
-    private static String read(File f) throws Exception { return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8); }
-
-    private static void texts(File module) throws Exception {
-        int languages = 0;
-        for (File d : new File(module, "res").listFiles()) {
-            String s = read(new File(d, "strings.xml"));
-            for (Status.Why w : Status.Why.values()) ok(d.getName() + " " + w, w.note == null || s.contains("<string name=\"" + w.note + "\">"));
-            languages++;
-        }
-        same("in as many languages as the menu", languages, 18);
-        for (Status.Why w : Status.Why.values()) {
-            ok("the HUD takes " + w, w.hud == null || ("DL " + w.hud).length() <= CoreProtocol.HUD_FIELD_CHARS);
-        }
+    @ParameterizedTest @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = "WORKS")
+    void theHudTakesEveryReason(Status.Why why) {
+        assertThat("DL " + why.hud).isNotEqualTo("DL null");
+        assertThat(("DL " + why.hud).length()).isAtMost(CoreProtocol.HUD_FIELD_CHARS);
     }
 }
