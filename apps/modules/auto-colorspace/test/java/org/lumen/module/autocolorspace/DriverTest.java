@@ -1,0 +1,513 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.module.autocolorspace;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+/**
+ * The driver over a vendor that the test plays: when it looks (nothing before the vendor has loaded the picture mode, one write for each event, no loop), what it never writes,
+ * whose value stands in a slot, and the choice of each input.
+ */
+public final class DriverTest {
+    private static Driver driver(Vendor v) { return Vendor.driver(v); }
+
+    private static void run(Driver d, Vendor v, long ms) { Vendor.run(d, v, ms); }
+
+    @Test void aModuleThatStartsInTheMiddleOfAPictureWaitsFiveSeconds() {
+        // begin plans the safety checks of a module that starts mid-picture: nothing before 5 s
+        Vendor v = new Vendor();
+        v.hdr = 1; v.label = 1;
+        Driver d = driver(v);
+        d.tick();
+        run(d, v, 4_000);
+        assertTrue(v.reads == 0 && v.writes.isEmpty(), "module start: no read, no write before 5 s");
+        run(d, v, 1_500);
+        assertEquals(List.of("1:movie:1=bt2020"), v.writes, "module start: the 5 s check writes BT.2020 for HDR10 / BT.2020");
+    }
+
+    @Test void aStatusOfTheSignalIsLookedAtAfterFiveSeconds() {
+        // event 0 (status 3 or any) is no trigger: only the safety checks
+        Vendor v = new Vendor(); v.hdr = 0; v.label = 3;
+        Driver d = driver(v);
+        run(d, v, 6_000);                                          // the start's own check passes (writes bt709)
+        v.writes.clear(); v.reads = 0; v.label = 1;                // the source now labels BT.2020 (a container switch)
+        d.event("signal", "0:status:3");
+        long t0 = v.now;
+        run(d, v, 4_900);
+        assertTrue(v.reads == 0 && v.writes.isEmpty(), "event 0 status:3: no read and no write before 5 s");
+        run(d, v, 600);
+        assertTrue(v.writes.equals(List.of("1:movie:0=bt2020")) && v.now - t0 >= 5_000, "event 0 status:3: the check at 5 s writes");
+    }
+
+    @Test void aNewHdrTypeIsReadAtOnceAndNeverTakenFromTheEvent() {
+        // event 13: a check at once, whatever the number in its text says (the HDR type is read, never taken from the text)
+        Vendor v = new Vendor(); v.hdr = 2; v.label = 3; v.value = "bt709";
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:0");                         // LLDV / TV-led DV: the event said 0, the vendor says 2
+        d.tick();
+        assertEquals(List.of("1:movie:2=bt2020"), v.writes, "event 13 Hdrtype:0 while getHdrType says Dolby Vision labelled 709: BT.2020 at once");
+        v = new Vendor(); v.hdr = 0; v.label = 1; v.value = "bt2020";
+        d = driver(v);
+        d.event("signal", "13:Hdrtype:1");                         // stale the other way: the event says HDR10, the vendor SDR
+        d.tick();
+        assertTrue(v.writes.isEmpty(), "event 13 Hdrtype:1 while the vendor still reads SDR 2020: nothing to change");
+    }
+
+    @Test void aNewerEventCancelsThePendingCheck() {
+        // any new event cancels what is pending
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1;
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        d.event("signal", "0:status:1");                            // before the check ran: the immediate check is gone
+        d.tick();
+        assertTrue(v.reads == 0 && v.writes.isEmpty(), "a newer event cancels the pending check");
+        run(d, v, 5_500);
+        assertEquals(1, v.writes.size(), "... and the check comes 5 s after the newer event");
+    }
+
+    @Test void theLaterChecksRepeatNothing() {
+        // the checks at 10 s and 20 s repeat nothing when nothing differs
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1;
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        run(d, v, 25_000);
+        assertEquals(1, v.writes.size(), "event 13 plus the 5, 10, 20 s checks: ONE write");
+    }
+
+    @Test void aVendorThatUndoesItGetsOneWriteForEachEvent() {
+        // a vendor that puts the old value back after the write (a later reload): one write per event, no flapping
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.value = "native";
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        v.value = "native";                                         // the vendor's second reload loads the stored slot value
+        run(d, v, 25_000);
+        assertEquals(1, v.writes.size(), "the vendor undoes it: still one write for that event (5 / 10 / 20 s do not write again)");
+        d.event("signal", "13:Hdrtype:1");                          // the next event may write once more
+        d.tick();
+        assertEquals(2, v.writes.size(), "the next event writes again");
+    }
+
+    @Test void theSameEventAgainWritesNothing() {
+        // repeated event 13 with nothing to change: no write, no loop
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.value = "bt2020";
+        Driver d = driver(v);
+        for (int k = 0; k < 20; k++) { d.event("signal", "13:Hdrtype:1"); d.tick(); v.now += 100; }
+        assertTrue(v.writes.isEmpty(), "20 x event 13, value already right: no write");
+    }
+
+    @Test void aLabelThatFlickersDuringTheCheckIsNotActedOn() {
+        // the two reads must agree: a label that flickers mid check is not acted on
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.value = "native";
+        Driver d = driver(v);
+        final Vendor fv = v;
+        final int[] n = {0};
+        v.onRead = () -> { if (++n[0] == 2) fv.label = -1; };      // the second read of the check sees another label
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        assertTrue(v.writes.isEmpty(), "label differs between the two reads: nothing written");
+    }
+
+    @Test void anEventDuringTheReadsLeavesTheWriteToItsOwnChecks() {
+        // an event that comes while the check reads: its own checks decide
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.value = "native";
+        Driver d = driver(v);
+        final Driver fd = d;
+        final int[] m = {0};
+        v.onRead = () -> { if (++m[0] == 2) fd.event("signal", "0:status:1"); };
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        assertTrue(v.writes.isEmpty(), "a newer event during the reads: no write from the old check");
+    }
+
+    @Test void aReadThatIsNotFreshDecidesNothing() {
+        // a read Core answered with the last one (limited) is no second read
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.limited = true;
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        assertTrue(v.writes.isEmpty(), "no fresh read: nothing written");
+    }
+
+    @Test void theInternalPlayerIsNeverWritten() {
+        // the internal player and the home screen: no write, no row change, Core's reading says port 0
+        Vendor v = new Vendor(); v.port = 0; v.hdr = 1; v.label = 1;
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        run(d, v, 25_000);
+        assertTrue(v.writes.isEmpty() && v.choiceShown == 0, "internal player (no HDMI input on screen): never written");
+    }
+
+    @Test void anInputWithoutASignalIsNeverWritten() {
+        Vendor v = new Vendor(); v.present = false; v.hdr = 1; v.label = 1;
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        run(d, v, 25_000);
+        assertTrue(v.writes.isEmpty(), "an HDMI input without a signal: never written");
+    }
+
+    @Test void theGamePictureIsNeverWritten() {
+        Vendor v = new Vendor(); v.game = true; v.hdr = 1; v.label = 1;
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        run(d, v, 25_000);
+        assertTrue(v.writes.isEmpty(), "the game picture on: never written");
+    }
+
+    @Test void withTheSwitchOffNothingIsReadOrWritten() {
+        Vendor v = new Vendor(); v.enabled = false; v.hdr = 1; v.label = 1;
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        run(d, v, 25_000);
+        assertTrue(v.reads == 0 && v.writes.isEmpty(), "the switch off: no read, no write");
+    }
+
+    @Test void aPictureModeThatWasNotReadIsNeverWritten() {
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.mode = null;
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        run(d, v, 25_000);
+        assertTrue(v.writes.isEmpty(), "the picture mode unread: nothing written");
+    }
+
+    @Test void aRefusalOfTheMenuIsNotTriedAgainForAWhile() {
+        // a stock refusal of the menu (office mode, Boost, a game lock): once, not again inside the block time
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.refuse = "rules_not_boost";
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        run(d, v, 25_000);
+        assertEquals(1, v.writes.size(), "refused by the menu: one try for that event");
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        assertEquals(1, v.writes.size(), "refused a moment ago: the same value is not tried again by the next event");
+        v.now += AutoColorSpace.BLOCK_MS + 1_000;
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        assertEquals(2, v.writes.size(), "... after the block time it is tried again");
+    }
+
+    @Test void aWriteThatDoesNotStickCountsAsRefused() {
+        // the vendor says yes but the read-back differs (a game picture that ignores it): the same
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.takes = "no";
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        run(d, v, 25_000);
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        assertEquals(1, v.writes.size(), "read-back differs: one try, then blocked");
+        assertTrue(v.kv.getOrDefault("slots", "").isEmpty(), "a refused write leaves nothing remembered");
+    }
+
+    @Test void aColourSpacePickedByHandTurnsAutoOffForThatPictureMode() {
+        // Auto remembers the value it replaced; the user's own change turns Auto off for that picture mode
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.value = "bt709";
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        assertTrue(v.writes.size() == 1 && v.value.equals("bt2020"), "slot HDR10: written BT.2020 over the user's BT.709");
+        assertEquals("1.movie.1=bt709:bt2020", v.kv.get("slots"), "... the user's value is remembered, and so is Auto's");
+        assertTrue(v.picks.contains("bt2020"), "... the line under the row shows what Auto stands for");
+
+        // the user picks BT.709 in the menu (an event that is not Auto's own echo)
+        v.value = "bt709";
+        d.event("feature", "picture.gamut=bt709");
+        d.tick();
+        assertEquals("movie", v.kv.get("off"), "a colour space picked by hand: Auto off for that picture mode");
+        v.writes.clear();
+        d.event("signal", "13:Hdrtype:1");
+        run(d, v, 25_000);
+        assertTrue(v.writes.isEmpty(), "... and it writes nothing there any more");
+    }
+
+    @Test void theOtherSlotsOfThatModeGetTheUsersValueBackWhenTheyAreOnScreen() {
+        // another slot of the same mode (SDR) that Auto had written before: gets the user's old value back when active
+        Vendor v = new Vendor(); v.hdr = 0; v.label = 3; v.value = "native"; v.mode = "movie";
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:0");
+        d.tick();
+        assertTrue(v.value.equals("bt709") && v.kv.get("slots").contains("1.movie.0=native:bt709"), "SDR slot: Auto wrote BT.709 over Native");
+        v.hdr = 1; v.label = 1; v.value = "native";
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        assertEquals("bt2020", v.value, "HDR10 slot of the same mode written too");
+        v.value = "p3";                                             // the user picks P3 in the HDR10 slot
+        d.event("feature", "picture.gamut=p3");
+        d.tick();
+        v.writes.clear();
+        v.hdr = 0; v.label = 3; v.value = "bt709";                  // back to SDR: its slot still holds Auto's BT.709
+        d.event("signal", "13:Hdrtype:0");
+        d.tick();
+        assertTrue(v.writes.equals(List.of("1:movie:0=native")) && v.value.equals("native"), "Auto is off for the mode: the SDR slot gets the user's Native back when it is next active");
+        assertFalse(v.kv.get("slots").contains("1.movie.0"), "... and the slot is forgotten");
+        v.writes.clear();
+        d.event("signal", "13:Hdrtype:0");
+        run(d, v, 25_000);
+        assertTrue(v.writes.isEmpty(), "... nothing more for that slot");
+    }
+
+    @Test void anotherValueWithoutAMenuEventIsNoChoiceOfTheUser() {
+        // the vendor shows another value than the one Auto wrote (a reload, another app): not taken as the user's, Auto
+        // writes once for the next event and stays on
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.value = "native";
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        v.value = "bt709";                                          // no menu event arrived
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        assertTrue(v.writes.size() == 2 && v.value.equals("bt2020") && v.kv.getOrDefault("off", "").isEmpty(), "a value that is not the one Auto wrote and no menu event: written again, Auto stays on");
+    }
+
+    @Test void theEchoOfItsOwnWriteIsNoChoiceOfTheUser() {
+        // Auto's own write echoes as an EV_FEATURE: no hand change
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.value = "native";
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        d.event("feature", "picture.gamut=bt2020");
+        d.tick();
+        assertTrue(v.kv.getOrDefault("off", "").isEmpty(), "Auto's own write comes back as an event: not taken as the user's");
+    }
+
+    @Test void anotherPictureModeStaysOnAuto() {
+        // another picture mode is not touched by the first one's off state
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.value = "native";
+        Driver d = driver(v);
+        d.event("feature", "picture.gamut=p3");
+        d.tick();                                                   // off for movie
+        v.mode = "standard"; v.value = "native";
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        assertEquals(List.of("1:standard:1=bt2020"), v.writes, "off for movie, standard still works");
+    }
+
+    @Test void theSwitchOffGivesTheSlotOnScreenBack() {
+        // the switch goes off: the slot on screen gets the user's value
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.value = "native";
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        v.enabled = false;
+        v.writes.clear();
+        d.stop();
+        assertEquals(List.of("1:movie:1=native"), v.writes, "switch off: the slot on screen is given back its Native");
+        assertEquals("1", v.kv.get("switch"), "... the next start is a fresh one");
+        v.enabled = true;
+        Driver again = driver(v);
+        assertTrue(v.kv.get("switch").isEmpty(), "... which turns Auto on for every mode again");
+    }
+
+    @Test void aStopWritesNothingOverAValueOfTheUser() {
+        // the value on screen is the user's: nothing is given back
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.value = "native";
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        v.value = "p3";
+        v.writes.clear();
+        d.stop();
+        assertTrue(v.writes.isEmpty(), "stop with a value that is not Auto's: nothing written");
+    }
+
+    @Test void aSleepGivesNothingBackAndForgetsNothing() {
+        // sleep (the switch still on): nothing marked, nothing given back, the memory stays
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.value = "native";
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        v.writes.clear();
+        d.stop();
+        assertTrue(v.writes.isEmpty() && v.kv.getOrDefault("switch", "").isEmpty(), "stop while the switch is on (sleep): no write, the next start is no fresh one");
+    }
+
+    @Test void eachInputHasItsOwnChoice() {
+        // per input: Auto, Native for an external LUT, a fixed colour space; each input its own
+        Vendor v = new Vendor(); v.port = 2; v.hdr = 1; v.label = 1; v.value = "bt709";
+        Driver d = driver(v);
+        d.event("feature", "org.lumen.module.autocolorspace/autocs_input=native_ext");
+        d.tick();
+        assertEquals("2=native_ext", v.kv.get("inputs"), "choice Native (external 3D LUT) kept for input 2");
+        v.now += 6_000;
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        assertEquals(List.of("2:movie:1=native"), v.writes, "input 2 on Native (external 3D LUT): the slot gets Native, whatever the label says");
+        v.port = 1; v.value = "native"; v.writes.clear();
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        assertEquals(List.of("1:movie:1=bt2020"), v.writes, "input 1 is still Auto: BT.2020 for the HDR10 label");
+        assertEquals("auto", v.shownChoice, "the row follows the input on screen");
+        v.port = 3; v.value = "native"; v.writes.clear();
+        d.event("feature", "org.lumen.module.autocolorspace/autocs_input=bt709");
+        d.tick();
+        v.now += 6_000;
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        assertEquals(List.of("3:movie:1=bt709"), v.writes, "fixed BT.709 on input 3 whatever the label");
+        assertEquals("2=native_ext,3=bt709", v.kv.get("inputs"), "choices are kept per input");
+    }
+
+    @Test void aSlotThatHoldsNativeAlreadyIsNotWritten() {
+        // Auto does not write on an input whose slot already holds the external LUT value
+        Vendor v = new Vendor(); v.port = 2; v.hdr = 0; v.label = 3; v.value = "native";
+        Driver d = driver(v);
+        d.event("feature", "org.lumen.module.autocolorspace/autocs_input=native_ext");
+        d.tick();
+        d.event("signal", "13:Hdrtype:0");
+        d.tick();
+        assertTrue(v.writes.isEmpty(), "Native already on screen on the external-LUT input: nothing written");
+    }
+
+    @Test void anUnknownChoiceStoresNothing() {
+        // a choice that is none of ours is dropped
+        Vendor v = new Vendor(); v.port = 2;
+        Driver d = driver(v);
+        d.event("feature", "org.lumen.module.autocolorspace/autocs_input=srgb");
+        d.tick();
+        assertTrue(v.kv.getOrDefault("inputs", "").isEmpty(), "an unknown choice stores nothing");
+    }
+
+    @Test void onlyTextsOfItsOwnAreReadFromTheMemory() {
+        Vendor v = new Vendor(); v.kv.put("inputs", "2=native_ext,9=bt709,1=junk,3=p3");
+        Memory m = new Memory(v);
+        assertTrue(m.choice(2).equals("native_ext") && m.choice(3).equals("p3")
+                && m.choice(1).equals("auto"), "stored choices: only inputs 1..4 with a known token");
+        v = new Vendor(); v.kv.put("slots", "1.movie.1=Bad Text:x");
+        assertTrue(new Memory(v).slotCount() == 0, "a stored text that is not ours: nothing remembered");
+    }
+
+    @Test void theLaterChecksWriteWhenTheSignalWasStillChanging() {
+        // the 10 s and the 20 s safety checks write when the earlier ones saw a signal that was still changing
+        for (long until : new long[] {9_000, 19_000}) {
+            Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.value = "native";
+            final Vendor fv = v;
+            final long[] start = {v.now};
+            Driver d = driver(v);
+            d.event("signal", "0:status:1");
+            final long stop = until;
+            v.onRead = () -> fv.label = (fv.now < start[0] + stop && fv.reads % 2 == 1) ? -1 : 1;
+            run(d, v, until + 500);
+            assertTrue(v.writes.isEmpty(), "the label still flickers until " + until + " ms: no write before the check after it");
+            run(d, v, 1_800);
+            assertEquals(List.of("1:movie:1=bt2020"), v.writes, "... the safety check at " + (until == 9_000 ? "10" : "20") + " s writes once");
+        }
+    }
+
+    @Test void theTwoReadsOfACheckAreHalfASecondApart() {
+        // the two reads of a check are GAP_MS apart
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.value = "native";
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        assertTrue(v.readAt.size() >= 2 && v.readAt.get(1) - v.readAt.get(0) >= Driver.GAP_MS, "the two reads of a check are 500 ms apart");
+    }
+
+    @Test void theSameValuePickedByHandLaterIsAChoice() {
+        // the user's own pick of the same value, long after Auto's write, is a pick by hand, not an echo
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.value = "native";
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        v.now += 10_000;
+        d.event("feature", "picture.gamut=bt2020");
+        d.tick();
+        assertEquals("movie", v.kv.get("off"), "the same value picked by hand 10 s after Auto's write: Auto off for the mode");
+    }
+
+    @Test void theFirstValueOfTheUserIsTheOneToGiveBack() {
+        // the user's value stays the first one when the vendor's reload put another one in between
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.value = "native";
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        v.value = "p3";                                              // a reload loaded another stored value, no menu event
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        assertEquals("1.movie.1=native:bt2020", v.kv.get("slots"), "the second write keeps the user's first value as the one to give back");
+    }
+
+    @Test void aSlotWithAnotherValueBelongsToTheUser() {
+        // a slot whose value is no longer Auto's is the user's, never written back
+        Vendor v = new Vendor(); v.hdr = 0; v.label = 3; v.value = "native";
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:0");
+        d.tick();
+        v.hdr = 1; v.label = 1; v.value = "native";
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        d.event("feature", "picture.gamut=p3");                        // off for movie
+        d.tick();
+        v.hdr = 0; v.label = 3; v.value = "p3"; v.writes.clear();    // the SDR slot now shows p3: not Auto's bt709
+        d.event("signal", "13:Hdrtype:0");
+        d.tick();
+        assertTrue(v.writes.isEmpty() && !v.kv.get("slots").contains("1.movie.0"), "Auto off, the slot shows a value that is not Auto's: nothing written, slot forgotten");
+    }
+
+    @Test void switchedOnAgainAutoIsOnForEveryPictureMode() {
+        // the switch back on after it was off gives every picture mode back
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.value = "native";
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        d.event("feature", "picture.gamut=p3");
+        d.tick();
+        assertEquals("movie", v.kv.get("off"), "(setup) off for movie");
+        v.enabled = false;
+        d.stop();
+        v.enabled = true;
+        driver(v);
+        assertTrue(v.kv.getOrDefault("off", "").isEmpty(), "switched on again: Auto is on for every picture mode");
+    }
+
+    @Test void theMemoryIsBounded() {
+        // the memory is bounded and reads only inputs 1..4
+        Memory mem = new Memory(new Vendor());
+        for (int i = 0; i < 130; i++) mem.wrote("1.m" + i + ".0", "native", "bt2020");
+        assertTrue(mem.slotCount() == Memory.MAX_SLOTS, "the slot memory keeps at most " + Memory.MAX_SLOTS);
+        Vendor st = new Vendor();
+        st.kv.put("inputs", "9=bt709,2=native_ext");
+        Memory many = new Memory(st);
+        assertTrue(many.choice(9).equals("auto") && many.choice(2).equals("native_ext"), "a stored choice of an input that is not 1..4 is dropped");
+    }
+
+    @Test void aChoiceForTheInputIsLookedAtWithoutAnotherEvent() {
+        // a pick on the input row is looked at without waiting for another event
+        Vendor v = new Vendor(); v.port = 2; v.hdr = 1; v.label = 1; v.value = "bt2020";
+        Driver d = driver(v);
+        run(d, v, 26_000);                                           // the start's checks are used up
+        d.event("feature", "org.lumen.module.autocolorspace/autocs_input=native_ext");
+        v.writes.clear();
+        run(d, v, 6_000);
+        assertEquals(List.of("2:movie:1=native"), v.writes, "a new choice for the input: its own check follows, Native written");
+    }
+
+    @Test void inBoostTheDriverWritesNothingAndSaysWhy() {
+        // the driver end to end: Boost writes nothing and clears the pick; the next event after Boost writes once
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.value = "native"; v.switchable = Boolean.FALSE;
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        assertTrue(v.writes.isEmpty(), "lens: the driver in Boost writes nothing");
+        assertEquals(List.of("null"), v.picks, "lens: ... and clears what Auto stands for");
+        assertTrue(v.log.stream().anyMatch(s -> s.contains("not switchable in this lens mode")), "lens: ... and says why in its log");
+        v.switchable = Boolean.TRUE;
+        v.now += 6_000;
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        assertEquals(List.of("1:movie:1=bt2020"), v.writes, "lens: back in the 3-segment mode the next event writes once");
+        assertEquals("bt2020", v.picks.get(v.picks.size() - 1), "lens: ... and Auto stands for BT.2020 again");
+    }
+
+    @Test void aUnitThatDoesNotTellItsLensModeIsWritten() {
+        // the unit that does not tell never blocks
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.value = "native";
+        Driver d = driver(v);
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        assertEquals(List.of("1:movie:1=bt2020"), v.writes, "lens: a unit that does not tell the lens mode writes");
+    }
+}

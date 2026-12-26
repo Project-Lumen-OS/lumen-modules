@@ -106,7 +106,7 @@ abstract class PlantedFaults : DefaultTask() {
     /** What the tests say about one fault. */
     private fun ask(fault: Fault, place: File): String {
         val own = "${words.get().getValue("lumen.module")}/${fault.file}"
-        val name = if (File(root.get(), own).isFile) own else fault.file
+        val name = if (File(root.get(), own).isFile) own else fault.file.removePrefix("/")
         val file = File(root.get(), name)
         if (!file.isFile) return "STALE  ${fault.why}: there is no file ${fault.file}"
         val broken = try { fault.plant(file.readText()) } catch (e: IllegalArgumentException) { return "STALE  ${fault.why}: ${e.message}" }
@@ -152,7 +152,7 @@ abstract class PlantedFaults : DefaultTask() {
         val process = ProcessBuilder(listOf(File(System.getProperty("java.home"), "bin/java").path, "-Xmx512m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1") + told.map { "-D${it.key}=${it.value}" } +
             listOf("-cp", path.joinToString(File.pathSeparator) { it.path }, "org.junit.platform.console.ConsoleLauncher", "execute", "--disable-banner", "--disable-ansi-colors", "--details=none",
                 "--fail-if-no-tests", "--include-classname=.*Test", "--scan-classpath=${classes.joinToString(File.pathSeparator) { it.path }}"))
-            .directory(root.get()).redirectErrorStream(true).redirectOutput(log).start()
+            .directory(File(root.get(), words.get().getValue("lumen.module"))).redirectErrorStream(true).redirectOutput(log).start()
         if (!process.waitFor(LIMIT_S, TimeUnit.SECONDS)) {
             process.destroyForcibly().waitFor()
             return "the tests find no end"
@@ -160,7 +160,7 @@ abstract class PlantedFaults : DefaultTask() {
         val lines = log.readLines()
         return when (process.exitValue()) {
             0 -> null
-            1 -> lines.firstOrNull { it.trim().startsWith("=> ") }?.trim()?.removePrefix("=> ")?.substringAfter(": ")?.take(160) ?: "red"
+            1 -> lines.firstOrNull { it.trim().startsWith("=> ") }?.trim()?.removePrefix("=> ")?.substringAfter(": ")?.removeSuffix(" ==> expected: <true> but was: <false>")?.take(160) ?: "red"
             else -> throw GradleException("the tests did not start:\n${lines.takeLast(20).joinToString("\n")}")
         }
     }

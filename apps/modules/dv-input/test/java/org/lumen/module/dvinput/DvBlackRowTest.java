@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.module.dvinput;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -11,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import org.junit.jupiter.api.Test;
 import org.lumen.core.CoreCalls;
 import org.lumen.core.CoreEvents;
 import org.lumen.core.DvBlackCap;
@@ -20,6 +23,7 @@ import org.lumen.core.ModuleSettings;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.ModuleLink;
 import org.lumen.moduleapi.ModuleRows;
+import org.lumen.modules.testkit.ModuleFiles;
 
 /**
  * The Dolby Vision black level row on Lumen Core: its real row and place (assets/lumen_module) through Core's rows,
@@ -30,14 +34,15 @@ import org.lumen.moduleapi.ModuleRows;
  * the module's death gives the stock floor back.
  */
 public final class DvBlackRowTest {
-    static int failed, passed;
-    static final String PKG = "org.lumen.module.dvinput";
+    private static final String PKG = "org.lumen.module.dvinput";
+    private static final ModuleRows ROWS = rows();
 
-    static void ok(String what, boolean c) {
-        if (c) passed++;
-        else {
-            failed++;
-            System.out.println("FAIL " + what);
+    /** The module's rows and places as the menu reads them. */
+    private static ModuleRows rows() {
+        try {
+            return ModuleRows.parse(ModuleFiles.text("assets/lumen_module/rows.tsv"), ModuleFiles.text("assets/lumen_module/places.tsv"));
+        } catch (ModuleRows.Bad e) {
+            throw new AssertionError(e);
         }
     }
 
@@ -104,7 +109,7 @@ public final class DvBlackRowTest {
         final ModuleLink link;
         final CoreCalls.Caller me = new CoreCalls.Caller(true, false, "dvinput", 10060, PKG);
 
-        Core(ModuleRows rows, Unit unit, boolean withCap) {
+        Core(Unit unit, boolean withCap) {
             ModuleSettings.Store st = new ModuleSettings.Store() {
                 @Override public Map<String, String> all(String pkg) { return new HashMap<>(store); }
 
@@ -112,7 +117,7 @@ public final class DvBlackRowTest {
 
                 @Override public boolean remove(String pkg, String k) { store.remove(k); return true; }
             };
-            values = new ModuleRowValues(st, p -> PKG.equals(p) ? rows : null,
+            values = new ModuleRowValues(st, p -> PKG.equals(p) ? ROWS : null,
                     (k, v) -> events.post(CoreProtocol.EV_FEATURE, k + "=" + v));
             cap = new DvBlackCap(unit);
             Map<String, CoreCalls.Capability> caps = new HashMap<>();
@@ -127,95 +132,96 @@ public final class DvBlackRowTest {
         }
     }
 
-    public static void main(String[] a) throws Exception {
-        ModuleRows rows = ModuleRows.parse(new String(Files.readAllBytes(Paths.get(a[0])), StandardCharsets.UTF_8),
-                new String(Files.readAllBytes(Paths.get(a[1])), StandardCharsets.UTF_8));
-        ModuleRows.Row row = rows.row(DvBlackRow.ROW);
-        ok("row: a choice stock / corrected, stock by default (beta until the live test), on the Picture page",
-                row != null && row.kind == ModuleRows.Kind.CHOICE && row.tokens().equals(Arrays.asList("stock", "corrected"))
-                        && "stock".equals(row.value(null)) && "picture".equals(row.section) && "dvb_name".equals(row.title)
-                        && "dvb_note".equals(row.summary()));
-        ok("places: beside the stock DV screen page, else the HDMI EDID version", rows.placesError() == null
-                && row.beside().equals(Arrays.asList("picture.dv_screen", "hdmi.edid", "hdmi.range")));
-        ok("the dv_input row is still there", rows.row(DvInputs.ROW) != null);
+    private static final ModuleRows.Row ROW = ROWS.row(DvBlackRow.ROW);
+    private final List<String> notices = new ArrayList<>();
 
+    @Test void itsRowIsAChoiceThatIsStockAtFirst() {
+        assertTrue(ROW != null && ROW.kind == ModuleRows.Kind.CHOICE && ROW.tokens().equals(Arrays.asList("stock", "corrected"))
+                        && "stock".equals(ROW.value(null)) && "picture".equals(ROW.section) && "dvb_name".equals(ROW.title)
+                        && "dvb_note".equals(ROW.summary()), "row: a choice stock / corrected, stock by default (beta until the live test), on the Picture page");
+        assertTrue(ROWS.placesError() == null
+                && ROW.beside().equals(Arrays.asList("picture.dv_screen", "hdmi.edid", "hdmi.range")), "places: beside the stock DV screen page, else the HDMI EDID version");
+        assertNotNull(ROWS.row(DvInputs.ROW), "the dv_input row is still there");
+    }
+
+    @Test void theUsersPickReachesTheVendorAndGoesBack() {
         // installed, nothing kept: Core is asked nothing, the vendor's own files
         Unit unit = new Unit(true);
-        Core c = new Core(rows, unit, true);
-        List<String> notices = new ArrayList<>();
+        Core c = new Core(unit, true);
         DvBlackRow black = new DvBlackRow(c.link, notices::add, PKG);
         black.begin();
         drain(c, black);
-        ok("start, stock: nothing asked", unit.calls == 0 && unit.layer == null && "stock".equals(c.values.get(PKG, row)));
+        assertTrue(unit.calls == 0 && unit.layer == null && "stock".equals(c.values.get(PKG, ROW)), "start, stock: nothing asked");
 
         // the user picks Corrected
-        c.values.set(PKG, row, "corrected");
+        c.values.set(PKG, ROW, "corrected");
         drain(c, black);
-        ok("corrected: the DM aims at 0.005 nit from the sealed layer, the real file untouched", unit.dm == DvTarget.CORRECTED
+        assertTrue(unit.dm == DvTarget.CORRECTED
                 && unit.ro && Arrays.equals(unit.real.get("dolby_user_01.txt"), user("0.1000")) && notices.isEmpty()
-                && "corrected".equals(black.want()) && "corrected".equals(c.store.get("row." + DvBlackRow.ROW) == null
-                ? c.values.get(PKG, row) : c.values.get(PKG, row)));
+                && "corrected".equals(black.want()) && "corrected".equals(c.values.get(PKG, ROW)), "corrected: the DM aims at 0.005 nit from the sealed layer, the real file untouched");
         int n = unit.calls;
         for (int k = 0; k < 3 * DvBlackRow.RETRY_POLLS; k++) drain(c, black);
-        ok("Core holds it: the polls ask nothing again", unit.calls == n);
+        assertEquals(n, unit.calls, "Core holds it: the polls ask nothing again");
 
         // back to Stock
-        c.values.set(PKG, row, "stock");
+        c.values.set(PKG, ROW, "stock");
         drain(c, black);
-        ok("stock: the DM aims at 0.1 nit again, in the layer", unit.dm == 0.1 && unit.layer != null && notices.isEmpty());
+        assertTrue(unit.dm == 0.1 && unit.layer != null && notices.isEmpty(), "stock: the DM aims at 0.1 nit again, in the layer");
 
         // Corrected again, then the module dies: Core's kill switch
-        c.values.set(PKG, row, "corrected");
+        c.values.set(PKG, ROW, "corrected");
         drain(c, black);
         c.cap.clientGone(c.me);
-        ok("the module's death: the stock floor back", unit.dm == 0.1 && c.cap.applied().equals(DvBlackCap.STOCK));
+        assertTrue(unit.dm == 0.1 && c.cap.applied().equals(DvBlackCap.STOCK), "the module's death: the stock floor back");
+    }
 
+    @Test void theKeptPickIsSentAtTheStartAndWhenCoreHasLostIt() {
+        Unit unit = new Unit(true);
         // a restart with Corrected kept: sent at the start; Core's app restarts and loses it: sent again once
-        Core c2 = new Core(rows, unit, true);
-        c2.values.set(PKG, row, "corrected");
+        Core c2 = new Core(unit, true);
+        c2.values.set(PKG, ROW, "corrected");
         c2.link.events();
         Core[] cur = {c2};
         DvBlackRow again = new DvBlackRow((op, x) -> cur[0].link.call(op, x), notices::add, PKG);
         again.begin();
-        ok("restart: the kept Corrected reaches Core at the start", unit.dm == DvTarget.CORRECTED && "corrected".equals(again.want()));
-        cur[0] = new Core(rows, unit, true);                          // Core's app restarted: no holder, the layer stays
-        cur[0].values.set(PKG, row, "corrected");
+        assertTrue(unit.dm == DvTarget.CORRECTED && "corrected".equals(again.want()), "restart: the kept Corrected reaches Core at the start");
+        cur[0] = new Core(unit, true);                          // Core's app restarted: no holder, the layer stays
+        cur[0].values.set(PKG, ROW, "corrected");
         cur[0].link.events();
         unit.dm = 0.1;                                               // as if the vendor had read stock meanwhile
         int before = unit.calls;
         for (int k = 0; k < DvBlackRow.RETRY_POLLS - 1; k++) again.poll();
-        ok("Core lost the pick: nothing before the retry polls", unit.calls == before && unit.dm == 0.1);
+        assertTrue(unit.calls == before && unit.dm == 0.1, "Core lost the pick: nothing before the retry polls");
         again.poll();
-        ok("Core lost the pick: it gets it again", unit.dm == DvTarget.CORRECTED);
+        assertTrue(unit.dm == DvTarget.CORRECTED, "Core lost the pick: it gets it again");
         before = unit.calls;
         for (int k = 0; k < 3 * DvBlackRow.RETRY_POLLS; k++) again.poll();
-        ok("Core holds it again: the polls ask nothing", unit.calls == before);
+        assertEquals(before, unit.calls, "Core holds it again: the polls ask nothing");
+    }
 
+    @Test void aUnitWithoutUserFilesGetsANoticeAndTheRowBack() {
         // a unit without user files: a notice, the row back to Stock, the module's own write is no pick
         Unit none = new Unit(false);
-        Core c4 = new Core(rows, none, true);
-        notices.clear();
-        DvBlackRow r4 = new DvBlackRow(c4.link, notices::add, PKG);
-        r4.begin();
-        c4.values.set(PKG, row, "corrected");
-        drain(c4, r4);
-        drain(c4, r4);
-        ok("no user files: notice dvb_none, the row back to Stock, asked once", notices.equals(List.of(DvBlackRow.NOTICE_NONE))
-                && "stock".equals(c4.values.get(PKG, row)) && "stock".equals(r4.want()) && none.calls == 1);
+        Core c = new Core(none, true);
+        DvBlackRow black = new DvBlackRow(c.link, notices::add, PKG);
+        black.begin();
+        c.values.set(PKG, ROW, "corrected");
+        drain(c, black);
+        drain(c, black);
+        assertTrue(notices.equals(List.of(DvBlackRow.NOTICE_NONE))
+                && "stock".equals(c.values.get(PKG, ROW)) && "stock".equals(black.want()) && none.calls == 1, "no user files: notice dvb_none, the row back to Stock, asked once");
+    }
 
+    @Test void aCoreWithoutTheCapabilityGetsANoticeAndTheRowBack() {
         // a Core without dv_black (API 10): a notice, the row back
-        Core c5 = new Core(rows, new Unit(true), false);
-        notices.clear();
-        DvBlackRow r5 = new DvBlackRow(c5.link, notices::add, PKG);
-        r5.begin();
-        c5.values.set(PKG, row, "corrected");
-        drain(c5, r5);
-        drain(c5, r5);
-        ok("a Core without dv_black: notice dvb_none, the row back to Stock", notices.equals(List.of(DvBlackRow.NOTICE_NONE))
-                && "stock".equals(c5.values.get(PKG, row)));
-
-        System.out.println("DvBlackRowTest: " + passed + " ok, " + failed + " failed");
-        if (failed > 0) System.exit(1);
+        Core c = new Core(new Unit(true), false);
+        DvBlackRow black = new DvBlackRow(c.link, notices::add, PKG);
+        black.begin();
+        c.values.set(PKG, ROW, "corrected");
+        drain(c, black);
+        drain(c, black);
+        assertTrue(notices.equals(List.of(DvBlackRow.NOTICE_NONE))
+                && "stock".equals(c.values.get(PKG, ROW)), "a Core without dv_black: notice dvb_none, the row back to Stock");
     }
 
     /** As the service does: a poll every POLL_MS (DvInputs' poll asks Core each time, so new events are seen), then

@@ -183,7 +183,7 @@ public final class ClipGuardTest {
         int held = 1;
         int i = 49;
         while (i < 96 && r.frame(f[i][0], f[i][1], at(i))) { held++; i++; }
-        assertTrue(held == 10, "hold: off for 10 frames, then back; got " + held);
+        assertEquals(10, held, "hold: off for 10 frames, then back; got " + held);
         boolean later = false;
         for (; i < 144; i++) later |= r.frame(f[i][0], f[i][1], at(i));
         assertFalse(later, "hold: the rest of the bright scene and the cut back to dark keep DBLE (bright to dark is no cut)");
@@ -199,7 +199,7 @@ public final class ClipGuardTest {
         again.frame(140, 235, at(7));                    // a second cut 6 frames later restarts the hold
         int n = 0;
         for (int k = 8; k < 40 && again.frame(140, 235, at(k)); k++) n++;
-        assertTrue(n == 9, "hold: a cut inside the hold restarts it (9 more after the second cut frame), got " + n);
+        assertEquals(9, n, "hold: a cut inside the hold restarts it (9 more after the second cut frame), got " + n);
         SceneRules gap = new SceneRules();
         gap.holdOn = true; gap.holdFrames = 10;
         gap.frame(18, 70, 0);
@@ -211,7 +211,7 @@ public final class ClipGuardTest {
         int s = 0;
         long t = 17;
         while (sixty.frame(140, 235, t) && s < 100) { s++; t += 17; }
-        assertTrue(s == 10, "hold: 10 frames of a 60 Hz signal = 167 ms, got " + s + " frames");
+        assertEquals(10, s, "hold: 10 frames of a 60 Hz signal = 167 ms, got " + s + " frames");
         SceneRules apl = new SceneRules();
         apl.holdOn = true; apl.holdFrames = 10;
         apl.frame(30, 200, 0);
@@ -379,10 +379,10 @@ public final class ClipGuardTest {
         for (c.now = at(48); c.now < at(48) + 900; c.now += 40) off |= g.tick(Guard.Mode.OFF, c.now);
         asked = c.calls.size();
         assertFalse(off, "busy: never counted as off");
-        assertTrue(asked == 1, "busy: asked once in 0.9 s, not every frame, got " + asked);
+        assertEquals(1, asked, "busy: asked once in 0.9 s, not every frame, got " + asked);
         c.now = at(48) + 1100;
         g.tick(Guard.Mode.OFF, c.now);
-        assertTrue(c.calls.size() == 2, "busy: asked again after a second");
+        assertEquals(2, c.calls.size(), "busy: asked again after a second");
         c.refuse = false;
         c.now += 1000;
         assertTrue(g.tick(Guard.Mode.OFF, c.now), "busy: the owner let go: off at the next ask");
