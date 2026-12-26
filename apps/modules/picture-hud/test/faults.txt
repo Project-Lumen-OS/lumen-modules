@@ -61,8 +61,8 @@ slow with a capture
 -(feed ? PACE_MS : SIGNAL_MS)
 +SIGNAL_MS
 feed asked everywhere
--feed = has(caps, CoreProtocol.CAP_FRAMES, CoreProtocol.FRAMES_FEED);
-+feed = true;
+-CoreProtocol.CAP_FRAMES, CoreProtocol.FRAMES_FEED);
++CoreProtocol.CAP_FRAMES, CoreProtocol.FRAMES_FEED) || true;
 light never taken
 -light = CorePort.i(r, CoreProtocol.KEY_LIGHT, -1);
 
@@ -112,7 +112,8 @@ stopped capture never asked again
 
 # Core
 line given to an older core
--if (!has(caps, CoreProtocol.CAP_HUD, CoreProtocol.HUD_LINE)) return STOP;
+-CoreProtocol.CAP_HUD, CoreProtocol.HUD_LINE)) return STOP;
++CoreProtocol.CAP_HUD, CoreProtocol.HUD_LINE)) { }
 gives up while core starts
 -if (!CorePort.ok(caps)) return RETRY_MS;
 +if (!CorePort.ok(caps)) return STOP;

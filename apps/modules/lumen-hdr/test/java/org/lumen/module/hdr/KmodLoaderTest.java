@@ -52,6 +52,15 @@ class KmodLoaderTest {
         return m;
     }
 
+    /** The parameters of one kmod.param: a key and its value, or several of them (Core API 15). */
+    private static Map<String, String> given(Map<String, Object> args) {
+        if (!(args.get(CoreProtocol.KEY_KEYS) instanceof String[])) return Map.of((String) args.get(CoreProtocol.KEY_KEY), (String) args.get(CoreProtocol.KEY_VALUE));
+        String[] keys = (String[]) args.get(CoreProtocol.KEY_KEYS), values = (String[]) args.get(CoreProtocol.KEY_VALUES);
+        Map<String, String> all = new LinkedHashMap<>();
+        for (int k = 0; k < keys.length; k++) all.put(keys[k], values[k]);
+        return all;
+    }
+
     /** A Core with the answers of the test. While the module is not loaded it keeps a parameter for the load and says so. */
     private static final class Core implements CorePort {
         final List<String> calls = new ArrayList<>();
@@ -62,7 +71,7 @@ class KmodLoaderTest {
             calls.add(op);
             if (KmodLoader.PARAM.equals(op)) {
                 assertThat(args).containsEntry(CoreProtocol.KEY_NAME, KmodLoader.NAME);
-                params.put((String) args.get(CoreProtocol.KEY_KEY), (String) args.get(CoreProtocol.KEY_VALUE));
+                params.putAll(given(args));
             }
             return answers.getOrDefault(op, ok());
         }
@@ -93,7 +102,6 @@ class KmodLoaderTest {
         assertThat(core.params.keySet()).containsExactly("mode", "panel_dnits", "target_dnits", "meta_mode", "knee_pct", "knee_min_pct", "end_slope_pct", "enable").inOrder();
         assertThat(core.params).isEqualTo(KmodLoader.params("200"));
         assertThat(core.params).containsAtLeast("mode", "3", "panel_dnits", "2000", "target_dnits", "2000", "meta_mode", "1", "enable", "1");
-        assertThat(core.calls.stream().filter(KmodLoader.PARAM::equals).count()).isEqualTo(8);
         assertThat(core.calls.subList(core.calls.size() - 2, core.calls.size())).containsExactly(KmodLoader.LOAD, KmodLoader.INFO).inOrder();
     }
 
@@ -215,30 +223,28 @@ class KmodLoaderTest {
     }
 
     /**
-     * The report: "it takes a few minutes". Core over an image whose root loader is played as it is: a parameter asks it for the state first and, while the kernel module is loaded, once more
-     * for the value; a load is one request and sets what Core keeps. Every request takes its time on a projector.
+     * The report: "it takes a few minutes". Each parameter costs the root loader of the image its time, and a load sets what Core has kept. So a level is given only the parameters that change,
+     * and the picture has all of them all the same.
      */
-    @Nested class TheRequestsToTheLoader {
+    @Nested class WhatTheLoaderIsGiven {
         private final Map<String, String> kept = new HashMap<>(), live = new HashMap<>();
         private final Memory memory = new Memory();
         private boolean loaded, wanted;
-        private int requests;
+        private int parameters, loads;
         /** A parameter that the load does not take over. */
         private String dropped;
         private final KmodLoader loader = new KmodLoader(this::core, TABLE, cmd -> UNIT, live::get, memory);
 
         private Map<String, Object> core(String op, Map<String, Object> a) {
             if (KmodLoader.PARAM.equals(op)) {
-                String key = (String) a.get(CoreProtocol.KEY_KEY), value = (String) a.get(CoreProtocol.KEY_VALUE);
-                requests++;
-                kept.put(key, value);
+                parameters += given(a).size();
+                kept.putAll(given(a));
                 if (!loaded) return refused(CoreProtocol.KMOD_NOT_LOADED);
-                requests++;
-                live.put(key, value);
+                live.putAll(given(a));
                 return ok();
             }
             if (KmodLoader.LOAD.equals(op)) {
-                requests++;
+                loads++;
                 loaded = wanted = true;
                 for (String key : KmodLoader.params("200").keySet()) live.put(key, "0\n");      // its own start values
                 live.putAll(kept);
@@ -246,7 +252,6 @@ class KmodLoaderTest {
                 return ok();
             }
             if (KmodLoader.UNLOAD.equals(op)) {
-                requests++;
                 loaded = wanted = false;
                 live.clear();
                 return ok();
@@ -254,36 +259,37 @@ class KmodLoaderTest {
             return info(loaded ? "loaded" : "off", wanted);
         }
 
-        /** The level is chosen: it is in force, and the loader was asked as often as that. */
-        private void level(KmodLoader by, String level, int asked) throws Exception {
-            requests = 0;
+        /** The level is chosen: it is in force, and that took so many parameters and loads. */
+        private void level(KmodLoader by, String level, int parameters, int loads) throws Exception {
+            this.parameters = this.loads = 0;
             by.on(level);
-            assertWithMessage("requests").that(requests).isEqualTo(asked);
+            assertWithMessage("parameters").that(this.parameters).isEqualTo(parameters);
+            assertWithMessage("loads").that(this.loads).isEqualTo(loads);
             inForce(level);
         }
 
         private void inForce(String level) { assertThat(live).isEqualTo(KmodLoader.params(level)); }
 
         @Test void onlyWhatChangesIsAskedFor() throws Exception {
-            level(loader, "200", 9);                                // eight parameters and the load
-            level(loader, "250", 4);                                // two values, each with its state
-            level(loader, "250", 0);
+            level(loader, "200", 8, 1);
+            level(loader, "250", 2, 0);
+            level(loader, "250", 0, 0);
             loader.off();
-            level(loader, "250", 1);                                // the load alone
+            level(loader, "250", 0, 1);
             loader.off();
-            level(loader, "340", 3);                                // two values and the load
+            level(loader, "340", 2, 1);
         }
 
         /** After an update from a version that remembered nothing, the module that runs says itself what it has. */
         @Test void aModuleThatRunsAlreadyIsRead() throws Exception {
             loader.on("340");
             memory.text = "";
-            level(loader, "300", 4);
+            level(loader, "300", 2, 0);
         }
 
         @Test void aModuleThatCannotBeReadGetsEverythingOnce() throws Exception {
             loader.on("340");
-            level(new KmodLoader(this::core, TABLE, cmd -> UNIT, key -> null, memory), "225", 16);
+            level(new KmodLoader(this::core, TABLE, cmd -> UNIT, key -> null, memory), "225", 8, 0);
         }
 
         @Test void whatTheLoadedModuleLacksAfterAllIsSet() throws Exception {
@@ -301,7 +307,7 @@ class KmodLoaderTest {
         @Test void afterAFailureInTheMiddleEverythingIsGivenAgain() throws Exception {
             loader.on("225");
             loader.off();
-            CorePort breaks = (op, a) -> KmodLoader.PARAM.equals(op) && "target_dnits".equals(a.get(CoreProtocol.KEY_KEY)) ? error("gone") : core(op, a);
+            CorePort breaks = (op, a) -> KmodLoader.PARAM.equals(op) && given(a).containsKey("target_dnits") ? error("gone") : core(op, a);
             KmodLoader broken = new KmodLoader(breaks, TABLE, cmd -> UNIT, live::get, memory);
             assertThrows(KmodLoader.Failure.class, () -> broken.on("200"));
             new KmodLoader(this::core, TABLE, cmd -> UNIT, key -> null, memory).on("200");
