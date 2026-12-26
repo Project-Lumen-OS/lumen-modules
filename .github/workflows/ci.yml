@@ -1,7 +1,7 @@
 name: ci
 # What every pull request and every commit of main is asked, on machines of GitHub: no secret, no key, a token that only reads. The packages are not signed.
 # A pull request from a fork runs after a maintainer has allowed it. main leaves its downloads in the cache, a pull request only reads them.
-# Started by hand, it runs the mutants of all modules.
+# Started by hand, it plants the faults of all modules.
 "on":
   pull_request:
   push:
@@ -37,7 +37,7 @@ jobs:
           path: |
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper/dists
-          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'build-logic/build.gradle.kts') }}
+          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'build-logic/build.gradle.kts') }}
           restore-keys: downloads-
       - name: Parts of the Android SDK
         run: |
@@ -50,6 +50,13 @@ jobs:
         with:
           name: unsigned-packages
           path: build/apks/*.apk
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: failure()
+        with:
+          name: test-reports
+          path: build/modules/*/reports/tests
+          if-no-files-found: ignore
           retention-days: 14
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         if: github.event_name == 'push' && steps.downloads.outputs.cache-hit != 'true'
@@ -72,13 +79,14 @@ jobs:
           path: |
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper/dists
-          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'build-logic/build.gradle.kts') }}
+          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'build-logic/build.gradle.kts') }}
           restore-keys: downloads-
       - name: SDK, menus and the rules of the Store
         run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue checkSdk checkLumenOs
 
   mutants:
-    # Breaks a module on purpose and asks whether its test sees it: the modules that the change touches, or all of them if it is started by hand.
+    # Breaks a module on purpose and asks whether its tests see it: the modules that the change touches. All of them if it touches what they share, because a fault may lie in Lumen Core,
+    # or if it is started by hand.
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     steps:
@@ -91,14 +99,19 @@ jobs:
           path: |
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper/dists
-          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'build-logic/build.gradle.kts') }}
+          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'build-logic/build.gradle.kts') }}
           restore-keys: downloads-
+      - name: Parts of the Android SDK
+        run: |
+          if [ ! -d "$ANDROID_HOME/platforms/android-34" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
+            printf 'y\n%.0s' {1..20} | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;36.0.0" > /dev/null
+          fi
       - name: Mutants
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           tasks=(mutants)
-          if [ -n "$BASE" ]; then
+          if [ -n "$BASE" ] && git diff --quiet "$BASE...HEAD" -- apps/core vendors build-logic gradle tools/testkit; then
             touched=$(git diff --name-only "$BASE...HEAD" -- apps/modules)
             tasks=()
             for id in $(cut -d/ -f3 <<<"$touched" | grep -xE '[a-z0-9-]+' | sort -u); do

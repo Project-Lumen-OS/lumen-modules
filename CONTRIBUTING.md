@@ -5,7 +5,7 @@ Anybody can. For a new module or a large change open an issue first, so that nob
 ## The way into the Store
 
 1. **Pull request.** Fork the repository, make a branch, change it, run the tests (below), send it.
-2. **Checks.** GitHub builds all modules, runs their tests and compares the SDK. It asks for every row whether it finds its place in the menu of every model, and it runs the mutants of the modules that you touched. If this is your first change here, that starts after a maintainer has allowed it.
+2. **Checks.** GitHub builds all modules, runs their tests and compares the SDK. It asks for every row whether it finds its place in the menu of every model, and it plants the faults of the modules that you touched. If this is your first change here, that starts after a maintainer has allowed it.
 3. **Review.** The owner of Lumen OS reads every change before it is merged. What touches light, picture, HDMI or sound he tries on a projector.
 4. **Release.** He builds the package from the merged commit, signs it with the module key on a computer that is only for signing, and adds the version to the catalog of the Store, which is signed too.
 5. **The Store** shows the module or its new version on the projectors that it is for, without a new Lumen OS. A user installs an update himself. If a module needs a newer Lumen Core, the Store offers that first: Core comes through the Store as well.
@@ -20,7 +20,7 @@ Anybody can. For a new module or a large change open an issue first, so that nob
 - **Off at first**, if it changes picture, light or sound, and its texts say what it changes.
 - **No network** if the module is not about it. Nothing listens before the user has turned it on, and nothing leaves the projector that the page of the module does not name.
 - **Texts in English and Russian**, short and plain, for a television. More languages are welcome. If you do not know one, leave it out: the English text is shown.
-- **Tests**: each rule of the module in `test/run.sh`, on a computer and without Android, and a mutant for it in `test/mutate.sh`.
+- **Tests**: a JUnit test for each rule of the module, and a planted fault that this test sees. [docs/TESTING.md](docs/TESTING.md) says how.
 - **A picture and a text for the Store**, sooner or later: `store/art.png` (1152 x 384, at most 256 KiB) with its drawing `store/art.svg`, without words, and `store/about.json`.
 - **It is free**, and you may give it away: your own work, or work of others with a licence that allows it and is named in the module.
 
@@ -30,7 +30,7 @@ Anybody can. For a new module or a large change open an issue first, so that nob
 git clone https://github.com/<you>/lumen-modules.git && cd lumen-modules
 export ANDROID_HOME=~/Android/Sdk      # platforms;android-34 and build-tools;36.0.0
 cp -r template/module apps/modules/scene-light     # rename in it what its README says, or change a module that is there
-./gradlew :scene-light:assemble :scene-light:hostTest :scene-light:mutants checkModules
+./gradlew :scene-light:assemble :scene-light:check :scene-light:mutants checkModules
 ./gradlew checkLumenOs -Pupdate        # only if rows.tsv or places.tsv is new or changed
 git switch -c scene-light && git add -A && git commit && git push -u origin scene-light
 ```
@@ -49,7 +49,7 @@ One module and one purpose for each pull request. Say on which projector you tri
 | `assets/lumen_module/places.tsv` | beside which rows of the projector they stand, if not at the end of the page |
 | `src`, `res` | Java 17 against the public SDK of Android 14, and the texts. No library from outside |
 | `store` | picture and text for the Store |
-| `test` | its tests |
+| `test` | its tests ([docs/TESTING.md](docs/TESTING.md)) |
 | `CHANGELOG.md` | what is new, in words for users |
 | `LICENSE`, `NOTICE` | only if the module has another licence than this repository |
 

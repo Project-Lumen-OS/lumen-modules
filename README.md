@@ -31,13 +31,13 @@ The last column is the oldest level of Lumen Core that has what the module asks 
 
 ## Build and test
 
-You need Linux or macOS, JDK 21, Python 3 and an Android SDK with `platforms;android-34` and `build-tools;36.0.0` (`ANDROID_HOME`). Nothing else has to be cloned.
+You need Linux or macOS, JDK 21 and an Android SDK with `platforms;android-34` and `build-tools;36.0.0` (`ANDROID_HOME`). Nothing else has to be cloned.
 
 ```sh
 git clone https://github.com/Project-Lumen-OS/lumen-modules.git && cd lumen-modules
 ./gradlew :waveform:assemble          # one module: build/apks/waveform.apk
 ./gradlew assemble check              # all of them, with their tests
-./gradlew :clipguard:mutants          # breaks the module on purpose and asks whether its test sees it
+./gradlew :clipguard:mutants          # breaks the module on purpose and asks whether its tests see it
 ```
 
 The packages are not signed, so a projector does not install them. The same sources give the same bytes on every computer with Linux and these tools.
@@ -49,6 +49,7 @@ The packages are not signed, so a projector does not install them. The same sour
 | `template/module` | a small module to start from |
 | `apps/core`, `vendors`, `docs/architecture/LUMEN_CORE_API*.md` | the SDK: the way to Lumen Core, the shared libraries, what Core offers. A copy out of lumen-os, `MIRROR.tsv` names the commit |
 | `checks` | what the menu and the Store ask of every module |
+| `docs/TESTING.md`, `tools/testkit` | how a module is tested |
 | `docs/architecture/LUMEN_STORE.md` | how the Store, its catalog and the rows of a module work |
 | `tools/hosted/lumen-decoder` | a web page that reads an EDID or a CEC log with the decoders of `edid-info` and `cec-tools` |
 
