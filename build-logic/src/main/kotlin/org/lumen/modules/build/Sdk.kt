@@ -2,11 +2,13 @@
 package org.lumen.modules.build
 
 import java.io.File
+import java.io.StringWriter
 import java.nio.file.Files
 import java.nio.file.attribute.PosixFilePermission
 import java.security.MessageDigest
 import java.util.HexFormat
 import java.util.zip.ZipFile
+import javax.tools.ToolProvider
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
@@ -22,7 +24,7 @@ import org.gradle.work.DisableCachingByDefault
  *   syncSdk         writes the copy anew: from that commit, from -PlumenOsCommit=<commit, branch or tag>, or from -PlumenOs=<checkout>
  *                   as its last commit has it. The commit goes into MIRROR.tsv
  *   checkSdk        red when a file of the copy is not the one of that commit, is missing or is one too many
- *   checkLumenOs    checks/lumen-os.sh: the menus of every model and the Store's own rules of that Lumen OS, asked about these modules
+ *   checkLumenOs    the menus of every model and the Store's own rules of that Lumen OS, asked about these modules (checks/PlacesTest.java, checks/StoreArtTest.java)
  * Without -PlumenOs the commit is fetched from GitHub into build/lumen-os.
  */
 class SdkPlugin : Plugin<Project> {
@@ -108,7 +110,7 @@ abstract class SdkTask : DefaultTask() {
             logger.lifecycle("fetching lumen-os at $asked")
             git(place, "fetch", "-q", "--depth", "1", URL, asked)
         }
-        // checks/lumen-os.sh runs in it, so its files are there too
+        // checkLumenOs builds in it, so its files are there too
         git(place, "checkout", "-q", "--detach", "--force", asked)
         return place
     }
@@ -197,10 +199,29 @@ abstract class CheckLumenOs : SdkTask() {
     fun check() {
         val place = lumenOs(commit.orNull?.takeIf(Mirror.COMMIT::matches) ?: mirror().commit)
         logger.lifecycle("with $place at ${git(place, "rev-parse", "HEAD").trim()}")
-        val words = listOf("sh", "checks/lumen-os.sh", place.path) + (if (update.get()) listOf("--update") else emptyList())
-        val process = ProcessBuilder(words).directory(root.get()).redirectErrorStream(true).apply { environment()["JAVA_HOME"] = System.getProperty("java.home") }.start()
+        run("appReports of lumen-os", place, "./gradlew", "--no-daemon", "--console=plain", "--quiet", "appReports")
+        val menu = "apps/core/lumen-menu/src/org/lumen/menu"
+        val classes = File(temporaryDir, "classes").apply { deleteRecursively(); mkdirs() }
+        val sources = listOf("PlacesTest", "StoreArtTest").map { File(root.get(), "checks/$it.java") } + File(place, "apps/store/src/org/lumen/store/Catalog.java") +
+            listOf(menu, "$menu/utils").flatMap { File(place, it).listFiles { file -> file.extension == "java" }.orEmpty().toList() }
+        val path = listOf("apps/store", "apps/core/lumen-json", "apps/core/lumen-module-api").joinToString(File.pathSeparator) { File(place, "$it/src").path }
+        val faults = StringWriter()
+        val good = ToolProvider.getSystemJavaCompiler().run {
+            val files = getStandardFileManager(null, null, null)
+            getTask(faults, files, null, listOf("-nowarn", "-proc:none", "-d", classes.path, "-sourcepath", path), null, files.getJavaFileObjectsFromFiles(sources)).call()
+        }
+        if (!good) throw GradleException("the checks do not compile with this Lumen OS:\n$faults")
+        val java = File(System.getProperty("java.home"), "bin/java").path
+        val asked = File(place, "build/gradle/app-reports/models").path
+        val modules = File(root.get(), "apps/modules").path
+        run("PlacesTest", root.get(), java, "-cp", classes.path, "org.lumen.menu.PlacesTest", asked, modules, File(root.get(), "checks/places.txt").path, *(if (update.get()) arrayOf("--update") else emptyArray()))
+        run("StoreArtTest", root.get(), java, "-cp", classes.path, "org.lumen.store.StoreArtTest", modules)
+    }
+
+    private fun run(name: String, where: File, vararg words: String) {
+        val process = ProcessBuilder(*words).directory(where).redirectErrorStream(true).apply { environment()["JAVA_HOME"] = System.getProperty("java.home") }.start()
         process.outputStream.close()
         process.inputStream.bufferedReader().forEachLine { if (!it.startsWith("ok ")) logger.lifecycle(it) }
-        if (process.waitFor() != 0) throw GradleException("checks/lumen-os.sh is red, see the lines with FAIL above")
+        if (process.waitFor() != 0) throw GradleException("$name is red, see the lines above")
     }
 }
