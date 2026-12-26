@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# What is broken on purpose, to ask whether the tests of this module see it: ./gradlew :dv-input:mutants (docs/TESTING.md).
+#   == FILE        the faults below are in this file of the module, or of this repository
+#   some words     what is wrong now
+#   -TEXT          the text that goes. It stands in the file once, and may begin and end in the middle of a line
+#   +TEXT          what comes in its place, nothing without such a line
+
+== src/org/lumen/module/dvinput/DvInputs.java
+
+# the module's own row writes are no picks of the user
+own write is a pick
+-if (v.equals(wrote)) {
++if (false) {
+
+# the row follows the input on screen
+row stays
+-        shown = port;
+-        row(port > 0 && off.contains(port) ? OFF : ON);
+-    }
++        shown = port;
++    }
+
+# a pick only for an HDMI input with Dolby Vision on screen
+pick any input
+-if (!CorePort.ok(r) || port <= 0 || !ports.contains(port)) {
++if (!CorePort.ok(r)) {
+
+# the choice is kept per input for the next start
+pick not kept
+-core.call(CoreProtocol.CAP_SETTINGS + ".put", keep());          // kept for the next start
+
+# a refused pick leaves the kept choice as it was
+refusal kept
+-if (wantOff) off.remove(port);
++if (false) off.remove(port);
+
+# Core that lost the list gets it again, after a pause, not at every poll
+retry every poll
+-if (!off.isEmpty() && !CorePort.b(r, CoreProtocol.KEY_HELD) && retry == 0) {
++if (!off.isEmpty() && !CorePort.b(r, CoreProtocol.KEY_HELD)) {
+never retried
+-if (!off.isEmpty() && !CorePort.b(r, CoreProtocol.KEY_HELD) && retry == 0) {
++if (false) {
+
+# the kept list: only inputs 1..4, only inputs with the Dolby block
+parse any
+-if (t.length() == 1 && t.charAt(0) >= '1' && t.charAt(0) <= '4')
++if (!t.isEmpty())
+list not cleaned
+-if (!ports.isEmpty() && off.retainAll(ports))
++if (false)
+
+== apps/core/lumen-core/src/org/lumen/core/HdmiAudioCap.java
+
+# Core: the Dolby Vision layer goes into the copies; its holder's death gives the stock block back
+core layer ignored
+-e = EdidDolby.compose(f.getValue(), ch, off.contains(port), fl);
++e = EdidDolby.compose(f.getValue(), ch, false, fl);
+core no kill switch
+-worker.execute(() -> dvRelease("client gone", client));
+
+== src/org/lumen/module/dvinput/DvBlackRow.java
+
+# the Dolby Vision black level row (DvBlackRow) and Core's dv_black under it (DvBlackCap)
+black kept not sent
+-        if (CORRECTED.equals(want)) {
+-            send(CORRECTED);
++        if (false) {
++            send(CORRECTED);
+black pick not sent
+-        Map<String, Object> r = send(v);
+-        if (r == null) {
++        Map<String, Object> r = null;
++        if (r == null) {
+black no notice
+-notice.show(CoreProtocol.DV_BLACK_NO_FILES
++if (false) notice.show(CoreProtocol.DV_BLACK_NO_FILES
+black row not back
+-row(CorePort.ok(now) && CORRECTED.equals(now.get(CoreProtocol.KEY_VALUE)) ? CORRECTED : STOCK);
++want = v;
+black retry every poll
+-if (!CORRECTED.equals(want) || retry > 0) return;
++if (!CORRECTED.equals(want)) return;
+black never retried
+-if (!CORRECTED.equals(want) || retry > 0) return;
++if (true) return;
+black held ignored
+-if (!CorePort.ok(r) || CorePort.b(r, CoreProtocol.KEY_HELD)) return;
++if (!CorePort.ok(r)) return;
+
+== apps/core/lumen-core/src/org/lumen/core/DvBlackCap.java
+black core no kill switch
+-worker.post(() -> release("client gone", client), 0);
+black core floor ignored
+-c = corrected ? DvTarget.withTmin(f.getValue(), DvTarget.CORRECTED)
++c = corrected ? f.getValue().clone()

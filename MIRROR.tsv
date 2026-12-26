@@ -18,6 +18,7 @@ apps/core/lumen-netapi	!test/,!tools/
 apps/core/lumen-privacy	module.conf,src/org/lumen/privacy/LumenServers.java,src/org/lumen/privacy/NoContact.java
 apps/core/lumen-qr	!test/,!tools/
 apps/core/lumen-scopes	!test/,!tools/
+apps/core/lumen-testkit	!test/
 apps/core/lumen-ui	!test/,!tools/
 docs/architecture/LUMEN_CORE_API.md	
 docs/architecture/LUMEN_CORE_API_REF.md	

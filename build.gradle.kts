@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 plugins {
     id("lumen.module") apply false
+    id("lumen.tests") apply false
     id("lumen.sdk")
 }
 
 subprojects {
-    apply(plugin = "lumen.module")
+    apply(plugin = if (file("app.layers").isFile) "lumen.module" else "lumen.tests")
 }
 
-val checkModules = tasks.register<Exec>("checkModules") {
+val checkModules = tasks.register("checkModules") {
     group = "verification"
     description = "what the menu and the Store ask of every module: rows, places, texts, manifest, picture, licence header"
-    environment("JAVA_HOME", System.getProperty("java.home"))
-    commandLine("sh", "checks/run.sh")
+    dependsOn(":checks:check")
 }
 
 val decoderTest = tasks.register<Exec>("decoderTest") {
@@ -23,14 +23,14 @@ val decoderTest = tasks.register<Exec>("decoderTest") {
 
 tasks.register("check") {
     group = "verification"
-    description = "the host test of every module, checkModules and decoderTest"
-    dependsOn(checkModules, decoderTest)
+    description = "the tests of every module, checkModules, decoderTest and the tests of the build itself"
+    dependsOn(checkModules, decoderTest, gradle.includedBuild("build-logic").task(":test"))
     dependsOn(subprojects.map { "${it.path}:check" })
 }
 
 tasks.register("mutants") {
     group = "verification"
-    description = "the mutation check of every module"
+    description = "breaks every module on purpose and asks whether its tests see it. -Ponly=WORDS for some of the faults of one module"
     dependsOn(subprojects.map { "${it.path}:mutants" })
 }
 

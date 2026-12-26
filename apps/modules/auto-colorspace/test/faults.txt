@@ -1,0 +1,331 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# What is broken on purpose, to ask whether the tests of this module see it: ./gradlew :auto-colorspace:mutants (docs/TESTING.md).
+#   == FILE        the faults below are in this file of the module, or of this repository
+#   some words     what is wrong now
+#   -TEXT          the text that goes. It stands in the file once, and may begin and end in the middle of a line
+#   +TEXT          what comes in its place, nothing without such a line
+
+== src/org/lumen/module/autocolorspace/AutoColorSpace.java
+
+# the label table
+dv exception dropped
+-case LABEL_BT709: want = hdr == HDR_DOLBY_VISION ? BT2020 : BT709; break;
++case LABEL_BT709: want = BT709; break;
+dv exception for all hdr
+-case LABEL_BT709: want = hdr == HDR_DOLBY_VISION ? BT2020 : BT709; break;
++case LABEL_BT709: want = hdr != HDR_SDR ? BT2020 : BT709; break;
+no label hdr is 709
+-case LABEL_NONE: want = hdr != HDR_SDR ? BT2020 : BT709; break;
++case LABEL_NONE: want = BT709; break;
+no label sdr is 2020
+-case LABEL_NONE: want = hdr != HDR_SDR ? BT2020 : BT709; break;
++case LABEL_NONE: want = BT2020; break;
+p3 label guessed 2020
+-case LABEL_P3: want = P3; break;
++case LABEL_P3: want = BT2020; break;
+label 2020 hdr forced
+-case LABEL_BT2020: want = BT2020; break;
++case LABEL_BT2020: want = hdr == HDR_SDR ? BT2020 : BT709; break;
+other code taken
+-default: return null;
++default: want = NATIVE; break;
+hdr unread decides
+-if (hdr < 0) return null;
+option missing ignored
+-return options.contains(want) ? want : null;
++return want;
+
+# when
+hdr event no check
+-immediate = true;
++immediate = false;
+first check early
+-{5_000L, 10_000L, 20_000L}
++{500L, 10_000L, 20_000L}
+no safety checks
+-{5_000L, 10_000L, 20_000L}
++{5_000L}
+new event keeps old check
+-epoch++;
+checks never due
+-if (t <= now) any = true;
++if (t <= now - 1000000000L) any = true;
+
+== src/org/lumen/module/autocolorspace/Driver.java
+hdr event any signal
+-if (value != null && value.startsWith("13:")) auto.hdrEvent(now);
++if (value != null) auto.hdrEvent(now);
+hdr event never
+-if (value != null && value.startsWith("13:")) auto.hdrEvent(now);
++if (value != null && value.startsWith("x13:")) auto.hdrEvent(now);
+single read
+-if (b == null || !same(a, b)) {
++if (b == null) {
+no gap
+-r.pause(GAP_MS);
+newer event ignored
+-if (auto.epoch() != ep) return;                    // a newer event came while reading: its checks decide
+
+== src/org/lumen/module/autocolorspace/AutoColorSpace.java
+
+# one write per event, refusals, read-back
+write not counted
+-wroteEpoch = epoch;
++wroteEpoch = -1;
+refusal not blocked
+-return f != null && want.equals(f[0]) && now - (Long) f[1] < BLOCK_MS && now >= (Long) f[1];
++return false;
+block forever
+-now - (Long) f[1] < BLOCK_MS && now >= (Long) f[1];
++now >= (Long) f[1];
+same value written
+-if (want.equals(s.value)) return new Plan(null, "same", null, AUTO.equals(choice) ? want : null);
+readback ignored
+-if (p.write.equals(readBack)) {
++if (true) {
+write not remembered
+-else memory.wrote(p.slot, before, p.write);
++else { }
+
+# scope
+internal player written
+-if (s.port <= 0) return Plan.NONE.why("not an HDMI input");
+no signal written
+-if (!s.present) return Plan.NONE.why("no signal");
+game picture written
+-if (s.game) return Plan.NONE.why("game picture");
+off switch written
+-if (!enabled) return Plan.NONE.why("off");
+
+== src/org/lumen/module/autocolorspace/Driver.java
+off switch never seen
+-if (sw != on) turn(sw);
+off looked at all the time
+-if (on || now - lookedAt >= OFF_LOOK_MS) {
++if (true) {
+off never looked at
+-if (on || now - lookedAt >= OFF_LOOK_MS) {
++if (on) {
+off reads with nothing to do
+-(on || !auto.memory().empty())
++true
+off other slots kept
+-(on || !auto.memory().empty())
++on
+off still steers
+-        if (!on) {
+-            giveBack
++        if (false) {
++            giveBack
+choice echo is a pick
+-if (!own) pickInput = val;
++pickInput = val;
+choice after an echo ignored
+-shownChoice = null;
+choice unread forgotten
+-if (!choose(pick) && pickInput == null) pickInput = pick;
++choose(pick);
+
+== src/org/lumen/module/autocolorspace/Memory.java
+off choice not shown
+-return slots.isEmpty() && inputs.isEmpty();
++return slots.isEmpty();
+
+== src/org/lumen/module/autocolorspace/AutoColorSpace.java
+off gives back in a game
+-if (s.game || Boolean.FALSE.equals(s.switchable)) return Plan.NONE.why("not now");
++if (Boolean.FALSE.equals(s.switchable)) return Plan.NONE.why("not now");
+off gives back in boost
+-if (s.game || Boolean.FALSE.equals(s.switchable)) return Plan.NONE.why("not now");
++if (s.game) return Plan.NONE.why("not now");
+
+== src/org/lumen/module/autocolorspace/Driver.java
+off at a bad moment forgotten
+-        on = to;
+-        auto.signalEvent(r.nowMs());
++        on = to;
+off before a start not marked
+-if (!on) auto.memory().markSwitchedOff();
+
+== src/org/lumen/module/autocolorspace/AutoColorSpace.java
+unread mode written
+-if (s.mode == null || s.value == null) return Plan.NONE.why("colour space or picture mode not read");
+
+== src/org/lumen/module/autocolorspace/Driver.java
+check without hdmi
+-if (a == null || a.port <= 0 || !a.present) {
++if (a == null) {
+
+== src/org/lumen/module/autocolorspace/AutoColorSpace.java
+
+# the user's value: ownership, memory, restore
+hand change ignored
+-memory.turnOff(mode);
+hand change all modes
+-memory.turnOff(mode);
++memory.turnOff("movie"); memory.turnOff("standard");
+off mode still written
+-if (memory.isOff(s.mode)) return restore(s, slot, owned, now);
+
+== src/org/lumen/module/autocolorspace/Driver.java
+own echo is a hand change
+-if (val.equals(ownToken) && now - ownAt < ECHO_MS) ownToken = null;
++if (false) ownToken = null;
+echo forever
+-if (val.equals(ownToken) && now - ownAt < ECHO_MS) ownToken = null;
++if (val.equals(ownToken)) ownToken = null;
+
+== src/org/lumen/module/autocolorspace/Memory.java
+manual not kept
+-String manual = e != null && !e[0].isEmpty() ? e[0] : before == null ? "" : before;
++String manual = "";
+manual overwritten
+-String manual = e != null && !e[0].isEmpty() ? e[0] : before == null ? "" : before;
++String manual = before == null ? "" : before;
+
+== src/org/lumen/module/autocolorspace/AutoColorSpace.java
+restore over hand value
+-if (!owned.equals(s.value)) {
++if (false) {
+restore unowned
+-if (owned == null) return Plan.NONE.why("off for " + s.mode);
+give back not forgotten
+-if ("give back".equals(p.why)) memory.forget(p.slot);
++if ("give back".equals(p.why)) { }
+switch on keeps off
+-memory.turnOnAll();
+
+== src/org/lumen/module/autocolorspace/Driver.java
+stop gives back on sleep
+-if (on && !r.enabled()) turn(false);
++if (on) turn(false);
+stop right after off gives nothing
+-if (on && !r.enabled()) turn(false);
+stop not marked
+-auto.memory().markSwitchedOff();                  // not the sleep: the next start is a fresh one
+
+== src/org/lumen/module/autocolorspace/Memory.java
+slot without hdr type
+-static String slot(int port, String mode, int hdr) { return port + "." + safe(mode) + "." + hdr; }
++static String slot(int port, String mode, int hdr) { return port + "." + safe(mode); }
+slot without input
+-static String slot(int port, String mode, int hdr) { return port + "." + safe(mode) + "." + hdr; }
++static String slot(int port, String mode, int hdr) { return safe(mode) + "." + hdr; }
+stored text not checked
+-if (!t.matches("[a-z0-9_.]*")) throw new IllegalArgumentException(t);
+slots unbounded
+-while (slots.size() > MAX_SLOTS) slots.remove(slots.keySet().iterator().next());
+
+== src/org/lumen/module/autocolorspace/AutoColorSpace.java
+
+# per input: Native for an external 3D LUT, fixed values
+native ext follows label
+-if (AutoColorSpace.NATIVE_EXTERNAL.equals(choice)) want = NATIVE;
++if (AutoColorSpace.NATIVE_EXTERNAL.equals(choice)) want = pick(s.hdr, s.label, s.options);
+fixed follows label
+-else want = choice;
++else want = pick(s.hdr, s.label, s.options);
+auto choice is fixed
+-else if (AUTO.equals(choice)) want = pick(s.hdr, s.label, s.options);
++else if (AUTO.equals(choice)) want = NATIVE;
+
+== src/org/lumen/module/autocolorspace/Memory.java
+choice not per input
+-String c = inputs.get(port);
++String c = inputs.isEmpty() ? null : inputs.values().iterator().next();
+
+== src/org/lumen/module/autocolorspace/AutoColorSpace.java
+unknown choice kept
+-for (String x : CHOICES) if (x.equals(c)) return true;
++return true;
+
+== src/org/lumen/module/autocolorspace/Memory.java
+input port any
+-if (eq != 1 || t.charAt(0) < '1' || t.charAt(0) > '4') continue;
++if (eq != 1) continue;
+
+== src/org/lumen/module/autocolorspace/Driver.java
+choice change no check
+-        auto.signalEvent(r.nowMs());
+-        return true;
++        return true;
+
+== apps/core/lumen-core/src/org/lumen/core/ColorSpaceCap.java
+
+# Core's capability
+core any token
+-if (want == null || !unit.options().contains(want)) return refused(CoreProtocol.COLORSPACE_NOT_A_VALUE);
++if (want == null) return refused(CoreProtocol.COLORSPACE_NOT_A_VALUE);
+core no read limit
+-now - lastAt < unit.minMs() && (!withValue || lastValue)
++false
+core limited value read
+-now - lastAt < unit.minMs() && (!withValue || lastValue)
++now - lastAt < unit.minMs()
+core write no readback
+-Map<String, Object> m = render(unit.read(true));      // the read-back: what the vendor kept
++Map<String, Object> m = render(new Facts());
+core stale after write
+-last = null;                                          // what was read before a write is no longer true
+core refusal dropped
+-if (why != null) return refused(why);
+core verbs without row
+-return unit.options().isEmpty() ? new String[0]
++return false ? new String[0]
+
+== src/org/lumen/module/autocolorspace/AutoColorSpace.java
+
+# the lens mode (LensDispSupportColorSpace {1, 0}) and the panel's mark (colorspace.auto)
+lens gate dropped
+-if (Boolean.FALSE.equals(s.switchable)) return Plan.NONE.why("colour space not switchable in this lens mode");
+lens gate inverted
+-if (Boolean.FALSE.equals(s.switchable)) return Plan.NONE.why("colour space not switchable in this lens mode");
++if (Boolean.TRUE.equals(s.switchable)) return Plan.NONE.why("colour space not switchable in this lens mode");
+lens unknown blocks
+-if (Boolean.FALSE.equals(s.switchable)) return Plan.NONE.why("colour space not switchable in this lens mode");
++if (!Boolean.TRUE.equals(s.switchable)) return Plan.NONE.why("colour space not switchable in this lens mode");
+
+== src/org/lumen/module/autocolorspace/Driver.java
+pick kept where auto steers none
+-out.pick(p.pick);
++if (p.pick != null) out.pick(p.pick);
+pick kept without a signal
+-if (a != null) out.pick(null);
+pick kept when refused
+-out.pick(null);                                // refused
++// refused
+
+== src/org/lumen/module/autocolorspace/CoreReads.java
+lens flag not read
+-m instanceof String ? (String) m : null, sw instanceof Boolean ? (Boolean) sw : null);
++m instanceof String ? (String) m : null, null);
+
+== apps/core/lumen-core/src/org/lumen/core/ColorSpaceCap.java
+core lens flag dropped
+-if (f.switchable != null) m.put(CoreProtocol.KEY_SWITCHABLE, f.switchable);
+
+== src/org/lumen/module/autocolorspace/CoreReads.java
+mark not sent
+-core.call(CoreProtocol.CAP_COLOR_SPACE + "." + CoreProtocol.COLORSPACE_AUTO, a);
+mark not cleared
+-a.put(CoreProtocol.KEY_VALUE, token == null ? "" : token);
++a.put(CoreProtocol.KEY_VALUE, token == null ? "bt2020" : token);
+
+== apps/core/lumen-core/src/org/lumen/core/ColorSpaceCap.java
+core mark any token
+-if (token != null && !unit.options().contains(token)) return refused(CoreProtocol.COLORSPACE_NOT_A_VALUE);
+core mark stale shown
+-return t != null && unit.options().contains(t) ? t : null;
++return t;
+core mark outlives module
+-if (client.equals(autoClient)) {
++if (false) {
+core mark any client gone
+-if (client.equals(autoClient)) {
++if (client != null) {
+core mark no clear
+-autoToken = token;
++if (token != null) autoToken = token;
+core auto verb dropped
+-: new String[] {CoreProtocol.COLORSPACE_INFO, CoreProtocol.COLORSPACE_SET, CoreProtocol.COLORSPACE_AUTO};
++: new String[] {CoreProtocol.COLORSPACE_INFO, CoreProtocol.COLORSPACE_SET};
