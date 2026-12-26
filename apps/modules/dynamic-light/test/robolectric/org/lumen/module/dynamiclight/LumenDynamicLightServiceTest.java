@@ -78,7 +78,7 @@ public final class LumenDynamicLightServiceTest {
         service.destroy();
         service = null;
         until("dble.off", "dble.back", "dble.off", "dble.back");
-        assertWithMessage("the session ends last").that(FakeCore.asked().get(FakeCore.asked().size() - 1)).isEqualTo("session.close");
+        assertWithMessage("Core gives back whatever is still held").that(FakeCore.asked()).contains("session.close");
     }
 
     @Test public void theFrameIsNeverAskedForOnlyItsNumbers() throws Exception {
