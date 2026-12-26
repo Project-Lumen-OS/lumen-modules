@@ -100,7 +100,7 @@ shows nothing. No new HAL call: the reads are the signal panel's, the write is t
   `EV_SIGNAL` text `TYPE:TEXT`).
 - Module: `apps/modules/auto-colorspace/` (`AutoColorSpace` the state machine, `Driver` the checks, `Memory` the slots,
   `CoreReads`, `LumenAutoColorSpaceService`, rows `autocs` and `autocs_input`, 18 locales).
-- Tests: `apps/modules/auto-colorspace/test/run.sh` and `mutate.sh`.
+- Tests: `./gradlew :auto-colorspace:check`, and `:auto-colorspace:mutants` for the faults of `test/faults.txt` ([docs/TESTING.md](../../../docs/TESTING.md)).
 
 ## Open items, not tested (from the user's list, plus ours)
 

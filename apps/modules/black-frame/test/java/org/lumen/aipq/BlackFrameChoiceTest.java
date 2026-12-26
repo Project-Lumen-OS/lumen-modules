@@ -1,28 +1,35 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.aipq;
 
-import java.io.File;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.lumen.core.CoreCalls;
 import org.lumen.core.CoreEvents;
 import org.lumen.core.LightGovernor;
 import org.lumen.core.ModuleRowValues;
 import org.lumen.core.ModuleSettings;
+import org.lumen.module.blackframe.Choice;
+import org.lumen.module.blackframe.CoreBlackFrame;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.ModuleLink;
 import org.lumen.moduleapi.ModuleRows;
-import org.lumen.module.blackframe.Choice;
-import org.lumen.module.blackframe.CoreBlackFrame;
+import org.lumen.modules.testkit.ModuleFiles;
 
 /**
  * What the user chooses on the two rows of Turn off light on black frames, over captured frames of the size and the form
@@ -30,20 +37,10 @@ import org.lumen.module.blackframe.CoreBlackFrame;
  * of dark scenes keeps its light, how fast the light goes and comes at each speed, and that a choice of the user stays.
  */
 public final class BlackFrameChoiceTest {
-    private static int checks, bad;
-
-    private static void ok(String what, boolean good) {
-        checks++;
-        if (good) return;
-        bad++;
-        System.out.println("FAIL " + what);
-    }
-
-    private static void same(String what, Object got, Object want) { ok(what + ": " + got + ", not " + want, String.valueOf(want).equals(String.valueOf(got))); }
-
     private static final int W = 640, H = 360;
     private static final String PKG = "org.lumen.module.blackframe";
-    private static List<String> shared;
+    /** The tuning of every projector, which the package brings. */
+    private static final List<String> SHARED = ModuleFiles.read(ModuleFiles.inPackage("assets/lumen_aipq/black_frame.tsv")).lines().toList();
 
     // ------------------------------------------------------------------ the frames, as measured on encoded pictures (Choice)
     /** A frame of code 0. */
@@ -80,7 +77,7 @@ public final class BlackFrameChoiceTest {
         return FrameStats.lit(ByteBuffer.wrap(f).order(ByteOrder.LITTLE_ENDIAN), W, H, W * 4, t.level.black, t.level.noiseMax, t.allowance());
     }
 
-    private static void sensitivities() {
+    @Test void eachSensitivityHasItsBlackPictures() {
         Map<String, List<String>> black = new LinkedHashMap<>();
         black.put("black", List.of("black", "black with the noise of a stream", "black with strong grain"));
         black.put("near", List.of("black", "black with the noise of a stream", "black with strong grain", "a dark room"));
@@ -90,15 +87,15 @@ public final class BlackFrameChoiceTest {
             BlackFrame rule = new BlackFrame(t);
             for (Map.Entry<String, byte[]> f : frames().entrySet()) {
                 boolean want = e.getValue().contains(f.getKey());
-                same("sensitivity " + e.getKey() + ", " + f.getKey() + " is black", rule.black(lit(f.getValue(), t)), want);
+                assertEquals(want, rule.black(lit(f.getValue(), t)), "sensitivity " + e.getKey() + ", " + f.getKey() + " is black");
             }
         }
     }
 
     private static BlackFrame.Tuning tuning(String level, String speed) {
         List<String> problems = new ArrayList<>();
-        BlackFrame.Tuning t = Choice.tuning(shared, level, speed, problems);
-        same("nothing of the tuning is left out", problems, List.of());
+        BlackFrame.Tuning t = Choice.tuning(SHARED, level, speed, problems);
+        assertEquals(List.of(), problems, "nothing of the tuning is left out");
         return t;
     }
 
@@ -118,8 +115,8 @@ public final class BlackFrameChoiceTest {
         long now = 50_000, from;
         BlackFrameRun run;
 
-        Unit(File module) throws Exception {
-            rows = ModuleRows.parse(read(new File(module, "assets/lumen_module/rows.tsv")), read(new File(module, "assets/lumen_module/places.tsv")));
+        Unit() throws Exception {
+            rows = ModuleRows.parse(ModuleFiles.text("assets/lumen_module/rows.tsv"), ModuleFiles.text("assets/lumen_module/places.tsv"));
             values = new ModuleRowValues(new ModuleSettings.Store() {
                 @Override public Map<String, String> all(String p) { return new HashMap<>(settings); }
 
@@ -186,10 +183,10 @@ public final class BlackFrameChoiceTest {
     }
 
     /** The report: a film with many very dark scenes lost its light fifteen times, and none of them was black. */
-    private static void aDarkFilm(File module) throws Exception {
+    @Test void aDarkFilmKeepsItsLight() throws Exception {
         Map<String, byte[]> f = frames();
         for (String level : new String[] {null, "dark"}) {
-            Unit u = new Unit(module);
+            Unit u = new Unit();
             if (level != null) u.settings.put(CoreProtocol.rowKey(Choice.LEVEL), level);
             u.start();
             for (int scene = 0; scene < 15; scene++) {
@@ -200,94 +197,95 @@ public final class BlackFrameChoiceTest {
             u.show(f.get("a picture between black bars"), 400);
             u.show(f.get("black"), 1000);
             u.show(f.get("stars"), 400);
-            same("sensitivity " + level + ": the light goes in " + (level == null ? "no" : "every") + " dark scene", dark, level == null ? 0 : 15);
-            same("sensitivity " + level + ": and in the black pause", count(u.light, "off") - dark, 1);
-            same("sensitivity " + level + ": it is on again at the end", count(u.light, "on"), count(u.light, "off"));
+            assertEquals(level == null ? 0 : 15, dark, "sensitivity " + level + ": the light goes in " + (level == null ? "no" : "every") + " dark scene");
+            assertEquals(1, count(u.light, "off") - dark, "sensitivity " + level + ": and in the black pause");
+            assertEquals(count(u.light, "off"), count(u.light, "on"), "sensitivity " + level + ": it is on again at the end");
         }
     }
 
     private static int count(List<String> l, String s) { return (int) l.stream().filter(s::equals).count(); }
 
-    private static void speeds(File module) throws Exception {
+    @Test void softDimsTheLightAndLetsItRise() throws Exception {
         Map<String, byte[]> f = frames();
-        Unit u = new Unit(module);
+        Unit u = new Unit();
         u.start();
         u.show(f.get("stars"), 400);
         u.show(f.get("black"), 1000);
-        ok("soft: the light is dimmed first, then it goes: " + u.light, u.light.equals(List.of("dim", "dim", "dim", "off")));
-        ok("soft: within half a second: " + u.when("off"), u.when("off") > 300 && u.when("off") <= 500);
+        assertEquals(List.of("dim", "dim", "dim", "off"), u.light, "soft: the light is dimmed first, then it goes: " + u.light);
+        assertTrue(u.when("off") > 300 && u.when("off") <= 500, "soft: within half a second: " + u.when("off"));
         u.show(f.get("stars"), 1000);
-        ok("soft: it is on with the first picture: " + u.when("on"), u.when("on") <= 40);
-        ok("soft: and rises to the user's light: " + u.when("back"), u.when("back") > 100 && u.when("back") <= 300);
+        assertTrue(u.when("on") <= 40, "soft: it is on with the first picture: " + u.when("on"));
+        assertTrue(u.when("back") > 100 && u.when("back") <= 300, "soft: and rises to the user's light: " + u.when("back"));
+    }
 
-        u = new Unit(module);
+    @Test void instantSwitchesWithThePictureAndNotAtACut() throws Exception {
+        Map<String, byte[]> f = frames();
+        Unit u = new Unit();
         u.settings.put(CoreProtocol.rowKey(Choice.SPEED), "instant");
         u.start();
         u.show(f.get("stars"), 400);
         u.show(f.get("black"), 1000);
-        same("instant: off without a dim", u.light, List.of("off"));
-        same("instant: at the second black frame, ms", u.when("off"), 80);
+        assertEquals(List.of("off"), u.light, "instant: off without a dim");
+        assertEquals(80, u.when("off"), "instant: at the second black frame, ms");
         u.show(f.get("stars"), 1000);
-        same("instant: and on without a rise", u.light, List.of("off", "on"));
-        same("instant: with the first picture, ms", u.when("on"), 40);
+        assertEquals(List.of("off", "on"), u.light, "instant: and on without a rise");
+        assertEquals(40, u.when("on"), "instant: with the first picture, ms");
         u.show(f.get("black"), 40);
         u.show(f.get("stars"), 400);
-        same("instant: one black frame alone is a cut of the film", u.light, List.of("off", "on"));
+        assertEquals(List.of("off", "on"), u.light, "instant: one black frame alone is a cut of the film");
     }
 
-    /** What the user chose stays, and works at once. */
-    private static void choices(File module) throws Exception {
-        Unit u = new Unit(module);
+    @Test void whatNobodyChoseIsOnOnlyTrueBlackAndSoft() throws Exception {
+        Unit u = new Unit();
         ModuleRows.Row on = u.rows.row("black_frame"), level = u.rows.row(Choice.LEVEL), speed = u.rows.row(Choice.SPEED);
-        same("nobody chose: on", u.values.get(PKG, on), "on");
-        same("nobody chose: only true black", u.values.get(PKG, level), "black");
-        same("nobody chose: soft", u.values.get(PKG, speed), "fade");
+        assertEquals("on", u.values.get(PKG, on), "nobody chose: on");
+        assertEquals("black", u.values.get(PKG, level), "nobody chose: only true black");
+        assertEquals("fade", u.values.get(PKG, speed), "nobody chose: soft");
         u.settings.put(CoreProtocol.rowKey("black_frame"), "off");                                     // stored by 3.3
-        same("switched off before the update: it stays off", u.values.get(PKG, on), "off");
-        BlackFrame.Tuning before = BlackFrame.Tuning.parse(shared, null), eager = tuning("dark", "fade");
-        ok("dark scenes too and soft are what 3.3 did", eager.level.black == before.level.black && eager.level.noiseMax == before.level.noiseMax
-                && eager.level.noisePx == before.level.noisePx && eager.frames == before.frames && eager.fadeOutMs == before.fadeOutMs && eager.fadeInMs == before.fadeInMs);
+        assertEquals("off", u.values.get(PKG, on), "switched off before the update: it stays off");
+    }
+
+    @Test void theTuningOfAChoice() {
+        BlackFrame.Tuning before = BlackFrame.Tuning.parse(SHARED, null), eager = tuning("dark", "fade");
+        assertTrue(eager.level.black == before.level.black && eager.level.noiseMax == before.level.noiseMax
+                && eager.level.noisePx == before.level.noisePx && eager.frames == before.frames && eager.fadeOutMs == before.fadeOutMs && eager.fadeInMs == before.fadeInMs, "dark scenes too and soft are what 3.3 did");
         for (String junk : new String[] {null, "", "x"}) {
             BlackFrame.Tuning t = tuning(junk, junk);
-            ok("a value that no row has is the default: " + junk, t.level.black == tuning("black", "fade").level.black && t.fadeOutMs == before.fadeOutMs);
+            assertTrue(t.level.black == tuning("black", "fade").level.black && t.fadeOutMs == before.fadeOutMs, "a value that no row has is the default: " + junk);
         }
+    }
+
+    @Test void aChoiceReachesTheRunningModule() throws Exception {
+        Unit u = new Unit();
+        ModuleRows.Row on = u.rows.row("black_frame"), level = u.rows.row(Choice.LEVEL), speed = u.rows.row(Choice.SPEED);
         for (ModuleRows.Row r : new ModuleRows.Row[] {level, speed}) {
             for (String token : r.tokens()) {
                 u.values.set(PKG, r, token);
-                ok("a new " + r.id + " is told to the module", Choice.made(PKG, CoreProtocol.EV_FEATURE, u.events.get(u.events.size() - 1)));
-                same("and read by it", CoreBlackFrame.row(u.link, r.id), token);
+                assertTrue(Choice.made(PKG, CoreProtocol.EV_FEATURE, u.events.get(u.events.size() - 1)), "a new " + r.id + " is told to the module");
+                assertEquals(token, CoreBlackFrame.row(u.link, r.id), "and read by it");
             }
-            same("beside the switch", r.beside(), on.beside());
-            ok("every " + r.id + " is another tuning", r.tokens().size() == r.tokens().stream().map(v -> r == level ? tuning(v, null) : tuning(null, v))
-                    .map(t -> t.level.black + " " + t.level.noiseMax + " " + t.frames + " " + t.fadeOutMs + " " + t.fadeInMs).distinct().count());
+            assertEquals(on.beside(), r.beside(), "beside the switch");
+            assertTrue(r.tokens().size() == r.tokens().stream().map(v -> r == level ? tuning(v, null) : tuning(null, v))
+                    .map(t -> t.level.black + " " + t.level.noiseMax + " " + t.frames + " " + t.fadeOutMs + " " + t.fadeInMs).distinct().count(), "every " + r.id + " is another tuning");
         }
         u.values.set(PKG, on, "on");
-        ok("the switch itself is no choice of the two", !Choice.made(PKG, CoreProtocol.EV_FEATURE, u.events.get(u.events.size() - 1)));
-        ok("nor is a row of the projector or another event", !Choice.made(PKG, CoreProtocol.EV_FEATURE, "picture.mode=movie") && !Choice.made(PKG, CoreProtocol.EV_SOURCE, PKG + "/" + Choice.LEVEL + "=dark"));
-        int languages = 0;
-        for (File d : new File(module, "res").listFiles()) {
-            String s = read(new File(d, "strings.xml"));
-            for (ModuleRows.Row r : new ModuleRows.Row[] {level, speed}) {
-                List<String> names = new ArrayList<>(r.options.values());
-                names.add(r.title);
-                if (r.summary() != null) names.add(r.summary());
-                for (String n : names) ok(d.getName() + " " + n, s.contains("<string name=\"" + n + "\">"));
-            }
-            languages++;
-        }
-        same("in as many languages as the menu", languages, 18);
+        assertFalse(Choice.made(PKG, CoreProtocol.EV_FEATURE, u.events.get(u.events.size() - 1)), "the switch itself is no choice of the two");
+        assertTrue(!Choice.made(PKG, CoreProtocol.EV_FEATURE, "picture.mode=movie") && !Choice.made(PKG, CoreProtocol.EV_SOURCE, PKG + "/" + Choice.LEVEL + "=dark"), "nor is a row of the projector or another event");
     }
 
-    private static String read(File f) throws Exception { return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8); }
-
-    public static void main(String[] a) throws Exception {
-        File module = new File(a[0]);
-        shared = Files.readAllLines(new File(a[1]).toPath(), StandardCharsets.UTF_8);
-        sensitivities();
-        aDarkFilm(module);
-        speeds(module);
-        choices(module);
-        System.out.println((bad == 0 ? "ok   " : "FAIL ") + "BlackFrameChoiceTest: " + checks + " checks, " + bad + " failed");
-        System.exit(bad == 0 ? 0 : 1);
+    @Test void everyLanguageOfTheMenuHasTheTextsOfTheRows() throws Exception {
+        Unit u = new Unit();
+        try (Stream<Path> folders = Files.list(ModuleFiles.tree("apps/core/lumen-common-strings/res"))) {
+            for (String values : folders.map(d -> d.getFileName().toString()).toList()) {
+                Set<String> there = ModuleFiles.strings("res/" + values + "/strings.xml").keySet();
+                for (String id : new String[] {Choice.LEVEL, Choice.SPEED}) {
+                    ModuleRows.Row r = u.rows.row(id);
+                    List<String> names = new ArrayList<>(r.options.values());
+                    names.add(r.title);
+                    if (r.summary() != null) names.add(r.summary());
+                    assertTrue(there.containsAll(names), values + " has " + there + ", and the row needs " + names);
+                }
+            }
+        }
     }
 }

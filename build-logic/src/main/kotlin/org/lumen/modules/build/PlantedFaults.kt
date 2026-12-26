@@ -160,7 +160,7 @@ abstract class PlantedFaults : DefaultTask() {
         val lines = log.readLines()
         return when (process.exitValue()) {
             0 -> null
-            1 -> lines.firstOrNull { it.trim().startsWith("=> ") }?.trim()?.removePrefix("=> ")?.substringAfter(": ")?.take(160) ?: "red"
+            1 -> lines.firstOrNull { it.trim().startsWith("=> ") }?.trim()?.removePrefix("=> ")?.substringAfter(": ")?.removeSuffix(" ==> expected: <true> but was: <false>")?.take(160) ?: "red"
             else -> throw GradleException("the tests did not start:\n${lines.takeLast(20).joinToString("\n")}")
         }
     }
