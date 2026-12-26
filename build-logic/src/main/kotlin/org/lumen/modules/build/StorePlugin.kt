@@ -8,6 +8,7 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
@@ -16,7 +17,7 @@ import org.gradle.work.DisableCachingByDefault
  * Plugin lumen.store, for the root project: the way of a module from an empty folder into the catalog of Lumen Store (docs/NEW_MODULE.md, docs/architecture/LUMEN_STORE.md).
  *   newModule     a new module out of template/module
  *   checkStore    what each module says of itself for the Store, and the level of Lumen Core that it needs, which README.md repeats (-Pupdate writes it there)
- *   checkLumenOs  whether the menus of all models and the Store take these modules ([CheckLumenOs])
+ *   checkLumenOs  whether the menus of all models and the Store take these modules (checks/test/lumen-os)
  *   storeDraft    the next catalogs, not signed ([StoreDraft])
  */
 class StorePlugin : Plugin<Project> {
@@ -37,14 +38,17 @@ class StorePlugin : Plugin<Project> {
             root.set(project.rootDir)
             lumenOs.set(LumenOs.of(project))
             this.modules.set(modules)
-            update.set(word("update").map { true }.orElse(false))
+            update.set(updates(project))
         }
-        project.tasks.register("checkLumenOs", CheckLumenOs::class.java) {
-            group = "verification"
-            description = "the rows of every module find their place in the menu of every model of Lumen OS (-Pupdate renews checks/places.txt)"
+        project.tasks.register("lumenOsMenus", LumenOsMenus::class.java) {
+            description = "the finished menus of all models, by the build of Lumen OS"
             root.set(project.rootDir)
             lumenOs.set(LumenOs.of(project))
-            update.set(word("update").map { true }.orElse(false))
+        }
+        project.tasks.register("checkLumenOs") {
+            group = "verification"
+            description = "the rows of every module find their place in the menu of every model of Lumen OS, and its Store takes the pictures (-Pupdate renews checks/places.txt)"
+            dependsOn(":checks:lumenOsTest")
         }
         project.tasks.register("storeDraft", StoreDraft::class.java) {
             group = "lumen"
@@ -56,6 +60,14 @@ class StorePlugin : Plugin<Project> {
             for ((property, name) in listOf(images to "images", live to "live", only to "modules", packages to "packages", serial to "serial")) property.set(word(name))
             val sdk = word("lumen.sdk").orElse(project.providers.environmentVariable("ANDROID_HOME")).orElse(project.providers.environmentVariable("ANDROID_SDK_ROOT")).orElse("")
             apksigner.set(sdk.map { File(it, "build-tools/36.0.0/apksigner") })
+        }
+    }
+
+    companion object {
+        /** Whether README.md and checks/places.txt are written instead of compared: with -Pupdate, and by `ready`, which leaves nothing to do by hand. */
+        fun updates(project: Project): Provider<Boolean> {
+            val ready = project.gradle.startParameter.taskNames.any { it.substringAfterLast(':') == ModulePlugin.READY }
+            return project.providers.gradleProperty("update").map { true }.orElse(ready)
         }
     }
 }

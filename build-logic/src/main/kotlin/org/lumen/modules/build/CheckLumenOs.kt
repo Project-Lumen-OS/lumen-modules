@@ -37,24 +37,19 @@ abstract class LumenOsTask : DefaultTask() {
     internal fun run(name: String, where: File, vararg words: String) {
         val process = ProcessBuilder(*words).directory(where).redirectErrorStream(true).apply { environment()["JAVA_HOME"] = System.getProperty("java.home") }.start()
         process.outputStream.close()
-        process.inputStream.bufferedReader().forEachLine { if (!it.startsWith("ok ")) logger.lifecycle(it) }
+        process.inputStream.bufferedReader().forEachLine { logger.lifecycle(it) }
         if (process.waitFor() != 0) throw GradleException("$name is red, see the lines above")
     }
 }
 
-/** `checkLumenOs`: the menus of every model and the Store's own rules, asked about these modules (checks/PlacesTest.java, checks/StoreArtTest.java). */
+/** The finished menus of every model, by the build of Lumen OS itself, for the tests of `checkLumenOs` (checks/test/lumen-os). */
 @DisableCachingByDefault(because = "it runs the build of another repository, which knows by itself what is new")
-abstract class CheckLumenOs : LumenOsTask() {
-    @get:Internal abstract val update: Property<Boolean>
-
+abstract class LumenOsMenus : LumenOsTask() {
     @TaskAction
-    fun check() {
-        val place = lumenOs.get()
-        run("appReports of lumen-os", place, "./gradlew", "--no-daemon", "--console=plain", "--quiet", "appReports")
-        val menu = "apps/core/lumen-menu/src/org/lumen/menu"
-        val modules = File(root.get(), "apps/modules").path
-        ask(listOf("PlacesTest"), listOf(menu, "$menu/utils").flatMap { File(place, it).listFiles { file -> file.extension == "java" }.orEmpty().toList() }, "org.lumen.menu.PlacesTest",
-            File(place, "build/gradle/app-reports/models").path, modules, File(root.get(), "checks/places.txt").path, *(if (update.get()) arrayOf("--update") else emptyArray()))
-        ask(listOf("StoreArtTest"), listOf(File(place, "apps/store/src/org/lumen/store/Catalog.java")), "org.lumen.store.StoreArtTest", modules)
+    fun write() = run("appReports of lumen-os", lumenOs.get(), "./gradlew", "--no-daemon", "--console=plain", "--quiet", "appReports")
+
+    companion object {
+        /** Where they lie in Lumen OS: MODEL/menu.json. */
+        const val PLACE = "build/gradle/app-reports/models"
     }
 }

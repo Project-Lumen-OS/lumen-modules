@@ -74,7 +74,8 @@ internal class StorePlan(private val images: List<StoreImage>, private val cores
  *   -Pmodules=a,b     only these. Without it every module whose version is higher than the one of the catalog, or that is new there
  *   -Ppackages=DIR    the signed packages, <id>/<id>-<versionCode>.apk. Without it the packages of this build stand in for them, and the result is a draft
  *   -Pserial=V4,V3    the serials, else one more than the live ones
- * build/store then has v3/catalog.json and v4/catalog.json, the packages and pictures that are new, CHANGES.md with the difference, and OFFERS.tsv: what the Store shows on each image.
+ * build/store then has v3/catalog.json and v4/catalog.json, the packages and pictures that are new, CHANGES.md with the difference, OFFERS.tsv: what the Store shows on each image, and
+ * published.tsv, which goes into lumen-os when they are out ([Published]).
  */
 @DisableCachingByDefault(because = "it asks a server and another repository")
 abstract class StoreDraft : LumenOsTask() {
@@ -136,9 +137,12 @@ abstract class StoreDraft : LumenOsTask() {
         val head = if (packages.orNull != null) "The packages are signed. The two catalogs still need their signatures.\n"
             else "DRAFT. The packages are not signed: their sha256 and size change with the signature. Run it again with -Ppackages=<the signed ones>.\n"
         File(out, "CHANGES.md").writeText("# The next catalogs of Lumen Store\n\n$head\nv4: serial ${now.getValue("v4")["serial"]} to ${serials[0]}. v3: serial ${now.getValue("v3")["serial"]} to ${serials[1]}.\n$report")
+        val api = lumenOs.get()
+        val said = new.map { Published.row(it.id, it.version, File(root.get(), "build/modules/${it.id}/apk/classes.jar"), File(api, CoreLevelTask.LEVELS).readLines(), File(api, Published.PROTOCOL).readText()) }
+        File(out, "published.tsv").writeText(Published.with(File(api, Published.FILE).takeIf { it.isFile }?.readLines().orEmpty(), said).joinToString("") { "$it\n" })
         // the Store's own classes read it, and say what each projector sees
         val images = File(temporaryDir, "images.tsv").apply { writeText(table.joinToString("") { "${it.model}\t${it.os.version}\t${it.os.code}\t${it.coreApi}\n" }) }
-        ask(listOf("CatalogTest"), listOf(File(lumenOs.get(), "apps/store/src/org/lumen/store/Catalog.java")), "org.lumen.store.CatalogTest", SIGNER, images.path, File(out, "OFFERS.tsv").path,
+        ask(listOf("Offers"), listOf(File(lumenOs.get(), "apps/store/src/org/lumen/store/Catalog.java")), "org.lumen.store.Offers", SIGNER, images.path, File(out, "OFFERS.tsv").path,
             File(out, "v4/catalog.json").path, File(out, "v3/catalog.json").path)
         logger.lifecycle("$out: ${new.joinToString { "${it.id} ${it.version}" }}. Nothing is signed, nothing is sent.")
     }

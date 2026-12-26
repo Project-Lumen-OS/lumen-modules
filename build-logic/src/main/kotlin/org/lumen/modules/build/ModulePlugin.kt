@@ -29,6 +29,7 @@ import org.gradle.work.DisableCachingByDefault
  *   :<id>:coreLevel  the level of Lumen Core that it needs, `min_core` of the catalog ([CoreLevels])
  *   :<id>:check      the module's own tests (lumen.tests, TestsPlugin)
  *   :<id>:mutants    whether they see what test/faults.txt breaks on purpose
+ *   :<id>:ready      all that a pull request with it is asked, and the two tables that repeat what it says are written: README.md and checks/places.txt
  * Settings: ANDROID_HOME (or ANDROID_SDK_ROOT, -Plumen.sdk), -Plumen.buildTools (36.0.0), -Plumen.platform (android-34).
  */
 class ModulePlugin : Plugin<Project> {
@@ -75,7 +76,14 @@ class ModulePlugin : Plugin<Project> {
         }
         project.tasks.named("check").configure { dependsOn(core) }
         project.pluginManager.apply(TestsPlugin::class.java)
+        project.tasks.register(READY) {
+            group = "verification"
+            description = "all that a pull request with ${project.name} is asked. Writes README.md and checks/places.txt"
+            dependsOn("assemble", "check", "mutants", ":checkModules", ":checkStore", ":checkLumenOs")
+        }
     }
+
+    companion object { const val READY = "ready" }
 }
 
 /** The files of one module package before it is built, each from where its recipe has it. */
