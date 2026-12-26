@@ -81,11 +81,15 @@ final class CoreLink implements Guard.Core {
                 b.getLong("seq", b.getInt("seq", 0)), b.getInt("age_ms", 0));
     }
 
-    /** The signal's refresh in Hz from Core (signal.info rate_centi), 0 unknown. */
+    /**
+     * The frames a second of what is on screen, 0 unknown: of the film that an app plays (signal.info video_milli, level 14), else of the
+     * HDMI input (rate_centi, which is 0 over the apps).
+     */
     float refreshHz() {
         Bundle b = call("signal.info");
-        int c = b == null ? 0 : b.getInt("rate_centi", 0);
-        return c > 0 ? c / 100f : 0f;
+        if (b == null) return 0f;
+        int film = b.getInt("video_milli", 0);
+        return film > 0 ? film / 1000f : b.getInt("rate_centi", 0) / 100f;
     }
 
     /** The projector's DBLE strength from Core (frames.info dble_level): "low", "high", "" unknown or an older Core. */

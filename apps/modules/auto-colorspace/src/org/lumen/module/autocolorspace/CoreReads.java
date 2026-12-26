@@ -48,50 +48,27 @@ public final class CoreReads implements Driver.Reads, Memory.Store {
     }
 
     @Override public String[] set(String token) {
-        Map<String, Object> a = new HashMap<>();
-        a.put(CoreProtocol.KEY_VALUE, token);
-        Map<String, Object> r = core.call(CoreProtocol.CAP_COLOR_SPACE + "." + CoreProtocol.COLORSPACE_SET, a);
+        Map<String, Object> r = core.call(CoreProtocol.CAP_COLOR_SPACE + "." + CoreProtocol.COLORSPACE_SET, CoreProtocol.KEY_VALUE, token);
         if (!CorePort.ok(r)) return null;
-        Object v = r.get(CoreProtocol.KEY_VALUE);
-        String back = v instanceof String ? (String) v : null;
+        String back = CorePort.s(r, CoreProtocol.KEY_VALUE);
         if (CorePort.b(r, CoreProtocol.KEY_REFUSED)) {
-            Object why = r.get(CoreProtocol.KEY_REASON);
-            return new String[] {why instanceof String ? (String) why : CoreProtocol.COLORSPACE_VENDOR, back};
+            String why = CorePort.s(r, CoreProtocol.KEY_REASON);
+            return new String[] {why != null ? why : CoreProtocol.COLORSPACE_VENDOR, back};
         }
         return new String[] {null, back};
     }
 
-    @Override public boolean enabled() {
-        Map<String, Object> a = new HashMap<>();
-        a.put(CoreProtocol.KEY_ID, ROW_SWITCH);
-        Map<String, Object> r = core.call(CoreProtocol.CAP_ROWS + "." + CoreProtocol.ROWS_VALUE, a);
-        return CorePort.ok(r) && "on".equals(r.get(CoreProtocol.KEY_VALUE));
-    }
+    @Override public boolean enabled() { return "on".equals(core.row(ROW_SWITCH)); }
 
     @Override public void showChoice(String choice) {
-        Map<String, Object> a = new HashMap<>();
-        a.put(CoreProtocol.KEY_ID, ROW_INPUT);
-        Map<String, Object> v = core.call(CoreProtocol.CAP_ROWS + "." + CoreProtocol.ROWS_VALUE, a);
-        if (choice.equals(v.get(CoreProtocol.KEY_VALUE))) return;
-        a.put(CoreProtocol.KEY_VALUE, choice);
-        core.call(CoreProtocol.CAP_ROWS + "." + CoreProtocol.ROWS_SET, a);
+        if (!choice.equals(core.row(ROW_INPUT))) core.row(ROW_INPUT, choice);
     }
 
     // ---- Memory.Store: the module's settings in Core
-    @Override public String get(String key) {
-        Map<String, Object> a = new HashMap<>();
-        a.put(CoreProtocol.KEY_KEY, key);
-        Map<String, Object> r = core.call(CoreProtocol.CAP_SETTINGS + ".get", a);
-        Object v = r.get(CoreProtocol.KEY_VALUE);
-        return CorePort.ok(r) && v instanceof String ? (String) v : null;
-    }
 
-    @Override public boolean put(String key, String value) {
-        Map<String, Object> a = new HashMap<>();
-        a.put(CoreProtocol.KEY_KEY, key);
-        a.put(CoreProtocol.KEY_VALUE, value);
-        return CorePort.ok(core.call(CoreProtocol.CAP_SETTINGS + ".put", a));
-    }
+    @Override public String get(String key) { return core.setting(key); }
+
+    @Override public boolean put(String key, String value) { return core.setting(key, value); }
 
     /**
      * What Auto stands for now ({@code token}, null = nothing): the line under the switch ({@code text}, null = none)
@@ -99,20 +76,9 @@ public final class CoreReads implements Driver.Reads, Memory.Store {
      */
     public void pick(String token, String text) {
         note(text);
-        Map<String, Object> a = new HashMap<>();
-        a.put(CoreProtocol.KEY_VALUE, token == null ? "" : token);
-        core.call(CoreProtocol.CAP_COLOR_SPACE + "." + CoreProtocol.COLORSPACE_AUTO, a);
+        core.call(CoreProtocol.CAP_COLOR_SPACE + "." + CoreProtocol.COLORSPACE_AUTO, CoreProtocol.KEY_VALUE, token == null ? "" : token);
     }
 
     /** The line under the switch while Auto runs: what it stands for now, null = take the line away. */
-    public void note(String text) {
-        Map<String, Object> a = new HashMap<>();
-        a.put(CoreProtocol.KEY_KEY, CoreProtocol.noteKey(ROW_SWITCH));
-        if (text == null) {
-            core.call(CoreProtocol.CAP_SETTINGS + ".remove", a);
-            return;
-        }
-        a.put(CoreProtocol.KEY_VALUE, text);
-        core.call(CoreProtocol.CAP_SETTINGS + ".put", a);
-    }
+    public void note(String text) { core.note(ROW_SWITCH, text); }
 }

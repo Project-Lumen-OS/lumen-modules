@@ -1,0 +1,14 @@
+{
+  "category": "system",
+  "icon": "info",
+  "level": "optional",
+  "models": ["core", "host"],
+  "name": {
+    "en": "Example module",
+    "ru": "Пример модуля"
+  },
+  "summary": {
+    "en": "Says under its row which signal the projector shows. Off until you turn it on. It changes nothing.",
+    "ru": "Показывает под своей строкой, какой сигнал сейчас на экране. Выключен, пока вы его не включите. Ничего не меняет."
+  }
+}

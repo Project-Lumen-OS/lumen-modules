@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# What is broken on purpose, to ask whether the tests of this module see it: ./gradlew :cec-tools:mutants (docs/TESTING.md).
+#   == FILE        the faults below are in this file of the module, or of this repository
+#   some words     what is wrong now
+#   -TEXT          the text that goes. It stands in the file once, and may begin and end in the middle of a line
+#   +TEXT          what comes in its place, nothing without such a line
+
+== src/org/lumen/module/cectools/CecApi.java
+cec byte 256
+-if (b > 255) return null;
+cec frame 17
+-if (l.isEmpty() || l.size() > 16) return null;
++if (l.isEmpty()) return null;
+cec string bytes
+-if (!(v instanceof Json.Num)) return null;
++if (v == null) return null;
+cec send by get
+-if (!"POST".equals(r.method)) return WebAccess.error(405, "method_not_allowed", "POST {
++if (false) return WebAccess.error(405, "method_not_allowed", "POST {

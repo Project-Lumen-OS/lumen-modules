@@ -1,0 +1,35 @@
+{
+  "category": "3d",
+  "icon": "3d",
+  "level": "optional",
+  "models": [
+    "core",
+    "host",
+    "g0130",
+    "g0082"
+  ],
+  "name": {
+    "en": "Auto 3D (beta)",
+    "ar": "ثلاثي الأبعاد تلقائي (beta)",
+    "be": "Аўта 3D (beta)",
+    "de": "Auto-3D (beta)",
+    "es": "3D automático (beta)",
+    "fr": "3D auto (beta)",
+    "it": "3D automatico (beta)",
+    "ja": "自動 3D (beta)",
+    "kk": "Авто 3D (beta)",
+    "ko": "자동 3D (beta)",
+    "pl": "Auto 3D (beta)",
+    "pt": "3D automático (beta)",
+    "pt-rBR": "3D automático (beta)",
+    "ru": "Авто 3D (beta)",
+    "tr": "Otomatik 3D (beta)",
+    "uk": "Авто 3D (beta)",
+    "zh-rCN": "自动 3D (beta)",
+    "zh-rTW": "自動 3D (beta)"
+  },
+  "summary": {
+    "en": "3D turns on when the HDMI source sends 3D (frame packing, or side by side and top and bottom the source announces) and back to 2D when it stops. A 3D mode you choose yourself is never changed. On once installed; its own row on the Picture page, also on the quick menu or a remote key. Remove it to go back to manual 3D only.",
+    "ru": "3D включается, когда источник HDMI передаёт 3D (упаковка кадров, а также бок о бок и верх и низ, о которых источник сообщает), и возвращается 2D, когда он перестаёт. Режим 3D, выбранный вами, не меняется. После установки включён; своя строка на странице Изображение, её можно вынести в быстрое меню или на кнопку пульта. Удалите модуль, чтобы оставить только ручное 3D."
+  }
+}

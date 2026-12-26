@@ -30,7 +30,7 @@ public final class Driver {
 
         boolean receiverPeriodic();
 
-        /** The 3D modes the projector takes (Core's tokens). */
+        /** The 3D modes the projector takes (Core's tokens), null while Core does not answer. */
         List<String> modes();
 
         /** The projector's mode now (Core's token), null = unknown. */
@@ -81,7 +81,11 @@ public final class Driver {
 
     /** One step. {@code enabled} = the row is on; off releases the mode Auto 3D owns. */
     public synchronized void tick(boolean enabled) {
-        if (auto == null) auto = new Auto3d(supported(r.modes()));
+        if (auto == null) {
+            List<String> modes = r.modes();
+            if (modes == null) return;
+            auto = new Auto3d(supported(modes));
+        }
         long now = r.nowMs();
         int[] sig = r.signal();
         boolean hdmi = sig != null && sig.length >= 5 && sig[0] > 0;

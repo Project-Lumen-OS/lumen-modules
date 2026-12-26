@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# What is broken on purpose, to ask whether the tests of this module see it: ./gradlew :mcpcm:mutants (docs/TESTING.md).
+#   == FILE        the faults below are in this file of the module, or of this repository
+#   some words     what is wrong now
+#   -TEXT          the text that goes. It stands in the file once, and may begin and end in the middle of a line
+#   +TEXT          what comes in its place, nothing without such a line
+
+== src/org/lumen/module/mcpcm/Pcm.java
+off keeps the inputs
+-return s.held ? Action.BACK : Action.STOP;
++return Action.STOP;
+asked without eARC
+-!s.earc || s.busy) return Action.NONE;
++s.busy) return Action.NONE;
+asked while another module has it
+- || s.busy) return Action.NONE;
++) return Action.NONE;
+another choice is not asked for
+-s.held && s.channels == c.channels
++s.held
+an unknown name is a choice
+-        return OFF;
++        return CH_51;
+busy is not told
+-if (s.busy) return Status.BUSY;
+a refusal is not told
+-return s.refused ? Status.REFUSED : Status.NO_EARC;
++return Status.NO_EARC;
+no Core is not told
+-if (!s.core) return Status.NO_CORE;
+
+== assets/lumen_module/rows.tsv
+the row opens another screen
+-.SettingsActivity
++.OtherActivity

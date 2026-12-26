@@ -1,0 +1,41 @@
+{
+  "category": "picture",
+  "icon": "palette",
+  "level": "optional",
+  "models": [
+    "g0082",
+    "g0100",
+    "g0111",
+    "g0130",
+    "g0155",
+    "g0169",
+    "g0171",
+    "h0061",
+    "h0062",
+    "h0063"
+  ],
+  "name": {
+    "en": "Auto color space",
+    "ar": "مساحة الألوان التلقائية",
+    "be": "Аўта: каляровая прастора",
+    "de": "Auto-Farbraum",
+    "es": "Espacio de color automático",
+    "fr": "Espace colorimétrique auto",
+    "it": "Spazio colore automatico",
+    "ja": "自動色空間",
+    "kk": "Авто: түс кеңістігі",
+    "ko": "자동 색 공간",
+    "pl": "Automatyczna przestrzeń barw",
+    "pt-rBR": "Espaço de cor automático",
+    "pt": "Espaço de cor automático",
+    "ru": "Авто: цветовое пространство",
+    "tr": "Otomatik renk alanı",
+    "uk": "Авто: колірний простір",
+    "zh-rCN": "自动色彩空间",
+    "zh-rTW": "自動色彩空間"
+  },
+  "summary": {
+    "en": "The color space of an HDMI input follows what the source says it sends, BT.2020 or BT.709, for SDR and HDR. Each input can have a choice of its own, such as Native for an external 3D LUT. Off until you turn on its row beside the color space of the projector. When you turn it off or remove it, your own color space comes back.",
+    "ru": "Цветовое пространство входа HDMI следует за тем, что сообщает источник: BT.2020 или BT.709, и для SDR, и для HDR. Для каждого входа можно задать своё, например исходное для внешнего 3D LUT. Выключено, пока вы не включите его строку рядом с цветовым пространством проектора. После выключения или удаления возвращается ваше значение."
+  }
+}

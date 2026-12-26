@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.module.modes3d;
 
-import android.os.Handler;
-import android.os.Looper;
-import android.util.Log;
-import android.widget.Toast;
-
 import org.lumen.moduleapi.ModuleService;
 
 /**
@@ -14,37 +9,18 @@ import org.lumen.moduleapi.ModuleService;
  * notice on screen.
  */
 public final class Lumen3dService extends ModuleService {
-    private Modes3d rule;
-    private volatile Thread loop;
+    private volatile Modes3d rule;
 
     @Override protected String tag() { return "Lumen3dModule"; }
 
     @Override protected void begin() {
-        Handler main = new Handler(Looper.getMainLooper());
-        rule = new Modes3d(link, name -> main.post(() -> {
-            int id = getResources().getIdentifier(name, "string", getPackageName());
-            if (id != 0) Toast.makeText(this, id, Toast.LENGTH_LONG).show();
-        }), getPackageName());
-        rule.begin();
-        Thread t = new Thread(this::run, "lumen-3d");
-        t.setDaemon(true);
-        loop = t;
-        t.start();
-    }
-
-    private void run() {
-        try {
-            while (loop == Thread.currentThread()) {
-                Thread.sleep(Modes3d.POLL_MS);
-                try {
-                    rule.poll();
-                } catch (RuntimeException e) {
-                    Log.w(tag(), "poll: " + e);
-                }
-            }
-        } catch (InterruptedException e) {
-            // stopped
-        }
+        Modes3d r = new Modes3d(link, this::notice, getPackageName());
+        rule = r;
+        r.begin();
+        work(() -> {
+            r.poll();
+            return Modes3d.POLL_MS;
+        });
     }
 
     @Override protected void onEvent(String name, String value) {
@@ -53,9 +29,6 @@ public final class Lumen3dService extends ModuleService {
     }
 
     @Override protected void end() {
-        Thread t = loop;
-        loop = null;
-        if (t != null) t.interrupt();
         Modes3d r = rule;
         if (r != null) r.end();
     }

@@ -4,7 +4,7 @@ package org.lumen.module.soundinfo;
 /**
  * Most-significant-bit-first reading over a byte range: the one bit reader of every parser in this module (TrueHD,
  * EMDF, OAMD, E-AC-3, DTS). A read past the end throws {@link Short}, which each parser's entry point catches and
- * turns into "nothing read": a damaged or cut stream never escapes as an exception (SoundInfoTest fuzzes this).
+ * turns into "nothing read": a damaged or cut stream never escapes as an exception (DamagedStreamsTest).
  */
 final class Bits {
     /** The read ran past the end of the data. */

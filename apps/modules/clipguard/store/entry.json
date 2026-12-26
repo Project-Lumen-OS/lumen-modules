@@ -1,0 +1,17 @@
+{
+  "category": "picture",
+  "icon": "highlight",
+  "level": "optional",
+  "developer": "FenceMan",
+  "models": [
+    "host"
+  ],
+  "name": {
+    "en": "ClipGuard",
+    "ru": "ClipGuard"
+  },
+  "summary": {
+    "en": "FenceMan's ClipGuard for the projector's DBLE: DBLE goes off when highlights appear, or works only in dark scenes, so small bright details do not clip. Your DBLE setting stays as you chose it. Off until you pick a mode on its Picture row. Free, open source (GPL-3.0).",
+    "ru": "ClipGuard от FenceMan для DBLE проектора: DBLE выключается, когда появляются блики, или работает только в тёмных сценах, и мелкие яркие детали не пропадают. Ваша настройка DBLE не меняется. Выключен, пока вы не выберете режим в его строке на странице Изображение. Бесплатно, открытый код (GPL-3.0)."
+  }
+}

@@ -8,26 +8,7 @@ app       LumenModuleNetApi
 module    lumen-module-api
 module    lumen-netapi
 module    lumen-json
-file      apps/core/lumen-control/src/org/lumen/control/KeyAction.java src/org/lumen/control/KeyAction.java
-file      apps/core/lumen-control/src/org/lumen/control/RemoteKey.java src/org/lumen/control/RemoteKey.java
-file      apps/core/lumen-control/src/org/lumen/control/utils/LanAddress.java src/org/lumen/control/utils/LanAddress.java
-file      apps/core/lumen-menu/res/values/lumen_strings_netapi.xml res/values/lumen_strings_netapi.xml
-file      apps/core/lumen-menu/res/values-ar/lumen_strings_netapi.xml res/values-ar/lumen_strings_netapi.xml
-file      apps/core/lumen-menu/res/values-be/lumen_strings_netapi.xml res/values-be/lumen_strings_netapi.xml
-file      apps/core/lumen-menu/res/values-de/lumen_strings_netapi.xml res/values-de/lumen_strings_netapi.xml
-file      apps/core/lumen-menu/res/values-es/lumen_strings_netapi.xml res/values-es/lumen_strings_netapi.xml
-file      apps/core/lumen-menu/res/values-fr/lumen_strings_netapi.xml res/values-fr/lumen_strings_netapi.xml
-file      apps/core/lumen-menu/res/values-it/lumen_strings_netapi.xml res/values-it/lumen_strings_netapi.xml
-file      apps/core/lumen-menu/res/values-ja/lumen_strings_netapi.xml res/values-ja/lumen_strings_netapi.xml
-file      apps/core/lumen-menu/res/values-kk/lumen_strings_netapi.xml res/values-kk/lumen_strings_netapi.xml
-file      apps/core/lumen-menu/res/values-ko/lumen_strings_netapi.xml res/values-ko/lumen_strings_netapi.xml
-file      apps/core/lumen-menu/res/values-pl/lumen_strings_netapi.xml res/values-pl/lumen_strings_netapi.xml
-file      apps/core/lumen-menu/res/values-pt/lumen_strings_netapi.xml res/values-pt/lumen_strings_netapi.xml
-file      apps/core/lumen-menu/res/values-pt-rBR/lumen_strings_netapi.xml res/values-pt-rBR/lumen_strings_netapi.xml
-file      apps/core/lumen-menu/res/values-ru/lumen_strings_netapi.xml res/values-ru/lumen_strings_netapi.xml
-file      apps/core/lumen-menu/res/values-tr/lumen_strings_netapi.xml res/values-tr/lumen_strings_netapi.xml
-file      apps/core/lumen-menu/res/values-uk/lumen_strings_netapi.xml res/values-uk/lumen_strings_netapi.xml
-file      apps/core/lumen-menu/res/values-zh-rCN/lumen_strings_netapi.xml res/values-zh-rCN/lumen_strings_netapi.xml
-file      apps/core/lumen-menu/res/values-zh-rTW/lumen_strings_netapi.xml res/values-zh-rTW/lumen_strings_netapi.xml
+take      lumen-control src/org/lumen/control/KeyAction.java src/org/lumen/control/RemoteKey.java src/org/lumen/control/utils/LanAddress.java
+take      lumen-menu res/values*/lumen_strings_netapi.xml
 top       apps/modules/netapi
 skip      build/ store/ test/ tools/ *.apk CHANGES*.md CHANGELOG.md README*.md .DS_Store app.layers

@@ -14,13 +14,13 @@ import java.util.zip.ZipOutputStream
  * The same sources give the same bytes on every computer, so a signed release can be compared with it (docs/architecture/LUMEN_STORE.md).
  */
 class ModuleApk(private val sdk: File, private val buildTools: String, private val platform: String,
-                private val javaHome: File, private val cache: File, private val hiddenList: File?,
+                private val javaHome: File, private val cache: File, private val hiddenList: File,
                 private val log: (String) -> Unit) {
     private val bt = File(sdk, "build-tools/$buildTools")
     private val androidJar = File(sdk, "platforms/$platform/android.jar")
     private val coreJar = File(sdk, "platforms/$platform/core-for-system-modules.jar")
 
-    fun build(tree: File, work: File, apk: File, versionCode: String, versionName: String) {
+    fun build(tree: File, work: File, apk: File) {
         for (f in listOf(androidJar, coreJar, File(bt, "aapt2"), File(bt, "d8"), File(bt, "zipalign"))) {
             if (!f.exists()) throw IllegalStateException("missing $f: install platforms;$platform and build-tools;$buildTools " +
                 "with sdkmanager (ANDROID_HOME=${sdk.path})")
@@ -36,7 +36,7 @@ class ModuleApk(private val sdk: File, private val buildTools: String, private v
         val res = File(tree, "res")
         val link = mutableListOf(File(bt, "aapt2").path, "link", "-o", File(work, "base.apk").path, "-I", androidJar.path,
             "--manifest", manifest.path, "--min-sdk-version", "34", "--target-sdk-version", "34",
-            "--version-code", versionCode, "--version-name", versionName, "-0", ".ttf", "-0", ".otf", "-0", ".ttc")
+            "-0", ".ttf", "-0", ".otf", "-0", ".ttc")
         if (res.isDirectory && res.walk().any { it.isFile }) {
             run(listOf(File(bt, "aapt2").path, "compile", "--dir", res.path, "-o", File(work, "res.zip").path))
         }
@@ -54,10 +54,8 @@ class ModuleApk(private val sdk: File, private val buildTools: String, private v
         val dex = ArrayList<File>()
         if (hasCode) {
             val sysmod = systemImage()
-            val hidden = if (hiddenList != null && hiddenList.isFile) synchronized(LOCK) {
-                HiddenApi.jar(androidJar, hiddenList, File(cache, "hidden-api-$platform.jar"))
-            } else null
-            val cp = listOfNotNull(hidden?.path, androidJar.path).joinToString(File.pathSeparator)
+            val hidden = synchronized(LOCK) { HiddenApi.jar(androidJar, hiddenList, File(cache, "hidden-api-$platform.jar")) }
+            val cp = listOf(hidden.path, androidJar.path).joinToString(File.pathSeparator)
             val sources = javaFiles(src) + javaFiles(File(work, "gen"))
             File(work, "sources.txt").writeText(sources.joinToString("") { "\"${it.path}\"\n" })
             File(work, "classes").mkdirs()

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.module.picturehud;
 
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.LongSupplier;
@@ -48,10 +47,10 @@ final class HudLoop {
     long step() {
         long began = clock.getAsLong();
         if (!started) {
-            Map<String, Object> caps = core.call(CoreProtocol.OP_CAPS, new HashMap<>());
+            Map<String, Object> caps = core.call(CoreProtocol.OP_CAPS);
             if (!CorePort.ok(caps)) return RETRY_MS;
-            if (!has(caps, CoreProtocol.CAP_HUD, CoreProtocol.HUD_LINE)) return STOP;
-            feed = has(caps, CoreProtocol.CAP_FRAMES, CoreProtocol.FRAMES_FEED);
+            if (!CorePort.has(caps, CoreProtocol.CAP_HUD, CoreProtocol.HUD_LINE)) return STOP;
+            feed = CorePort.has(caps, CoreProtocol.CAP_FRAMES, CoreProtocol.FRAMES_FEED);
             feedAt = aliveAt = began;
             started = true;
         }
@@ -60,9 +59,7 @@ final class HudLoop {
             if (feed && began - closedAt >= REOPEN_MS) frame();
             line = HudLine.of(hdrType, apl, p995, light, full);
         }
-        Map<String, Object> a = new HashMap<>();
-        a.put(CoreProtocol.KEY_TEXT, line);
-        Map<String, Object> r = core.call(CoreProtocol.CAP_HUD + "." + CoreProtocol.HUD_LINE, a);
+        Map<String, Object> r = core.call(CoreProtocol.CAP_HUD + "." + CoreProtocol.HUD_LINE, CoreProtocol.KEY_TEXT, line);
         long now = clock.getAsLong();
         if (!CorePort.ok(r) || CorePort.b(r, CoreProtocol.KEY_REFUSED)) {      // Core starts, or another module has the line
             closeFeed();
@@ -82,7 +79,7 @@ final class HudLoop {
 
     private void signal(long now) {
         signalAt = now;
-        Object t = core.call(CoreProtocol.CAP_SIGNAL + ".info", new HashMap<>()).get(CoreProtocol.KEY_HDR_TYPE);
+        Object t = core.call(CoreProtocol.CAP_SIGNAL + ".info").get(CoreProtocol.KEY_HDR_TYPE);
         hdrType = t instanceof Integer ? (Integer) t : null;
     }
 
@@ -114,13 +111,6 @@ final class HudLoop {
     private void closeFeed() {
         if (!feeding) return;
         feeding = false;
-        core.call(CoreProtocol.CAP_FRAMES + ".close", new HashMap<>());
-    }
-
-    /** This Core has the capability {@code name} with {@code verb} (caps: names, and their verbs joined by '|'). */
-    private static boolean has(Map<String, Object> caps, String name, String verb) {
-        String[] names = (String[]) caps.get(CoreProtocol.KEY_NAMES), verbs = (String[]) caps.get(CoreProtocol.KEY_VERBS);
-        int i = Arrays.asList(names).indexOf(name);
-        return i >= 0 && Arrays.asList(verbs[i].split("\\|")).contains(verb);
+        core.call(CoreProtocol.CAP_FRAMES + ".close");
     }
 }

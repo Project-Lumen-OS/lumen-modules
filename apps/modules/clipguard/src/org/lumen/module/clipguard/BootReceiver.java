@@ -8,9 +8,10 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-/** After a boot the chosen mode runs again (off by default: nothing starts). */
+/** After a boot, and after an update of the module, which ends its service, the chosen mode runs again (off by default: nothing starts). */
 public final class BootReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context c, Intent i) {
-        if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) GuardService.apply(c);      // runs only with a choice on
+        boolean ours = Intent.ACTION_BOOT_COMPLETED.equals(i.getAction()) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction());
+        if (ours) GuardService.apply(c);                    // runs only with a choice on
     }
 }

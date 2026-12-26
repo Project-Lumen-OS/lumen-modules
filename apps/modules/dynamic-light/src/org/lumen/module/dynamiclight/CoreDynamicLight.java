@@ -166,19 +166,10 @@ public final class CoreDynamicLight {
         @Override public void owe(boolean d) { dimmed = d; }
     }
 
-    /** The line under the module's row while it runs (Core's live line of a row); null: the row's own text. */
-    public static void note(ModuleLink link, String row, String text) {
-        Map<String, Object> a = new HashMap<>();
-        a.put(CoreProtocol.KEY_KEY, CoreProtocol.noteKey(row));
-        if (text != null) a.put(CoreProtocol.KEY_VALUE, text);
-        link.call(CoreProtocol.CAP_SETTINGS + (text == null ? ".remove" : ".put"), a);
-    }
-
     /** The preset the module's own row holds now ("rows.value": the user's choice or the row's default), null when off. */
     public static DynamicLight.Preset preset(ModuleLink link, DynamicLight.Tuning t, String row) {
-        Map<String, Object> r = link.call(CoreProtocol.CAP_ROWS + ".value", CoreProtocol.KEY_ID, row);
-        Object v = r.get(CoreProtocol.KEY_VALUE);
-        return v instanceof String ? byName(t, (String) v) : null;
+        String v = link.row(row);
+        return v == null ? null : byName(t, v);
     }
 
     public static DynamicLight.Preset byName(DynamicLight.Tuning t, String name) {

@@ -4,4 +4,6 @@
     <string name="example_title">Example module</string>
     <string name="example_about">What Lumen Core tells a module</string>
     <string name="example_no_core">Lumen Core does not answer. Is this a Lumen OS projector and a signed module?</string>
+    <string name="example_signal">Name the signal</string>
+    <string name="example_signal_about">Says here which signal the projector shows</string>
 </resources>

@@ -4,9 +4,7 @@
 app       LumenModuleSoundInfo
 module    lumen-module-api
 module    lumen-json
-file      apps/core/lumen-scopes/src/org/lumen/scopes/Card.java src/org/lumen/scopes/Card.java
-file      apps/core/lumen-scopes/src/org/lumen/scopes/Fmt.java src/org/lumen/scopes/Fmt.java
-file      apps/core/lumen-scopes/src/org/lumen/scopes/Plot.java src/org/lumen/scopes/Plot.java
-file      apps/core/lumen-audio/src/org/lumen/audio/CodecNames.java src/org/lumen/audio/CodecNames.java
+take      lumen-scopes src/org/lumen/scopes/Card.java src/org/lumen/scopes/Fmt.java src/org/lumen/scopes/Plot.java
+take      lumen-audio src/org/lumen/audio/CodecNames.java
 top       apps/modules/soundinfo
 skip      build/ store/ test/ tools/ *.apk CHANGES*.md CHANGELOG.md README*.md .DS_Store app.layers

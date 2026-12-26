@@ -52,8 +52,8 @@ specification and CEC-O-MATIC.
 
 ## Tests
 
-`sh tools/hosted/lumen-decoder/test/run.sh` (node 20+ of the host, else a throwaway `node:22-alpine` container without
-network over a read-only copy of the tree): the upload rules, fuzzing of the rules and of the decoders through the
+`./gradlew decoderTest` (Node 20 or newer of this computer, else the image of the `Dockerfile` without network over the
+sources read only): the upload rules, fuzzing of the rules and of the decoders through the
 server (random, bit-flipped, truncated, wrong extension counts and offsets, random CEC lines), oversized and
 compressed uploads, zip bombs, path tricks, methods and types, the rate limit, the headers, and the code guards (no
 `child_process`, no file written, no package besides Node's own, the container's hardening in `compose.yaml`).

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.module.dvinput;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
 import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
+import org.lumen.moduleapi.ModuleRows;
 
 /**
  * The rule of Dolby Vision on this input (plain Java over Lumen Core, host tested). The user's choice is kept per HDMI
@@ -42,28 +42,27 @@ public final class DvInputs {
 
     private final CorePort core;
     private final Notice notice;
-    private final String rowKey;
+    private final String pkg;
     /** the user's choice: the inputs whose Dolby Vision is off */
     private final Set<Integer> off = new TreeSet<>();
     /** the input the row stands for now (-1 before the first poll) */
-    private int shown = -1;
+    private volatile int shown = -1;
     /** the row value this module wrote itself (its own event comes back once and is not a user's choice) */
     private String wrote;
 
     public DvInputs(CorePort core, Notice notice, String pkg) {
         this.core = core;
         this.notice = notice;
-        this.rowKey = pkg + "/" + ROW;
+        this.pkg = pkg;
     }
 
     /** The module started: the kept list goes to Core, the row follows the input on screen. Off the main thread. */
     public synchronized void begin() {
-        Map<String, Object> r = core.call(CoreProtocol.CAP_SETTINGS + ".get", args(CoreProtocol.KEY_KEY, KEY));
-        Object v = r.get(CoreProtocol.KEY_VALUE);
+        String kept = core.setting(KEY);
         off.clear();
-        off.addAll(parse(v instanceof String ? (String) v : ""));
+        off.addAll(parse(kept == null ? "" : kept));
         Set<Integer> ports = ints(info().get(CoreProtocol.KEY_PORTS));
-        if (!ports.isEmpty() && off.retainAll(ports)) core.call(CoreProtocol.CAP_SETTINGS + ".put", keep());
+        if (!ports.isEmpty() && off.retainAll(ports)) keep();
         if (!off.isEmpty()) {
             send();
             retry = RETRY_POLLS;                                // a refusal is not asked again at the next poll
@@ -73,8 +72,8 @@ public final class DvInputs {
 
     /** A Core event (the module service's watcher thread): the user's pick on the row, an input change. */
     public synchronized void event(String name, String value) {
-        if (CoreProtocol.EV_FEATURE.equals(name) && value != null && value.startsWith(rowKey + "=")) {
-            String v = value.substring(rowKey.length() + 1);
+        String v = ModuleRows.Row.chosen(pkg, ROW, name, value);
+        if (v != null) {
             if (v.equals(wrote)) {
                 wrote = null;                                   // the module's own write coming back
                 return;
@@ -110,9 +109,10 @@ public final class DvInputs {
 
     /**
      * The module stops. Nothing to call: the session's close is Core's kill switch, which gives every input the stock
-     * EDID back on Core's own worker (a call here would wait for the bridge on the module's main thread).
+     * EDID back on Core's own worker (a call here would wait for the bridge on the module's main thread, and so would the
+     * monitor of this object, which a bind at work holds for seconds).
      */
-    public synchronized void end() {
+    public void end() {
         shown = -1;
     }
 
@@ -143,7 +143,7 @@ public final class DvInputs {
             row(off.contains(port) ? OFF : ON);
             return;
         }
-        core.call(CoreProtocol.CAP_SETTINGS + ".put", keep());          // kept for the next start
+        keep();          // kept for the next start
     }
 
     /** The whole list to Core; true when Core took it. */
@@ -151,30 +151,26 @@ public final class DvInputs {
         int[] p = new int[off.size()];
         int k = 0;
         for (int x : off) p[k++] = x;
-        Map<String, Object> r = core.call(CoreProtocol.CAP_HDMI_DV + "." + CoreProtocol.HDMI_DV_SET, args(CoreProtocol.KEY_OFF, p));
+        Map<String, Object> r = core.call(CoreProtocol.CAP_HDMI_DV + "." + CoreProtocol.HDMI_DV_SET, CoreProtocol.KEY_OFF, p);
         return CorePort.ok(r) && !CorePort.b(r, CoreProtocol.KEY_REFUSED);
     }
 
     private Map<String, Object> info() {
-        return core.call(CoreProtocol.CAP_HDMI_DV + "." + CoreProtocol.HDMI_DV_INFO, new HashMap<>());
+        return core.call(CoreProtocol.CAP_HDMI_DV + "." + CoreProtocol.HDMI_DV_INFO);
     }
 
-    private Map<String, Object> keep() {
+    /** Keeps the user's list for the next start. */
+    private void keep() {
         StringBuilder s = new StringBuilder();
         for (int x : off) s.append(s.length() == 0 ? "" : ",").append(x);
-        Map<String, Object> a = args(CoreProtocol.KEY_KEY, KEY);
-        a.put(CoreProtocol.KEY_VALUE, s.toString());
-        return a;
+        core.setting(KEY, s.toString());
     }
 
     /** The row shows {@code value} (a write of the module's own: its event is not taken as the user's). */
     private void row(String value) {
-        Map<String, Object> v = core.call(CoreProtocol.CAP_ROWS + "." + CoreProtocol.ROWS_VALUE, args(CoreProtocol.KEY_ID, ROW));
-        if (value.equals(v.get(CoreProtocol.KEY_VALUE))) return;
-        Map<String, Object> a = args(CoreProtocol.KEY_ID, ROW);
-        a.put(CoreProtocol.KEY_VALUE, value);
+        if (value.equals(core.row(ROW))) return;
         wrote = value;
-        if (!CorePort.ok(core.call(CoreProtocol.CAP_ROWS + "." + CoreProtocol.ROWS_SET, a))) wrote = null;
+        if (!core.row(ROW, value)) wrote = null;
     }
 
     /** "1,3" -> {1, 3}; anything but inputs 1..4 is dropped. */
@@ -191,11 +187,5 @@ public final class DvInputs {
         Set<Integer> s = new TreeSet<>();
         if (o instanceof int[]) for (int x : (int[]) o) s.add(x);
         return s;
-    }
-
-    private static Map<String, Object> args(String k, Object v) {
-        Map<String, Object> a = new HashMap<>();
-        a.put(k, v);
-        return a;
     }
 }

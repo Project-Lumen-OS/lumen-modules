@@ -34,3 +34,13 @@
   the scene rules too; your rule choice and values stay for the next time.
 - 1.5: the row stands beside the projector's own DBLE rows in the professional settings (with a
   Lumen OS whose Lumen Core reads module places; an older one keeps it at the end of the Picture page).
+- 1.6: a film that an app plays counts with its own frame rate (with Lumen Core 14 or newer; without it ClipGuard took 24
+  frames a second). After an update of the module it goes on by itself, before only after a restart of the projector. And
+  switching it off and on again right away no longer leaves it off.
+
+## What the Store says about 1.6
+
+| language | text |
+|---|---|
+| en | In films that an app plays, the time after a cut now follows the frame rate of the film. After an update ClipGuard goes on by itself, without a restart of the projector. |
+| ru | В фильмах, которые играет приложение, время после смены сцены теперь считается по частоте кадров самого фильма. После обновления ClipGuard сам продолжает работать, перезапускать проектор не нужно. |

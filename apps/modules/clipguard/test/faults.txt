@@ -1,0 +1,124 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# What is broken on purpose, to ask whether the tests of this module see it: ./gradlew :clipguard:mutants (docs/TESTING.md).
+#   == FILE        the faults below are in this file of the module, or of this repository
+#   some words     what is wrong now
+#   -TEXT          the text that goes. It stands in the file once, and may begin and end in the middle of a line
+#   +TEXT          what comes in its place, nothing without such a line
+
+== src/org/lumen/module/clipguard/DbleModel.java
+
+# the tiny near-white light (FenceMan's ClipGuard.h 2.49.0): 0.02 % of near-white pixels lift DBLE's level to 0.94 / 1.0
+white never lifts
+-if (area > 0 && white >= WHITE_AREA * area) p =
++if (false) p =
+white area tenfold
+-WHITE_AREA = 0.0002f
++WHITE_AREA = 0.002f
+white high level
+-WHITE_P_HIGH = 0.94f
++WHITE_P_HIGH = 0.9f
+white low as high
+-p = Math.max(p, low ? WHITE_P_LOW : WHITE_P_HIGH);
++p = Math.max(p, WHITE_P_HIGH);
+white without area
+-if (area > 0 && white >= WHITE_AREA * area)
++if (white >= WHITE_AREA * area)
+white lowers peak
+-p = Math.max(p, low ? WHITE_P_LOW : WHITE_P_HIGH);
++p = low ? WHITE_P_LOW : WHITE_P_HIGH;
+
+== src/org/lumen/module/clipguard/Guard.java
+
+# the projector's DBLE strength from Core (dble_level): Low gives FenceMan's Low model, anything else High
+strength ignored
+-void strength(String level) { model.low("low".equals(level)); }
++void strength(String level) { }
+strength unknown low
+-model.low("low".equals(level));
++model.low(!"high".equals(level));
+
+== src/org/lumen/module/clipguard/DbleModel.java
+strength low unused
+-void low(boolean l) { low = l; }
++void low(boolean l) { }
+
+== src/org/lumen/module/clipguard/Guard.java
+
+# the cut window in frames of the signal Core reads (24p film: 32 frames = 1.33 s)
+signal ignored
+-void signal(float hz) { scene.frameMs = SceneRules.frameMs(hz); }
++void signal(float hz) { }
+
+== src/org/lumen/module/clipguard/SceneRules.java
+signal unknown 60
+-return hz >= 23f ? 1000f / hz : 1000f / 24f;
++return hz >= 23f ? 1000f / hz : 1000f / 60f;
+
+== src/org/lumen/module/clipguard/Guard.java
+signal window 60
+-float backS() { return backFrames * scene.frameMs / 1000f; }
++float backS() { return backFrames * (1000f / 60f) / 1000f; }
+
+# the per-frame loop: each of Core's frames once, after the last one seen, at the frame's own time
+frame counted twice
+-fresh = f != null && f.seq != seq;
++fresh = f != null;
+frame not after last
+-Frame f = core.frame(seq);
++Frame f = core.frame(-1);
+frame time lost
+-long at = now - f.ageMs;
++long at = now;
+frame step fixed
+-model.dt(Math.max(DT_MIN, Math.min(DT_MAX, (at - frameAt) / 1000f)));
++model.dt(1f / 12f);
+
+# busy (Dynamic laser owns DBLE): not off, asked again after a second, not every frame
+busy asked every frame
+-busyUntil = off ? Long.MIN_VALUE : now + RENEW_MS;
++busyUntil = Long.MIN_VALUE;
+
+== src/org/lumen/module/clipguard/GuardService.java
+
+# the service and the screen
+service signal once
+-g.signal(core.refreshHz());
++/* signal */
+service strength once
+-g.strength(core.dbleLevel());
++/* strength */
+service polls
+-if (!g.fresh()) Thread.sleep(FRAME_TICK_MS);
++Thread.sleep(FRAME_TICK_MS);
+
+== src/org/lumen/module/clipguard/SettingsActivity.java
+settings no scroll
+-setContentView(scroll);
++setContentView(col);
+
+== res/values/strings.xml
+help promises picture
+-does not change the picture
++fixes the picture
+
+== src/org/lumen/module/clipguard/Guard.java
+
+# 1.4: one switch to start, Advanced settings hidden, the switch off stops everything
+switch off runs
+-if (!on) return OFF;
+switch dark lost
+-return rule == DARK ? DARK : CUT;
++return CUT;
+
+== src/org/lumen/module/clipguard/SettingsActivity.java
+settings advanced shown
+-adv.setVisibility(View.GONE);
+
+== src/org/lumen/module/clipguard/GuardService.java
+switch off keeps scene
+-if (!on) e.putBoolean(GATE, false).putBoolean(HOLD, false);
+
+== res/values/strings.xml
+needs unsaid
+-It needs DBLE on
++It works

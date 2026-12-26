@@ -3,6 +3,7 @@ package org.lumen.module.netapi;
 
 import org.lumen.moduleapi.ModuleService;
 import org.lumen.netapi.CoreProjector;
+import org.lumen.netapi.Projector;
 import org.lumen.netapi.android.NetApi;
 
 /**
@@ -24,12 +25,12 @@ public final class NetApiService extends ModuleService {
 
     @Override protected void end() {
         NetApi.stop(this, !CoreProjector.rowOn(link));
-        CoreProjector.note(link, null);
+        link.note(Projector.ROW, null);
     }
 
     /** The line under the row while the API runs: the pairing code and the address, as the projector app showed it. */
     private void note(String code) {
         String ip = NetApi.address();
-        CoreProjector.note(link, getString(R.string.lumen_m_netapi_code, code, ip.isEmpty() ? "-" : ip));
+        link.note(Projector.ROW, getString(R.string.lumen_m_netapi_code, code, ip.isEmpty() ? "-" : ip));
     }
 }

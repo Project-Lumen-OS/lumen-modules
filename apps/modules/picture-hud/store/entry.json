@@ -1,0 +1,39 @@
+{
+  "category": "picture",
+  "icon": "info",
+  "level": "optional",
+  "models": [
+    "core",
+    "host",
+    "g0130",
+    "g0082"
+  ],
+  "core": {
+    "level": 15,
+    "why": "an older one can keep the line of a module that is switched off in the middle of a call"
+  },
+  "name": {
+    "ar": "معلومات الصورة على الشاشة",
+    "be": "HUD выявы",
+    "de": "Bild-HUD",
+    "es": "HUD de imagen",
+    "fr": "HUD de l'image",
+    "it": "HUD immagine",
+    "ja": "映像HUD",
+    "kk": "Сурет HUD",
+    "ko": "화면 HUD",
+    "pl": "HUD obrazu",
+    "pt-rBR": "HUD da imagem",
+    "pt": "HUD da imagem",
+    "ru": "HUD изображения",
+    "tr": "Görüntü HUD'u",
+    "uk": "HUD зображення",
+    "zh-rCN": "画面 HUD",
+    "zh-rTW": "畫面 HUD",
+    "en": "Picture HUD"
+  },
+  "summary": {
+    "en": "One thin line at the top of the picture: the signal (SDR, HDR10, HDR10+, HLG, Dolby Vision, HDR Vivid), and on X50 Ultra, TITAN Noir, RS30, MIRA 4K and AURA 3 Max also the brightness of the frame and the light level. It only reads and changes nothing. Off until you turn on its row in the professional picture settings.",
+    "ru": "Одна тонкая строка вверху кадра: сигнал (SDR, HDR10, HDR10+, HLG, Dolby Vision, HDR Vivid), а на X50 Ultra, TITAN Noir, RS30, MIRA 4K и AURA 3 Max ещё яркость кадра и уровень света. Только показывает, ничего не меняет. Выключена, пока вы не включите её строку в профессиональных настройках изображения."
+  }
+}

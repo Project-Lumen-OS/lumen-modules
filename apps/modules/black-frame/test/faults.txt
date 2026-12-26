@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# What is broken on purpose, to ask whether the tests of this module see it: ./gradlew :black-frame:mutants (docs/TESTING.md).
+#   == FILE        the faults below are in this file of the module, or of this repository
+#   some words     what is wrong now
+#   -TEXT          the text that goes. It stands in the file once, and may begin and end in the middle of a line
+#   +TEXT          what comes in its place, nothing without such a line
+
+== src/org/lumen/module/blackframe/Choice.java
+dark room is black
+-level true_black 4 12 2000
++level true_black 7 12 2000
+dim lamp is black
+-level true_black 4 12 2000
++level true_black 4 25 12000
+faint logo is black
+-level true_black 4 12 2000
++level true_black 4 15 4000
+grain is a picture
+-level true_black 4 12 2000
++level true_black 4 12 500
+one bright noise pixel is a picture
+-level true_black 4 12 2000
++level true_black 4 8 2000
+true black not chosen
+-, "preset true_black"
+near as dark
+-level near_black 8 32 2000
++level near_black 16 64 2000
+near as black
+-level near_black 8 32 2000
++level near_black 4 32 2000
+near without noise
+-level near_black 8 32 2000
++level near_black 8 10 2000
+dark as near
+-"preset video_black"
++"preset balanced"
+unknown is eager
+-LEVELS.get("black")
++LEVELS.get("dark")
+instant waits
+-"frames 2",
+instant at one frame
+-"frames 2",
++"frames 1",
+instant fades out
+-, "fade_out_ms 0"
+level not heard
+-ModuleRows.Row.chosen(pkg, LEVEL, name, value) != null
++false
+speed not heard
+-ModuleRows.Row.chosen(pkg, SPEED, name, value) != null
++false
+
+== apps/core/lumen-module-api/src/org/lumen/moduleapi/ModuleRows.java
+every event heard
+-CoreProtocol.EV_FEATURE.equals(name) &&
++true &&
+
+== src/org/lumen/module/blackframe/CoreBlackFrame.java
+row never read
+-return link.row(id);
++return null;
+
+== assets/lumen_module/rows.tsv
+eager by default
+-default	black_frame_level	black
++default	black_frame_level	dark
+instant by default
+-default	black_frame_speed	fade
++default	black_frame_speed	instant

@@ -50,9 +50,7 @@ This folder: the repository's licence (PolyForm Noncommercial 1.0.0). The kernel
 it is loaded into (its folder's LICENSE).
 
 ## Tests
-`sh test/run.sh`: AppTest (adb wire format and key against a key made by `adb keygen`, the
-client against a scripted adbd, the table grammar, the guard files, the legacy loader's steps on a scripted unit) and
-KmodPathTest (`LoadPath` on Cores of every kind, `KmodLoader` against a scripted Core), SupportRowsTest and KmodRowsTest
-(the real table and kmod.rows of the vendor module). `sh test/mutate.sh`: every rule of `LoadPath` and `KmodLoader` taken
-away once, each must turn the test red. The guard, and the kernel modules against every stock kernel, are tested in
-[lumen-os](https://github.com/Project-Lumen-OS/lumen-os) (`vendors/xgimi/modules/lumen-hdr-mt9681`).
+`./gradlew :lumen-hdr:check`: the adb wire format, and the key against one made by `adb keygen`; the client against an adbd that the test plays; the grammar of the table; the files of
+the guard; the steps of the older way on a unit that the test plays (`LegacyRootLoaderTest`); `LoadPath` on Cores of every kind; `KmodLoader` against Core; and the real table and `kmod.rows` of the vendor
+module. `./gradlew :lumen-hdr:mutants` takes the rules of `LoadPath` and `KmodLoader` away one by one (`test/faults.txt`), and a test must see each. The guard, and the kernel modules against every stock
+kernel, are tested in [lumen-os](https://github.com/Project-Lumen-OS/lumen-os) (`vendors/xgimi/modules/lumen-hdr-mt9681`).

@@ -30,7 +30,7 @@ public final class CoreReads implements Driver.Reads {
     @Override public long nowMs() { return clock.getAsLong(); }
 
     @Override public int[] signal() {
-        Map<String, Object> r = core.call(CoreProtocol.CAP_SIGNAL + ".info", new HashMap<>());
+        Map<String, Object> r = core.call(CoreProtocol.CAP_SIGNAL + ".info");
         if (!CorePort.ok(r)) return null;
         return new int[] {CorePort.i(r, "port", 0), CorePort.i(r, CoreProtocol.KEY_WIDTH, 0),
                 CorePort.i(r, CoreProtocol.KEY_HEIGHT, 0), CorePort.i(r, "rate_centi", 0),
@@ -38,7 +38,7 @@ public final class CoreReads implements Driver.Reads {
     }
 
     @Override public int[] receiver() {
-        Map<String, Object> r = core.call(CoreProtocol.CAP_STEREO + "." + CoreProtocol.STEREO_RECEIVER, new HashMap<>());
+        Map<String, Object> r = core.call(CoreProtocol.CAP_STEREO + "." + CoreProtocol.STEREO_RECEIVER);
         if (!CorePort.ok(r) || CorePort.b(r, CoreProtocol.KEY_REFUSED)) return null;
         return new int[] {CorePort.i(r, CoreProtocol.KEY_WIDTH, 0), CorePort.i(r, CoreProtocol.KEY_HEIGHT, 0),
                 CorePort.b(r, CoreProtocol.KEY_INTERLACED) ? 1 : 0, CorePort.i(r, CoreProtocol.KEY_STRUCTURE, -1)};
@@ -50,39 +50,38 @@ public final class CoreReads implements Driver.Reads {
 
     @Override public List<String> modes() {
         if (modes == null) {
-            Map<String, Object> r = core.call(CoreProtocol.CAP_STEREO + "." + CoreProtocol.STEREO_INFO, new HashMap<>());
+            Map<String, Object> r = core.call(CoreProtocol.CAP_STEREO + "." + CoreProtocol.STEREO_INFO);
             Object o = r.get(CoreProtocol.KEY_OPTIONS);
-            modes = CorePort.ok(r) && o instanceof String[] ? Arrays.asList((String[]) o) : Collections.emptyList();
+            if (!CorePort.ok(r)) return null;                   // not an answer to keep: the next step asks again
+            modes = o instanceof String[] ? Arrays.asList((String[]) o) : Collections.emptyList();
         }
         return modes;
     }
 
     @Override public String mode() {
-        Map<String, Object> r = core.call(CoreProtocol.CAP_STEREO + "." + CoreProtocol.STEREO_INFO, new HashMap<>());
-        Object v = r.get(CoreProtocol.KEY_VALUE);
-        return CorePort.ok(r) && v instanceof String ? (String) v : null;
+        Map<String, Object> r = core.call(CoreProtocol.CAP_STEREO + "." + CoreProtocol.STEREO_INFO);
+        return CorePort.ok(r) ? CorePort.s(r, CoreProtocol.KEY_VALUE) : null;
     }
 
     @Override public String set(String token) {
-        Map<String, Object> a = new HashMap<>();
-        a.put(CoreProtocol.KEY_VALUE, token);
-        Map<String, Object> r = core.call(CoreProtocol.CAP_STEREO + "." + CoreProtocol.STEREO_SET, a);
+        Map<String, Object> r = core.call(CoreProtocol.CAP_STEREO + "." + CoreProtocol.STEREO_SET, CoreProtocol.KEY_VALUE, token);
         if (CorePort.ok(r) && !CorePort.b(r, CoreProtocol.KEY_REFUSED)) return null;
-        Object why = r.get(CoreProtocol.KEY_REASON);
-        return why instanceof String ? (String) why : CoreProtocol.STEREO_VENDOR;
+        String why = CorePort.s(r, CoreProtocol.KEY_REASON);
+        return why != null ? why : CoreProtocol.STEREO_VENDOR;
     }
 
     @Override public void back() {
-        core.call(CoreProtocol.CAP_STEREO + "." + CoreProtocol.STEREO_BACK, new HashMap<>());
+        core.call(CoreProtocol.CAP_STEREO + "." + CoreProtocol.STEREO_BACK);
     }
 
-    /** The stereo capability's limits on this unit (OP_CAPS), read once. */
+    /** The stereo capability's limits on this unit (OP_CAPS), read once Core has answered. */
     private Map<String, String> limits() {
         if (limits != null) return limits;
         Map<String, String> m = new HashMap<>();
-        Map<String, Object> r = core.call(CoreProtocol.OP_CAPS, new HashMap<>());
+        Map<String, Object> r = core.call(CoreProtocol.OP_CAPS);
         Object n = r.get(CoreProtocol.KEY_NAMES), l = r.get(CoreProtocol.KEY_LIMITS);
-        if (CorePort.ok(r) && n instanceof String[] && l instanceof String[]) {
+        if (!CorePort.ok(r)) return m;
+        if (n instanceof String[] && l instanceof String[]) {
             String[] names = (String[]) n, lim = (String[]) l;
             for (int k = 0; k < names.length && k < lim.length; k++) {
                 if (!CoreProtocol.CAP_STEREO.equals(names[k])) continue;
