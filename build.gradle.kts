@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+import org.lumen.modules.build.NodeTest
+
 plugins {
     id("lumen.module") apply false
     id("lumen.tests") apply false
@@ -15,10 +17,15 @@ val checkModules = tasks.register("checkModules") {
     dependsOn(":checks:check")
 }
 
-val decoderTest = tasks.register<Exec>("decoderTest") {
+val decoderTest = tasks.register<NodeTest>("decoderTest") {
     group = "verification"
     description = "the web page that decodes an EDID or a CEC log, tools/hosted/lumen-decoder (Node 20 or Docker, else it says that it is left out)"
-    commandLine("sh", "tools/hosted/lumen-decoder/test/run.sh")
+    root = layout.projectDirectory
+    service = "tools/hosted/lumen-decoder"
+    // the decoders are those of the pages of two modules
+    sources.from("tools/hosted/lumen-decoder", "apps/modules/edid-info/assets/web/js", "apps/modules/cec-tools/assets/web/js")
+    needed = providers.environmentVariable("CI").map { it == "true" }.orElse(false)
+    report = layout.buildDirectory.file("decoder-test.txt")
 }
 
 tasks.register("check") {
