@@ -27,8 +27,7 @@ import org.lumen.moduleapi.CoreProtocol;
  */
 class KmodLoaderTest {
     private static final Support.Table TABLE = Units.table();
-    /** As the app itself reads it: no root, and no adbd. */
-    private static final String UNIT = Units.SHELL.replace("uid=2000", "uid=10123");
+    private static final String UNIT = Units.UNIT;
 
     private static Map<String, Object> ok() { return new HashMap<>(Map.of(CoreProtocol.KEY_OK, true)); }
 
@@ -137,9 +136,8 @@ class KmodLoaderTest {
         assertThat(core.calls).isEmpty();
     }
 
-    /** There is no root on this way that could read them. */
     @Test void driversThatTheAppCannotReadStopItToo() {
-        assertThat(fails(loader(core, cmd -> Units.withoutDrivers(UNIT))).verdict).isEqualTo(Support.Verdict.NEED_ROOT);
+        assertThat(fails(loader(core, cmd -> Units.withoutDrivers(UNIT))).verdict).isEqualTo(Support.Verdict.DRIVER);
         assertThat(core.calls).isEmpty();
     }
 

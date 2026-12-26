@@ -13,11 +13,11 @@ import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
- * Lumen HDR through Lumen Core's capability kmod (Core API 7, {@link LoadPath#CORE_KMOD}): the kernel module is the hub
+ * Lumen HDR through Lumen Core's capability kmod (Core API 7): the kernel module is the hub
  * client the vendor module gives (assets/lumen_kmod/kmod.rows and its .ko). Core checks it against this unit's kernel,
  * the image's root loader loads it with the Lumen kernel hub first, sets the parameters this class asks for and loads it
  * again after every power-on until Off. No adb, no root of this app, no debugging setting. Before it asks Core, the unit
- * is checked against the proven sets ({@link Support}, the same table as the legacy path) with the probe in this app's
+ * is checked against the proven sets ({@link Support}) with the probe in this app's
  * own shell: model, kernel, the three vendor display drivers. Off = Core unloads it (the hub puts the vendor curve back
  * byte for byte); removing the module makes Core unload it too.
  *
@@ -33,7 +33,7 @@ final class KmodLoader {
     static final String PARAM = CoreProtocol.CAP_KMOD + CoreProtocol.CAPABILITY_SEPARATOR + CoreProtocol.KMOD_PARAM;
     static final String LOAD = CoreProtocol.CAP_KMOD + CoreProtocol.CAPABILITY_SEPARATOR + CoreProtocol.KMOD_LOAD;
     static final String UNLOAD = CoreProtocol.CAP_KMOD + CoreProtocol.CAPABILITY_SEPARATOR + CoreProtocol.KMOD_UNLOAD;
-    static final String INFO = LoadPath.KMOD_INFO;
+    static final String INFO = CoreProtocol.CAP_KMOD + CoreProtocol.CAPABILITY_SEPARATOR + CoreProtocol.KMOD_INFO;
     /** Core's state of a loaded module and of one the loader blocked after a crash (kmod.info). */
     static final String LOADED = "loaded", BLOCKED = "blocked";
     /** The module's status file (world-readable sysfs; first line "enable N mode N ... hdr10 N ... pq_active N"). */
