@@ -4,7 +4,7 @@ The smallest Lumen Store module: one screen row in the Developer section of the 
 Core answers to `info`. It builds and tests like every module here:
 
 ```sh
-./gradlew :template:assemble :template:hostTest :template:mutants
+./gradlew :template:assemble :template:check :template:mutants
 ```
 
 ## Make your own module from it
@@ -17,8 +17,9 @@ Core answers to `info`. It builds and tests like every module here:
 4. Move the Java sources to `src/org/lumen/module/<id without dashes>/` and change their `package` line.
 5. Rename the strings (`example_*`) to your own prefix in `res/values` and `res/values-ru`, and in
    `assets/lumen_module/rows.tsv`.
-6. Put the module's logic in plain Java classes like `Info.java`, test them in `test/run.sh`, and give every rule a
-   mutant in `test/mutate.sh`.
+6. Put the module's logic in plain Java classes like `Info.java` and test them in `test/java` (JUnit 5). What needs Android,
+   a screen or a service, is tested in `test/robolectric`, with the texts and the manifest of the finished package and a Lumen
+   Core that the test plays. Give every rule a line in `test/faults.txt`, which breaks it and asks whether a test sees it.
 7. `./gradlew checkModules` names what the menu or the Store would refuse. `./gradlew checkLumenOs -Pupdate` writes into
    `checks/places.txt` where your rows stand on every model.
 8. Add `store/art.png` with its drawing `store/art.svg` (the picture in the Store) and `store/about.json` (its text on the
