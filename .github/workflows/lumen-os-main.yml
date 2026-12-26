@@ -36,33 +36,29 @@ jobs:
           if [ ! -d "$ANDROID_HOME/platforms/android-34" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
             printf 'y\n%.0s' {1..20} | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;36.0.0" > /dev/null
           fi
-      - name: Is something of main that the modules go by another one
-        id: sdk
+      - name: The newest lumen-os
+        id: os
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          url=https://github.com/Project-Lumen-OS/lumen-os.git
+          git clone -q --depth 1 https://github.com/Project-Lumen-OS/lumen-os.git "$RUNNER_TEMP/os"
           old=$(sed -n 's/^lumenOsCommit=//p' gradle.properties)
-          new=$(git ls-remote "$url" refs/heads/main | cut -f1)
+          new=$(git -C "$RUNNER_TEMP/os" rev-parse HEAD)
           # only forward: a commit that main does not have yet belongs to a pull request there, and main would be a step back from it
           way=$(gh api "repos/Project-Lumen-OS/lumen-os/compare/$old...$new" --jq .status)
-          if [ "$way" != ahead ]; then echo "lumenOsCommit $old to main $new: $way, nothing to follow" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
-          git init -q "$RUNNER_TEMP/os" && cd "$RUNNER_TEMP/os"
-          git remote add origin "$url"
-          git fetch -q --depth 1 --filter=blob:none origin "$old" "$new"
-          git diff-tree -r --no-renames --name-only "$old" "$new" > ../all.txt
-          grep -vE '/test/|\.md$' ../all.txt > ../changed.txt || true
-          # another commit with the same files is no news. The code of the shared parts and of the Store, and whatever the menus of the models are made of (StoreNeeds in build-logic of lumen-os)
-          code='^(apps/(core|store/src)|vendors/[^/]+/modules)/|^tools/models/src/main/|^image-plan/src/main/'
-          menus='^(apps|devices|keys/public|vendors)/'
-          if { grep -E "$code" ../changed.txt; grep -E "$menus" ../changed.txt | grep -v '\.java$'; } | sort -u | grep . | tee -a "$GITHUB_STEP_SUMMARY"; then
-            echo "commit=$new" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Build and test all modules with it
-        if: steps.sdk.outputs.commit != ''
+          echo "lumenOsCommit $old to main $new: $way" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$way" = ahead ]; then echo "commit=$new" >> "$GITHUB_OUTPUT"; fi
+      # lumen-os says itself what of it the modules go by, and what a change there has to be asked: storeModules, which its own pull requests ask too. Another commit with the same files is no news.
+      - name: Ask the modules with it
+        id: sdk
+        if: steps.os.outputs.commit != ''
         env:
-          COMMIT: ${{ steps.sdk.outputs.commit }}
-        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue assemble check checkLumenOs "-PlumenOsCommit=$COMMIT"
+          COMMIT: ${{ steps.os.outputs.commit }}
+        run: |
+          cd "$RUNNER_TEMP/os"
+          JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --no-configuration-cache storeModules "-PlumenModules=$GITHUB_WORKSPACE"
+          tee -a "$GITHUB_STEP_SUMMARY" < build/gradle/store-modules.txt
+          if [ -s build/gradle/store-modules.txt ]; then echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"; fi
 
   follow:
     needs: modules
