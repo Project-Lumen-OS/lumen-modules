@@ -77,7 +77,7 @@ internal class StorePlan(private val images: List<StoreImage>, private val cores
  * build/store then has v3/catalog.json and v4/catalog.json, the packages and pictures that are new, CHANGES.md with the difference, and OFFERS.tsv: what the Store shows on each image.
  */
 @DisableCachingByDefault(because = "it asks a server and another repository")
-abstract class StoreDraft : SdkTask() {
+abstract class StoreDraft : LumenOsTask() {
     @get:Internal abstract val modules: ListProperty<String>
     @get:Internal abstract val images: Property<String>
     @get:Internal abstract val live: Property<String>
@@ -137,9 +137,8 @@ abstract class StoreDraft : SdkTask() {
             else "DRAFT. The packages are not signed: their sha256 and size change with the signature. Run it again with -Ppackages=<the signed ones>.\n"
         File(out, "CHANGES.md").writeText("# The next catalogs of Lumen Store\n\n$head\nv4: serial ${now.getValue("v4")["serial"]} to ${serials[0]}. v3: serial ${now.getValue("v3")["serial"]} to ${serials[1]}.\n$report")
         // the Store's own classes read it, and say what each projector sees
-        val store = lumenOs(commit.orNull?.takeIf(Mirror.COMMIT::matches) ?: mirror().commit)
         val images = File(temporaryDir, "images.tsv").apply { writeText(table.joinToString("") { "${it.model}\t${it.os.version}\t${it.os.code}\t${it.coreApi}\n" }) }
-        ask(store, listOf("CatalogTest"), listOf(File(store, "apps/store/src/org/lumen/store/Catalog.java")), "org.lumen.store.CatalogTest", SIGNER, images.path, File(out, "OFFERS.tsv").path,
+        ask(listOf("CatalogTest"), listOf(File(lumenOs.get(), "apps/store/src/org/lumen/store/Catalog.java")), "org.lumen.store.CatalogTest", SIGNER, images.path, File(out, "OFFERS.tsv").path,
             File(out, "v4/catalog.json").path, File(out, "v3/catalog.json").path)
         logger.lifecycle("$out: ${new.joinToString { "${it.id} ${it.version}" }}. Nothing is signed, nothing is sent.")
     }

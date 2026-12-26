@@ -5,7 +5,7 @@
 //   ./gradlew check           the tests of every module, and what the menu and the Store ask of all of them (:checks)
 //   ./gradlew mutants         breaks every module on purpose and asks whether its tests see it
 //   ./gradlew :clipguard:assemble :clipguard:check   one module
-//   ./gradlew syncSdk checkSdk checkLumenOs             the copy of the SDK and the menus of Lumen OS (Sdk.kt)
+//   ./gradlew checkLumenOs    the menus of all models and the Store of Lumen OS, asked about the modules
 // Needs JDK 21 and an Android SDK with platforms;android-34 and build-tools;36.0.0 (ANDROID_HOME).
 // Maven Central is read through Google's mirror first: Maven Central answers GitHub's runners with 429 at busy times.
 pluginManagement {
@@ -16,6 +16,9 @@ pluginManagement {
         mavenCentral()
     }
 }
+
+// Lumen OS at the commit of gradle.properties (LumenOs.kt): the SDK of the modules is there and has no copy here
+plugins { id("lumen.os") }
 
 dependencyResolutionManagement {
     repositories {

@@ -23,7 +23,7 @@ The first run fetches the test libraries. The packages take nothing from them. W
 A test is there for a fault that a user would meet: a value of his that is lost, a light that stays off, a switch that does nothing. It runs the code of the module and plays what is outside of it.
 
 - **The rules** belong into plain classes without Android, such as `Guard` of ClipGuard or `Driver` of Auto colour space. Their tests give them the time, so nothing waits.
-- **Lumen Core is the real one.** Its classes are in `apps/core/lumen-core`. A test makes a `CoreCalls` with the capabilities that the module uses, over a small class that plays the projector (`BlackFrameOnCoreTest`, `DvInputsTest`).
+- **Lumen Core is the real one.** Its classes are in `apps/core/lumen-core` of Lumen OS. A test makes a `CoreCalls` with the capabilities that the module uses, over a small class that plays the projector (`BlackFrameOnCoreTest`, `DvInputsTest`).
   So a change of Core that breaks a module is seen here.
 - **The end of the module** is a case of its own: the row goes off, the process dies (`core.clientGone`), Core refuses or is not there. What the module has changed must come back.
 - **A service or a screen** is tested with Robolectric (`GuardServiceTest`, `SettingsActivityTest`, `CecToolsTest`). `FakeCore` answers for the provider of Lumen Core.
@@ -35,7 +35,7 @@ The service `tools/hosted/lumen-decoder` runs on Node and is tested there: `./gr
 
 ## How a test finds things
 
-**Classes.** A test names a class and has it. The compiler looks in the sources that the recipe `app.layers` puts together, then in the shared modules of `apps/core` and `vendors`.
+**Classes.** A test names a class and has it. The compiler looks in the sources that the recipe `app.layers` puts together, then in the shared modules of Lumen OS (`apps/core` there).
 
 **Files.** `ModuleFiles` (`tools/testkit`) opens them. With anything else a planted fault in a file would not reach the test.
 
@@ -44,7 +44,7 @@ The service `tools/hosted/lumen-decoder` runs on Node and is tested there: `./gr
 | `ModuleFiles.text("assets/lumen_module/rows.tsv")` | of the module |
 | `ModuleFiles.strings("res/values-ru/strings.xml")` | its texts by their names |
 | `ModuleFiles.inPackage("assets/web/js/lumen-pair.js")` | of the finished package, also one that a shared module gives |
-| `ModuleFiles.tree("apps/core/lumen-common-strings/res")` | of this repository |
+| `ModuleFiles.tree("apps/core/lumen-common-strings/res")` | of this repository or of Lumen OS |
 
 **Android.** The stand-ins of `apps/core/lumen-testkit` are those of Lumen OS. A thread with a looper (`HandlerThread`) stands still until the test lets it work (`AppProcess.settle()`), a plain `Thread` runs by itself.
 A test that opens a screen needs `@Config(shadows = NoVirtualDevices.class)`. Wait for what you ask about, never for a time: `Beside.texts(screen, line)` and `Beside.until(...)` (`tools/testkit`) wait for what comes from another thread, and only a hang reaches their limit.
@@ -62,7 +62,7 @@ busy asked every frame
 +busyUntil = Long.MIN_VALUE;
 ```
 
-`==` names a file of the module or, from the root, of this repository, so a rule of Lumen Core that the module relies on can be broken too. Then come a few words that say what is wrong, the text that goes (`-`) and the one that comes in its place
+`==` names a file of the module or, from the root, of this repository or of Lumen OS, so a rule of Lumen Core that the module relies on can be broken too. Then come a few words that say what is wrong, the text that goes (`-`) and the one that comes in its place
 (`+`, nothing if it is only taken away). The text that goes stands in the file exactly once. It may be a part of a line, or several lines.
 
 Each fault is planted alone, in a copy, and the tests of the module run. The task fails with
@@ -75,4 +75,4 @@ A tool that changes every line by itself (PIT) is not used here. The rules of a 
 
 ## Lumen OS
 
-`./gradlew checkLumenOs` asks the menus of all models and the Store of the Lumen OS that `MIRROR.tsv` names about the modules ([CONTRIBUTING.md](../CONTRIBUTING.md#the-sdk)). `-PlumenOs=<checkout>` takes your own checkout.
+`./gradlew checkLumenOs` asks the menus of all models and the Store of the Lumen OS that `gradle.properties` names about the modules ([CONTRIBUTING.md](../CONTRIBUTING.md#the-sdk)). `-PlumenOs=<checkout>` takes your own checkout.

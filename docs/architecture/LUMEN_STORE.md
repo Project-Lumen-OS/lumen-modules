@@ -40,7 +40,7 @@ Core keeps the values of the rows. A module reads them with `rows.value` and hea
 | `id`, `package`, `version_code`, `version_name` | the folder of the module and its manifest |
 | `name`, `summary`, `category`, `icon`, `level`, `developer` | `store/entry.json`. `level` is `optional` for a module that everybody sees, `tester` or `developer` for one that only named projectors see |
 | `models` | `store/entry.json`: codes, or the name of a Lumen Core recipe for all of its models |
-| `min_core`, the oldest level of Lumen Core | the finished classes. Each operation that they ask for has its level in `apps/core/lumen-module-api/levels.tsv`. Only a repair in Core that the calls do not show is written down, with its reason: `core` in `store/entry.json` |
+| `min_core`, the oldest level of Lumen Core | the finished classes. Each operation that they ask for has its level in `apps/core/lumen-module-api/levels.tsv` of lumen-os. Only a repair in Core that the calls do not show is written down, with its reason: `core` in `store/entry.json` |
 | `min_os`, the oldest Lumen OS | the releases. It is the first image of the model whose own Core has that level, or that gets such a Core from the Store. `./gradlew :release:storeImages` of lumen-os makes the table of the images out of the release tags, and says of Core itself which image can take it |
 | `changes` | the table `## What the Store says about VERSION` in `CHANGELOG.md` |
 | `rows`, `sha256`, `size`, `signer` | the package |

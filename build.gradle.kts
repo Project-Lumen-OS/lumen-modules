@@ -4,7 +4,6 @@ import org.lumen.modules.build.NodeTest
 plugins {
     id("lumen.module") apply false
     id("lumen.tests") apply false
-    id("lumen.sdk")
     id("lumen.store")
 }
 

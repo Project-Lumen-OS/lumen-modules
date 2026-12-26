@@ -134,8 +134,9 @@ public final class ModulesTest {
         List<File> from = new ArrayList<>(xml(new File(m, "res/" + values)));
         for (String line : read(new File(m, "app.layers")).split("\n")) {
             String[] f = line.trim().split("\\s+");
-            if (f.length > 1 && f[0].equals("module")) from.addAll(xml(new File(ROOT, "apps/core/" + f[1] + "/res/" + values)));
-            if (f.length > 2 && f[0].equals("file") && f[2].startsWith("res/" + values + "/")) from.add(new File(ROOT, f[1]));
+            if (f.length > 1 && f[0].equals("module")) from.addAll(xml(ModuleFiles.tree("apps/core/" + f[1] + "/res/" + values).toFile()));
+            if (f[0].equals("take")) for (int i = 2; i < f.length; i++)
+                if (f[i].startsWith("res/values*/")) from.add(ModuleFiles.tree("apps/core/" + f[1] + "/" + f[i].replace("values*", values)).toFile());
         }
         Map<String, String> out = new HashMap<>();
         for (File x : from) {

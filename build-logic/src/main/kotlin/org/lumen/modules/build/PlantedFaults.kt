@@ -72,6 +72,7 @@ internal class FaultySet(val tests: FileCollection, val from: FileCollection, va
 @DisableCachingByDefault(because = "its report is only for the reader")
 abstract class PlantedFaults : DefaultTask() {
     @get:Internal abstract val root: Property<File>
+    @get:Internal abstract val lumenOs: Property<File>
     @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val table: RegularFileProperty
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val read: ConfigurableFileCollection
     @get:Classpath abstract val console: ConfigurableFileCollection
@@ -107,7 +108,7 @@ abstract class PlantedFaults : DefaultTask() {
     private fun ask(fault: Fault, place: File): String {
         val own = "${words.get().getValue("lumen.module")}/${fault.file}"
         val name = if (File(root.get(), own).isFile) own else fault.file.removePrefix("/")
-        val file = File(root.get(), name)
+        val file = File(root.get(), name).takeIf { it.isFile } ?: File(lumenOs.get(), name)
         if (!file.isFile) return "STALE  ${fault.why}: there is no file ${fault.file}"
         val broken = try { fault.plant(file.readText()) } catch (e: IllegalArgumentException) { return "STALE  ${fault.why}: ${e.message}" }
         var asked = 0

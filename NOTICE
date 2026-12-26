@@ -12,7 +12,7 @@ Licensing of this repository:
     under that code's licence as a whole. THIRD_PARTY_NOTICES.md lists every such part: ClipGuard
     (apps/modules/clipguard, GPL-3.0, its LICENSE and NOTICE), the EDID decoder ported from edid-decode
     (apps/modules/edid-info, MIT), the readers of Sound info ported from Skrin and the truehd crate
-    (apps/modules/soundinfo, MIT and Apache-2.0), the Lumen HDR kernel module (GPL-2.0, its kernel/LICENSE),
+    (apps/modules/soundinfo, MIT and Apache-2.0), the Lumen HDR kernel module (GPL-2.0, its kernel/LICENSE in lumen-os),
     Material Symbols icons (Apache-2.0, LICENSES/Apache-2.0.txt), the Gradle wrapper (Apache-2.0) and the
     Inter typeface (SIL Open Font License 1.1).
   - Contributions keep the licence of the folder they change (CONTRIBUTING.md); CONTRIBUTORS.md names the
@@ -27,5 +27,5 @@ Licensing of this repository:
 What this repository does not contain:
   - Signing keys. Kamal Muradov signs the releases with the Lumen module key on a computer that is only for that.
   - Built kernel modules (.ko). The Lumen HDR module's kernel module is built from the GPL-2.0 source in
-    vendors/xgimi/modules/lumen-hdr-mt9681/kernel and ships only inside the signed APK.
+    vendors/xgimi/modules/lumen-hdr-mt9681/kernel of lumen-os and ships only inside the signed APK.
   - XGIMI or MediaTek files.

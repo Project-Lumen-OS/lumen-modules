@@ -119,20 +119,31 @@ class StoreTest {
     @Test fun `a new module has no name of the template left, and its recipe holds together`(@TempDir folder: Path) {
         val names = ModuleNames("scene-light", "Scene light")
         val tree = folder.toFile()
-        File(root, "apps/core/lumen-module-api").copyRecursively(File(tree, "apps/core/lumen-module-api"))
+        val shared = mapOf("module.conf" to "name=lumen-module-api\n", "src/org/lumen/moduleapi/ModuleService.java" to "", "test/NotInThePackage.java" to "")
+        val os = File(tree, "lumen-os")
+        for ((name, text) in shared) File(os, "apps/core/lumen-module-api/$name").apply { parentFile.mkdirs() }.writeText(text)
         val module = File(tree, "apps/modules/scene-light")
         assertTrue(NewModule.copy(File(root, "template/module"), module, names) > 10)
         for (file in module.walkTopDown().filter { it.isFile }) {
             assertTrue("xample" !in file.path, file.path)
             assertEquals(emptyList<String>(), file.readLines().filter { Regex("[Ee]xample|template").containsMatchIn(it) }, file.path)
         }
-        val recipe = Recipe(tree, File(module, "app.layers"))
+        val recipe = Recipe(tree, os, File(module, "app.layers"))
         assertEquals("LumenModuleSceneLight", recipe.app)
         val files = recipe.assemble().keys
         assertTrue("src/org/lumen/module/scenelight/SceneLightService.java" in files, "$files")
+        assertTrue("src/org/lumen/moduleapi/ModuleService.java" in files && files.none { "NotInThePackage" in it || "module.conf" in it }, "$files")
         assertTrue("package=\"org.lumen.module.scenelight\"" in File(module, "AndroidManifest.xml").readText())
         assertTrue("row\tdeveloper\tscene_light_signal\ttoggle\tscene_light_signal" in File(module, "assets/lumen_module/rows.tsv").readText())
         assertEquals("Scene light", StoreEntry.of(module)?.name?.get("en"))
+    }
+
+    @Test fun `a recipe takes a text of a shared module in every language`(@TempDir folder: Path) {
+        val root = folder.toFile()
+        for (name in listOf("res/values/a.xml", "res/values-ru/a.xml", "res/values-ru/b.xml", "src/A.java")) File(root, "os/apps/core/lumen-menu/$name").apply { parentFile.mkdirs() }.writeText("")
+        fun files(line: String) = Recipe(root, File(root, "os"), File(root, "app.layers").apply { writeText("app A\n$line\n") }).assemble().keys
+        assertEquals(setOf("res/values/a.xml", "res/values-ru/a.xml"), files("take lumen-menu res/values*/a.xml"))
+        assertThrows(IllegalArgumentException::class.java) { files("take lumen-menu res/values*/c.xml") }
     }
 
     @Test fun `a name that cannot be one is refused`() {

@@ -6,9 +6,22 @@ import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.InputFile
+import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.OutputFile
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
+import org.gradle.work.DisableCachingByDefault
 
 /**
  * Plugin lumen.module: one Gradle project per module folder (apps/modules/<id>, template/module), named :<id>.
@@ -21,26 +34,34 @@ import org.gradle.api.tasks.TaskAction
 class ModulePlugin : Plugin<Project> {
     override fun apply(project: Project) {
         val root = project.rootDir
+        val lumenOs = LumenOs.of(project)
+        val work = File(root, "build/modules/${project.name}")
         project.pluginManager.apply("base")
         val sdkPath = (project.findProperty("lumen.sdk") as String?) ?: System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT") ?: ""
         val tools = (project.findProperty("lumen.buildTools") as String?) ?: System.getenv("LUMEN_BUILD_TOOLS") ?: "36.0.0"
         val api = (project.findProperty("lumen.platform") as String?) ?: System.getenv("LUMEN_PLATFORM") ?: "android-34"
+        val recipe = project.file("app.layers")
         val tree = project.tasks.register("moduleTree", ModuleTreeTask::class.java) {
             description = "the sources of ${project.name} as its recipe puts them together (build/modules/${project.name}/tree)"
-            moduleDir.set(project.projectDir)
-            repoRoot.set(root)
-            this.tree.set(File(root, "build/modules/${project.name}/tree"))
+            places.set(project.provider {
+                try { Recipe(root, lumenOs, recipe).assemble().mapValues { it.value.path } }
+                catch (e: IllegalArgumentException) { throw GradleException("${recipe.relativeTo(root).path}:\n${e.message}", e) }
+            })
+            files.from(places.map { it.values })
+            this.tree.set(File(work, "tree"))
         }
         val apk = project.tasks.register("moduleApk", ModuleApkTask::class.java) {
-            dependsOn(tree)
             group = "lumen"
             description = "the unsigned APK of ${project.name} (build/apks/${project.name}.apk)"
-            moduleDir.set(project.projectDir)
-            repoRoot.set(root)
-            moduleName.set(project.name)
+            this.tree.set(tree.flatMap { it.tree })
+            hiddenApi.set(File(root, "build-logic/hidden-api.txt"))
             sdk.set(sdkPath)
             buildTools.set(tools)
             platform.set(api)
+            jdk.set(System.getProperty("java.home"))
+            cache.set(File(root, "build/sdk"))
+            this.work.set(File(work, "apk"))
+            this.apk.set(File(root, "build/apks/${project.name}.apk"))
         }
         project.tasks.named("assemble").configure { dependsOn(apk) }
         val core = project.tasks.register("coreLevel", CoreLevelTask::class.java) {
@@ -48,6 +69,7 @@ class ModulePlugin : Plugin<Project> {
             group = "verification"
             description = "the level of Lumen Core that ${project.name} needs, out of its finished classes (build/modules/${project.name}/${CoreLevelTask.FILE})"
             this.root.set(root)
+            this.lumenOs.set(lumenOs)
             moduleDir.set(project.projectDir)
             moduleName.set(project.name)
         }
@@ -57,55 +79,41 @@ class ModulePlugin : Plugin<Project> {
 }
 
 /** The files of one module package before it is built, each from where its recipe has it. */
+@DisableCachingByDefault(because = "it copies some files")
 abstract class ModuleTreeTask : DefaultTask() {
-    @get:Internal abstract val moduleDir: Property<File>
-    @get:Internal abstract val repoRoot: Property<File>
-    @get:Internal abstract val tree: Property<File>
-
-    init {
-        outputs.upToDateWhen { false }
-    }
+    /** A path in the package, and the file that comes there. */
+    @get:Input abstract val places: MapProperty<String, String>
+    @get:InputFiles @get:PathSensitive(PathSensitivity.NONE) abstract val files: ConfigurableFileCollection
+    @get:OutputDirectory abstract val tree: DirectoryProperty
 
     @TaskAction
     fun assemble() {
-        val recipe = File(moduleDir.get(), "app.layers")
-        val files = try { Recipe(repoRoot.get(), recipe).assemble() } catch (e: IllegalArgumentException) {
-            throw GradleException("${recipe.relativeTo(repoRoot.get()).path}:\n${e.message}", e)
-        }
-        tree.get().deleteRecursively()
-        for ((rel, src) in files) src.copyTo(File(tree.get(), rel), overwrite = true)
+        val to = tree.get().asFile.apply { deleteRecursively() }
+        for ((rel, src) in places.get()) File(src).copyTo(File(to, rel))
     }
 }
 
+@DisableCachingByDefault(because = "the packages stay on the computer that needs them")
 abstract class ModuleApkTask : DefaultTask() {
-    @get:Internal abstract val moduleDir: Property<File>
-    @get:Internal abstract val repoRoot: Property<File>
-    @get:Internal abstract val moduleName: Property<String>
-    @get:Internal abstract val sdk: Property<String>
-    @get:Internal abstract val buildTools: Property<String>
-    @get:Internal abstract val platform: Property<String>
-
-    init {
-        outputs.upToDateWhen { false }
-    }
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val tree: DirectoryProperty
+    @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val hiddenApi: RegularFileProperty
+    @get:Input abstract val sdk: Property<String>
+    @get:Input abstract val buildTools: Property<String>
+    @get:Input abstract val platform: Property<String>
+    @get:Input abstract val jdk: Property<String>
+    /** What all modules share: Android's java.base for the compiler. */
+    @get:Internal abstract val cache: Property<File>
+    @get:OutputDirectory abstract val work: DirectoryProperty
+    @get:OutputFile abstract val apk: RegularFileProperty
 
     @TaskAction
     fun build() {
-        val root = repoRoot.get()
-        val id = moduleName.get()
-        val recipe = Recipe(root, File(moduleDir.get(), "app.layers"))
-        val work = File(root, "build/modules/$id")
-        val tree = File(work, "tree")
         if (sdk.get().isEmpty()) throw GradleException("set ANDROID_HOME to an Android SDK")
-        val maker = ModuleApk(File(sdk.get()), buildTools.get(), platform.get(), File(System.getProperty("java.home")),
-            File(root, "build/sdk"), File(root, "build-logic/hidden-api.txt")) { logger.lifecycle(it) }
-        val manifest = File(tree, "AndroidManifest.xml").takeIf { it.isFile }?.readText() ?: ""
-        val code = if ("android:versionCode" in manifest) "1" else recipe.versionCode ?: "1"
-        val name = if ("android:versionName" in manifest) "1.0" else recipe.versionName ?: "1.0"
+        val to = apk.get().asFile
         try {
-            maker.build(tree, File(work, "apk"), File(root, "build/apks/$id.apk"), code, name)
+            ModuleApk(File(sdk.get()), buildTools.get(), platform.get(), File(jdk.get()), cache.get(), hiddenApi.get().asFile) { logger.lifecycle(it) }.build(tree.get().asFile, work.get().asFile, to)
         } catch (e: IllegalStateException) {
-            throw GradleException("$id: ${e.message}", e)
+            throw GradleException("${to.nameWithoutExtension}: ${e.message}", e)
         }
     }
 }

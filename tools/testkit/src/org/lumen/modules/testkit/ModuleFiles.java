@@ -11,11 +11,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The files of the module under test and of this repository, for the tests (docs/TESTING.md). A file that is broken on purpose (test/faults.txt) is given instead of the real one, so
+ * The files of the module under test, of this repository and of Lumen OS, for the tests (docs/TESTING.md). A file that is broken on purpose (test/faults.txt) is given instead of the real one, so
  * that a test must see it: a test opens a file only with this class.
  */
 public final class ModuleFiles {
     private static final Path ROOT = Path.of(System.getProperty("lumen.root"));
+    private static final Path LUMEN_OS = Path.of(System.getProperty("lumen.os"));
     private static final String MODULE = System.getProperty("lumen.module");
     /** The planted fault, if there is one: the file in this repository and its broken copy. */
     private static final String[] BROKEN = System.getProperty("lumen.broken", "none=").split("=", 2);
@@ -25,8 +26,12 @@ public final class ModuleFiles {
     /** A file of the module under test, such as {@code assets/lumen_module/rows.tsv}. */
     public static Path of(String name) { return tree(MODULE + "/" + name); }
 
-    /** A file or a folder of this repository. */
-    public static Path tree(String name) { return name.equals(BROKEN[0]) ? Path.of(BROKEN[1]) : ROOT.resolve(name); }
+    /** A file or a folder of this repository, else of Lumen OS. */
+    public static Path tree(String name) {
+        if (name.equals(BROKEN[0])) return Path.of(BROKEN[1]);
+        Path own = ROOT.resolve(name);
+        return Files.exists(own) ? own : LUMEN_OS.resolve(name);
+    }
 
     /** A file of the finished package, where the recipe of the module puts it: {@code assets/web/js/lumen-pair.js} comes from a shared module. */
     public static Path inPackage(String name) { return (MODULE + "/" + name).equals(BROKEN[0]) ? Path.of(BROKEN[1]) : Path.of(System.getProperty("lumen.tree"), name); }

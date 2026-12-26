@@ -11,15 +11,15 @@ in its first lines, or its folder has the text.
 - Copyright: Copyright Google LLC
 - Source: https://github.com/google/material-design-icons
 - What: the Lumen icon set, vector drawables
-- Files: `apps/core/lumen-icons/`
+- Files: `apps/core/lumen-icons/` of lumen-os, in the packages that take it
 
 ## Inter typeface
 
-- Licence: OFL-1.1 (apps/core/lumen-ui/assets/fonts/OFL-Inter.txt)
+- Licence: OFL-1.1 (https://github.com/Project-Lumen-OS/lumen-os/blob/main/apps/core/lumen-ui/assets/fonts/OFL-Inter.txt, in each such package as well)
 - Copyright: Copyright (c) 2016 The Inter Project Authors
 - Source: https://github.com/rsms/inter
 - What: the font of the shared menu
-- Files: `apps/core/lumen-menu/`
+- Files: `apps/core/lumen-ui/assets/fonts/` of lumen-os, in the packages that take it
 
 ## ClipGuard for Lumen OS (Store module)
 
@@ -31,11 +31,11 @@ in its first lines, or its folder has the text.
 
 ## Lumen HDR kernel module
 
-- Licence: GPL-2.0-only (vendors/xgimi/modules/lumen-hdr-mt9681/kernel/LICENSE)
+- Licence: GPL-2.0-only (vendors/xgimi/modules/lumen-hdr-mt9681/kernel/LICENSE of lumen-os)
 - Copyright: Copyright (c) 2026 Kamal Muradov
-- Source: this repository, vendors/xgimi/modules/lumen-hdr-mt9681/kernel
+- Source: https://github.com/Project-Lumen-OS/lumen-os/tree/main/vendors/xgimi/modules/lumen-hdr-mt9681/kernel
 - What: Lumen's own HDR10 tone curve as a Linux kernel module (the Lumen HDR Store module loads it): GPL-2.0 like the kernel it is loaded into; the rest of Lumen HDR is under the Lumen licence
-- Files: `vendors/xgimi/modules/`
+- Files: none here, only in the package of `lumen-hdr`
 
 ## edid-decode (v4l-utils), ported to JavaScript
 
@@ -71,5 +71,5 @@ in its first lines, or its folder has the text.
 
 ## Not in this repository, shipped with the module APKs
 
-- The Lumen HDR kernel module, built from vendors/xgimi/modules/lumen-hdr-mt9681/kernel (GPL-2.0) and placed only inside the signed Lumen HDR APK.
+- The Lumen HDR kernel module, built from vendors/xgimi/modules/lumen-hdr-mt9681/kernel of lumen-os (GPL-2.0) and placed only inside the signed Lumen HDR APK.
 - Not shipped at all: XGIMI and MediaTek files, signing keys.

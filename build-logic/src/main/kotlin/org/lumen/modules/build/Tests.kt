@@ -42,7 +42,7 @@ import org.gradle.work.DisableCachingByDefault
  *   test/java         JUnit 5, for plain classes, and with Rhino for the JavaScript of a page: the task `test`
  *   test/robolectric  JUnit 4 with Robolectric, for classes that need Android 14: the task `robolectricTest`, with the texts and pictures of the finished package
  *   test/faults.txt   what is broken on purpose, to ask whether the tests see it: the task `mutants` ([PlantedFaults])
- * A test names a class and has it: the compiler takes it out of the sources that the recipe of the module puts together, then out of the shared modules of this repository, Lumen Core
+ * A test names a class and has it: the compiler takes it out of the sources that the recipe of the module puts together, then out of the shared modules of Lumen OS, Lumen Core
  * among them. A test reads a file with ModuleFiles (tools/testkit).
  */
 abstract class TestsPlugin @Inject constructor() : Plugin<Project> {
@@ -54,7 +54,8 @@ private class Tests(private val project: Project) {
     private val module = File(project.projectDir, "app.layers").isFile
     private val work = File(root, "build/modules/${project.name}")
     private val kit = File(root, "tools/testkit/src")
-    private val androidKit = File(root, "apps/core/lumen-testkit/robolectric")
+    private val lumenOs = LumenOs.of(project)
+    private val androidKit = File(lumenOs, "apps/core/lumen-testkit/robolectric")
     private val libs = project.rootProject.extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
     private val sets: SourceSetContainer
 
@@ -69,8 +70,7 @@ private class Tests(private val project: Project) {
 
     /** Where the compiler looks for a class that a test names: the module as its package has it, then the shared modules. */
     private fun sources(): FileCollection {
-        val shared = (listOf(File(root, "apps/core")) + (File(root, "vendors").listFiles() ?: emptyArray()).map { File(it, "modules") })
-            .flatMap { (it.listFiles() ?: emptyArray()).toList() }.map { File(it, "src") }.filter { it.isDirectory }.sorted()
+        val shared = (File(lumenOs, "apps/core").listFiles() ?: emptyArray()).map { File(it, "src") }.filter { it.isDirectory }.sorted()
         val own = if (module) project.files(File(work, "tree/src")).builtBy(project.tasks.named("moduleTree")) else project.files()
         return own + project.files(kit, shared)
     }
@@ -174,14 +174,15 @@ private class Tests(private val project: Project) {
         // a test that hangs ends. Robolectric's have a limit of their own (Hangs in lumen-testkit)
         systemProperty("junit.jupiter.execution.timeout.default", "5 m")
         // what a test can open with ModuleFiles
-        inputs.files(project.fileTree(project.projectDir) { exclude("build") }, File(root, "apps/core"), File(root, "vendors")).withPropertyName("read").withPathSensitivity(PathSensitivity.RELATIVE)
+        inputs.files(project.fileTree(project.projectDir) { exclude("build") }, project.fileTree(File(lumenOs, "apps/core")) { exclude("*/test/**") },
+            project.fileTree(File(lumenOs, "vendors")) { include("*/modules/*/assets/**") }).withPropertyName("read").withPathSensitivity(PathSensitivity.RELATIVE)
         testLogging.setEvents(setOf(TestLogEvent.FAILED))
         testLogging.exceptionFormat = TestExceptionFormat.SHORT
         addTestListener(Tally(path))
     }.also { task -> project.tasks.named("check").configure { dependsOn(task) } }
 
     /** What ModuleFiles goes by. */
-    private fun places() = mapOf("lumen.root" to root.path, "lumen.module" to project.projectDir.relativeTo(root).invariantSeparatorsPath, "lumen.tree" to File(work, "tree").path)
+    private fun places() = mapOf("lumen.root" to root.path, "lumen.os" to lumenOs.path, "lumen.module" to project.projectDir.relativeTo(root).invariantSeparatorsPath, "lumen.tree" to File(work, "tree").path)
 
     private fun faults(runs: List<FaultRun>) {
         val table = project.file("test/faults.txt")
@@ -199,6 +200,7 @@ private class Tests(private val project: Project) {
             description = "whether the tests of ${project.name} see code that is broken on purpose (test/faults.txt). -Ponly=WORDS for some of the faults"
             usesService(alone)
             this.root.set(project.rootDir)
+            this.lumenOs.set(this@Tests.lumenOs)
             this.table.set(table)
             only.set(project.providers.gradleProperty("only").orElse(""))
             threads.set(project.gradle.startParameter.maxWorkerCount)

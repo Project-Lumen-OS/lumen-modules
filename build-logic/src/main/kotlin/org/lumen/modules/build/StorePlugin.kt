@@ -16,6 +16,7 @@ import org.gradle.work.DisableCachingByDefault
  * Plugin lumen.store, for the root project: the way of a module from an empty folder into the catalog of Lumen Store (docs/NEW_MODULE.md, docs/architecture/LUMEN_STORE.md).
  *   newModule     a new module out of template/module
  *   checkStore    what each module says of itself for the Store, and the level of Lumen Core that it needs, which README.md repeats (-Pupdate writes it there)
+ *   checkLumenOs  whether the menus of all models and the Store take these modules ([CheckLumenOs])
  *   storeDraft    the next catalogs, not signed ([StoreDraft])
  */
 class StorePlugin : Plugin<Project> {
@@ -34,7 +35,15 @@ class StorePlugin : Plugin<Project> {
             description = "what every module says of itself for the Store, and the level of Lumen Core that it needs (-Pupdate writes the levels into README.md)"
             dependsOn(modules.map { ":$it:coreLevel" } + ":template:coreLevel")
             root.set(project.rootDir)
+            lumenOs.set(LumenOs.of(project))
             this.modules.set(modules)
+            update.set(word("update").map { true }.orElse(false))
+        }
+        project.tasks.register("checkLumenOs", CheckLumenOs::class.java) {
+            group = "verification"
+            description = "the rows of every module find their place in the menu of every model of Lumen OS (-Pupdate renews checks/places.txt)"
+            root.set(project.rootDir)
+            lumenOs.set(LumenOs.of(project))
             update.set(word("update").map { true }.orElse(false))
         }
         project.tasks.register("storeDraft", StoreDraft::class.java) {
@@ -42,6 +51,8 @@ class StorePlugin : Plugin<Project> {
             description = "the next catalogs of the Store in build/store, not signed: -Pimages=FILE [-Plive=DIR] [-Pmodules=a,b] [-Ppackages=DIR] [-Pserial=V4,V3]"
             dependsOn(modules.map { ":$it:coreLevel" })
             this.modules.set(modules)
+            root.set(project.rootDir)
+            lumenOs.set(LumenOs.of(project))
             for ((property, name) in listOf(images to "images", live to "live", only to "modules", packages to "packages", serial to "serial")) property.set(word(name))
             val sdk = word("lumen.sdk").orElse(project.providers.environmentVariable("ANDROID_HOME")).orElse(project.providers.environmentVariable("ANDROID_SDK_ROOT")).orElse("")
             apksigner.set(sdk.map { File(it, "build-tools/36.0.0/apksigner") })
@@ -53,6 +64,7 @@ class StorePlugin : Plugin<Project> {
 @DisableCachingByDefault(because = "it takes less time than a look into the cache")
 abstract class CheckStore : DefaultTask() {
     @get:Internal abstract val root: Property<File>
+    @get:Internal abstract val lumenOs: Property<File>
     @get:Internal abstract val modules: ListProperty<String>
     @get:Internal abstract val update: Property<Boolean>
 
@@ -60,7 +72,7 @@ abstract class CheckStore : DefaultTask() {
     fun check() {
         val faults = ArrayList<String>()
         fun ask(what: () -> Unit) { try { what() } catch (e: IllegalArgumentException) { faults += "${e.message}" } }
-        val icons = File(root.get(), "apps/core/lumen-icons/res/drawable")
+        val icons = File(lumenOs.get(), "apps/core/lumen-icons/res/drawable")
         for (folder in modules.get().map { File(root.get(), "apps/modules/$it") } + File(root.get(), "template/module")) ask {
             val entry = StoreEntry.of(folder) ?: return@ask
             require(File(icons, "lumen_ic_${entry.icon}.xml").isFile) { "${folder.name}/${StoreEntry.FILE}: apps/core/lumen-icons has no sign ${entry.icon}" }

@@ -4,7 +4,7 @@ From an empty folder to the review, for somebody who sees this project for the f
 
 ## 1. What you need
 
-Linux or macOS, Git, JDK 21 and an Android SDK with `platforms;android-34` and `build-tools;36.0.0`. No projector: a module builds and is tested without one.
+Linux or macOS, Git, JDK 21 and an Android SDK with `platforms;android-34` and `build-tools;36.0.0`. The first run fetches the shared parts of Lumen OS into `build/lumen-os`, so you need no clone of it. No projector: a module builds and is tested without one.
 
 ```sh
 git clone https://github.com/<you>/lumen-modules.git && cd lumen-modules      # your fork
@@ -57,17 +57,19 @@ core.note("scene_light", "HDMI 2");                                             
 core.setting("last", "7");                                                      // your own store, it stays over updates
 ```
 
-- [LUMEN_CORE_API.md](architecture/LUMEN_CORE_API.md) says what there is, [LUMEN_CORE_API_REF.md](architecture/LUMEN_CORE_API_REF.md) has every name, and since which level.
+- [LUMEN_CORE_API.md](https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/architecture/LUMEN_CORE_API.md) says what there is, [LUMEN_CORE_API_REF.md](https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/architecture/LUMEN_CORE_API_REF.md) has every name, and since which level.
 - Never ask for a model. Ask what this projector has (`caps`, `CorePort.has`), and do without what is missing: the screen says so, or the row does nothing.
 - Every call waits for an answer. Never on the main thread.
-- An answer has `ok`. It can also be `refused` with a `reason`, `busy` because another module has the same thing, or `limited` because you asked too often. None of it is a fault: ask again later. [Who gets what when two modules want the same](architecture/LUMEN_CORE_API.md#when-two-modules-want-the-same) is decided in Core.
+- An answer has `ok`. It can also be `refused` with a `reason`, `busy` because another module has the same thing, or `limited` because you asked too often. None of it is a fault: ask again later. [Who gets what when two modules want the same](https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/architecture/LUMEN_CORE_API.md#when-two-modules-want-the-same) is decided in Core.
 - What you change is put back by Core when your service ends, dies or is removed. Do not build a second way back, and do not hold more than you need.
+
+The shared libraries (the look of a screen, the icons, a page for the browser) are modules of Lumen OS. A line in `app.layers` takes one: `module lumen-ui`, or only some of its files with `take lumen-menu res/values*/lumen_strings_3d.xml`.
 
 If Core cannot do what you need, open an issue. Core learns it first, in lumen-os, and then the module can ask for it.
 
 ## 4. The rows
 
-`apps/core/lumen-module-api/src/org/lumen/moduleapi/ModuleRows.java` has the whole grammar. The usual ones:
+`build/lumen-os/apps/core/lumen-module-api/src/org/lumen/moduleapi/ModuleRows.java` has the whole grammar. The usual ones:
 
 ```
 row	picture	scene_light	toggle	scene_light_title            section, id, kind, title. Between them stand tabs
@@ -94,7 +96,7 @@ You cannot install the package on a projector with Lumen OS, because only the ke
 
 ## 6. What the Store says about it
 
-- `store/entry.json`: the tab (`category`), the sign on the tile (`icon`, a name of `apps/core/lumen-icons` without `lumen_ic_`), the projectors that it is for (`models`), the name and two or three sentences about it. A text has at most 400 characters. Without this file a module is not in the Store.
+- `store/entry.json`: the tab (`category`), the sign on the tile (`icon`, a name of `build/lumen-os/apps/core/lumen-icons/res/drawable` without `lumen_ic_`), the projectors that it is for (`models`), the name and two or three sentences about it. A text has at most 400 characters. Without this file a module is not in the Store.
 - `models` has the codes of the projectors. `host` stands for all models with the MT9681 (X50, TITAN, RS30, MIRA, AURA), `core` for the RS 20 line and the T10.
 - `CHANGELOG.md`: what is new, and below it the table `## What the Store says about 1.0` with one line for each language.
 - `store/art.png` (1152 x 384, at most 256 KiB) with its drawing `store/art.svg`, without words, and `store/about.json` for the website. They may come later.
@@ -112,6 +114,7 @@ Open a pull request and fill in its form. GitHub then builds all modules, runs t
 
 | it says | then |
 |---|---|
+| `fetching lumen-os` and then `git fetch ... failed` | the network, or the commit in `gradle.properties` is not in lumen-os. `-PlumenOs=<checkout>` takes a clone that you have |
 | `set ANDROID_HOME to an Android SDK`, `missing .../android.jar` | step 1: the SDK or one of its two parts is not there |
 | `The modules are built with JDK 21` | `JAVA_HOME` names another one |
 | `rows.tsv or places.tsv: ...` | the row that it names breaks the grammar. Mostly a space stands where a tab belongs |

@@ -1,5 +1,5 @@
 # Recipe of Example module (template/module): its own sources and the line to Lumen Core. More shared modules
-# (module lumen-ui, ...) and single files (file SRC DEST) of this repository may stand here.
+# (module lumen-ui, ...) and some of their files (take MODULE PATTERN) of Lumen OS may stand here.
 app       LumenModuleExample
 module    lumen-module-api
 top       template/module

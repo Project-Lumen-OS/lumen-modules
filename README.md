@@ -31,7 +31,7 @@ The last column is the oldest level of Lumen Core that has what the module asks 
 
 ## Build and test
 
-You need Linux or macOS, JDK 21 and an Android SDK with `platforms;android-34` and `build-tools;36.0.0` (`ANDROID_HOME`). Nothing else has to be cloned.
+You need Linux or macOS, JDK 21 and an Android SDK with `platforms;android-34` and `build-tools;36.0.0` (`ANDROID_HOME`). Nothing else has to be cloned: the first run fetches the shared parts of Lumen OS (25 MB, once).
 
 ```sh
 git clone https://github.com/Project-Lumen-OS/lumen-modules.git && cd lumen-modules
@@ -47,7 +47,7 @@ The packages are not signed, so a projector does not install them. The same sour
 | folder | what is in it |
 |---|---|
 | `docs/NEW_MODULE.md`, `template/module` | how to write a module, and the small one that a new one is made of: `./gradlew newModule` |
-| `apps/core`, `vendors`, `docs/architecture/LUMEN_CORE_API*.md` | the SDK: the way to Lumen Core, the shared libraries, what Core offers. A copy out of lumen-os, `MIRROR.tsv` names the commit |
+| `gradle.properties` | `lumenOsCommit`, the [Lumen OS](https://github.com/Project-Lumen-OS/lumen-os) that the modules are built with. The way to Lumen Core, the shared libraries and [what Core offers](https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/architecture/LUMEN_CORE_API.md) are there, and nothing of it has a copy here |
 | `checks` | what the menu and the Store ask of every module |
 | `docs/TESTING.md`, `tools/testkit` | how a module is tested |
 | `docs/architecture/LUMEN_STORE.md` | how the Store, its catalog and the rows of a module work |

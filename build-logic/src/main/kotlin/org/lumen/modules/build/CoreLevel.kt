@@ -131,6 +131,7 @@ internal class ClassWords(code: ByteArray) {
 @DisableCachingByDefault(because = "it takes less time than a look into the cache")
 abstract class CoreLevelTask : DefaultTask() {
     @get:Internal abstract val root: Property<File>
+    @get:Internal abstract val lumenOs: Property<File>
     @get:Internal abstract val moduleDir: Property<File>
     @get:Internal abstract val moduleName: Property<String>
 
@@ -140,7 +141,7 @@ abstract class CoreLevelTask : DefaultTask() {
     fun work() {
         val work = File(root.get(), "build/modules/${moduleName.get()}")
         val assets = File(work, "tree/assets").let { dir -> dir.walkTopDown().filter { it.isFile }.map { it.relativeTo(dir).invariantSeparatorsPath }.toSet() }
-        val asked = CoreLevels(File(root.get(), LEVELS).readLines()).of(File(work, "apk/classes.jar").takeIf { it.isFile }, assets)
+        val asked = CoreLevels(File(lumenOs.get(), LEVELS).readLines()).of(File(work, "apk/classes.jar").takeIf { it.isFile }, assets)
         val declared = StoreEntry.of(moduleDir.get())?.core
         val need = asked.firstOrNull()?.level ?: 1
         if (declared != null && declared.level <= need) throw GradleException("${moduleName.get()}: store/entry.json asks for Core ${declared.level} (${declared.why}), " +

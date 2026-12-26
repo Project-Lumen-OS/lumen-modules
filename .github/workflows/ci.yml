@@ -76,7 +76,7 @@ jobs:
           key: ${{ steps.downloads.outputs.cache-primary-key }}
 
   lumen-os:
-    # The copy of the SDK is the one of the commit in MIRROR.tsv, and every row of a module finds its place in the menu of every model there.
+    # Every row of a module finds its place in the menu of every model of the Lumen OS that gradle.properties names, and the Store there takes the pictures.
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
@@ -90,8 +90,8 @@ jobs:
             ~/.gradle/wrapper/dists
           key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'build-logic/build.gradle.kts') }}
           restore-keys: downloads-
-      - name: SDK, menus and the rules of the Store
-        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue checkSdk checkLumenOs
+      - name: The menus and the rules of the Store
+        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain checkLumenOs
 
   mutants:
     # Breaks a module on purpose and asks whether its tests see it: the modules that the change touches. All of them if it touches what they share, because a fault may lie in Lumen Core,
@@ -120,7 +120,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           tasks=(mutants)
-          if [ -n "$BASE" ] && git diff --quiet "$BASE...HEAD" -- apps/core vendors build-logic gradle tools/testkit; then
+          if [ -n "$BASE" ] && git diff --quiet "$BASE...HEAD" -- gradle.properties build-logic gradle tools/testkit; then
             touched=$(git diff --name-only "$BASE...HEAD" -- apps/modules)
             tasks=()
             for id in $(cut -d/ -f3 <<<"$touched" | grep -xE '[a-z0-9-]+' | sort -u); do

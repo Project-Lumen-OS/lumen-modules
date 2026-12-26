@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // build-logic: the Gradle plugins of this repository. lumen.module: a module APK from its recipe, unsigned, with the
 // Android SDK's own tools (aapt2, javac, d8, zipalign). lumen.tests: the tests of a module and the faults that they must see
-// (docs/TESTING.md), a part of lumen.module. lumen.sdk: the copy of the module SDK out of Lumen OS.
+// (docs/TESTING.md), a part of lumen.module. lumen.os: the Lumen OS that they are built with.
 plugins {
     `kotlin-dsl`
 }
@@ -30,9 +30,9 @@ gradlePlugin {
             id = "lumen.store"
             implementationClass = "org.lumen.modules.build.StorePlugin"
         }
-        create("sdk") {
-            id = "lumen.sdk"
-            implementationClass = "org.lumen.modules.build.SdkPlugin"
+        create("os") {
+            id = "lumen.os"
+            implementationClass = "org.lumen.modules.build.LumenOsPlugin"
         }
     }
 }
