@@ -4,7 +4,7 @@ From an empty folder to the review, for somebody who sees this project for the f
 
 ## 1. What you need
 
-Linux or macOS, Git, JDK 21 and an Android SDK with `platforms;android-34` and `build-tools;36.0.0`. The first run fetches the shared parts of Lumen OS into `build/lumen-os`, so you need no clone of it. No projector: a module builds and is tested without one.
+Linux or macOS, Git, JDK 21 and an Android SDK with two parts: `sdkmanager "platforms;android-34" "build-tools;36.0.0"`. The first run fetches the shared parts of Lumen OS into `build/lumen-os`, so you need no clone of it. No projector: a module builds and is tested without one.
 
 ```sh
 git clone https://github.com/<you>/lumen-modules.git && cd lumen-modules      # your fork
@@ -59,7 +59,7 @@ core.setting("last", "7");                                                      
 
 - [LUMEN_CORE_API.md](https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/architecture/LUMEN_CORE_API.md) says what there is, [LUMEN_CORE_API_REF.md](https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/architecture/LUMEN_CORE_API_REF.md) has every name, and since which level.
 - Never ask for a model. Ask what this projector has (`caps`, `CorePort.has`), and do without what is missing: the screen says so, or the row does nothing.
-- Every call waits for an answer. Never on the main thread.
+- Every call waits for an answer. Never on the main thread: a service has `work`, and `SceneLightActivity` shows the way of a screen.
 - An answer has `ok`. It can also be `refused` with a `reason`, `busy` because another module has the same thing, or `limited` because you asked too often. None of it is a fault: ask again later. [Who gets what when two modules want the same](https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/architecture/LUMEN_CORE_API.md#when-two-modules-want-the-same) is decided in Core.
 - What you change is put back by Core when your service ends, dies or is removed. Do not build a second way back, and do not hold more than you need.
 
@@ -87,10 +87,12 @@ A row stands at the end of its section. If it belongs beside a row of the projec
 The rule is plain Java over `CorePort`, so a test gives it a Core of its own and asks what it does. [TESTING.md](TESTING.md) shows how, also for a screen, and how to break a rule on purpose to see whether the test finds it.
 
 ```sh
-./gradlew :scene-light:check :scene-light:mutants
-./gradlew checkModules checkStore          # what the menu and the Store would refuse
-./gradlew checkLumenOs -Pupdate            # writes checks/places.txt: where each row stands on each model
+./gradlew :scene-light:check               # while you work: its tests
+./gradlew :scene-light:ready               # before you send it: all that the pull request is asked
 ```
+
+`ready` builds the module, runs its tests and plants its faults, asks what the menu and the Store would refuse, and looks up your rows in the menus of all models. It also writes the two files that repeat
+what the module says, so commit them with it: its line in [README.md](../README.md), with the Lumen Core that it needs, and `checks/places.txt`, where each row stands on each model.
 
 You cannot install the package on a projector with Lumen OS, because only the key of the Store counts there. The owner does that for you in the review.
 
@@ -100,7 +102,7 @@ You cannot install the package on a projector with Lumen OS, because only the ke
 - `models` has the codes of the projectors. `host` stands for all models with the MT9681 (X50, TITAN, RS30, MIRA, AURA), `core` for the RS 20 line and the T10.
 - `CHANGELOG.md`: what is new, and below it the table `## What the Store says about 1.0` with one line for each language.
 - `store/art.png` (1152 x 384, at most 256 KiB) with its drawing `store/art.svg`, without words, and `store/about.json` for the website. They may come later.
-- Which Lumen Core the module needs is worked out by the build, from what its classes call. `./gradlew checkStore -Pupdate` writes it into the table of [README.md](../README.md). Nobody types that number, and the catalog gets the same one.
+- Which Lumen Core the module needs is worked out by the build, from what its classes call. Nobody types that number, and the catalog gets the same one.
 
 ## 7. Send it
 
@@ -118,7 +120,7 @@ Open a pull request and fill in its form. GitHub then builds all modules, runs t
 | `set ANDROID_HOME to an Android SDK`, `missing .../android.jar` | step 1: the SDK or one of its two parts is not there |
 | `The modules are built with JDK 21` | `JAVA_HOME` names another one |
 | `rows.tsv or places.tsv: ...` | the row that it names breaks the grammar. Mostly a space stands where a tab belongs |
-| `README.md, the table of the modules: ...` | `./gradlew checkStore -Pupdate`, and commit the file |
+| `README.md, the table of the modules: ...` | `./gradlew :<id>:ready`, and commit the file |
 | `store/entry.json asks for Core 13 ... and the module needs 15 already` | take `core` out of the file, it is not needed any more |
 | `no Russian text ...` | the row names a text that `res/values-ru` lacks |
-| `the places are not those of places.txt` | look at the difference. If it is right: `./gradlew checkLumenOs -Pupdate` |
+| `the places are not those of places.txt` | `./gradlew :<id>:ready`, look at the difference, and commit the file if it is right |

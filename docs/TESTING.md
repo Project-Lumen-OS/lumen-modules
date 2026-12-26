@@ -6,6 +6,7 @@ Every module is tested on a computer, without a projector. The tests are ordinar
 |---|---|---|
 | `test/java` | JUnit 5 for plain classes, and for the JavaScript of a page | `test` |
 | `test/robolectric` | JUnit 4 with Robolectric for a service or a screen: Android 14 on the computer, with the manifest, the texts and the pictures of the finished package | `robolectricTest` |
+| `test/lumen-os`, only in `checks` | JUnit 5 over the finished menus and the Store of Lumen OS | `lumenOsTest`, by `./gradlew checkLumenOs` |
 | `test/faults.txt` | what is broken on purpose, to ask whether the tests see it | `mutants` |
 
 ```sh
@@ -14,6 +15,7 @@ Every module is tested on a computer, without a projector. The tests are ordinar
 ./gradlew :clipguard:robolectricTest --tests '*GuardServiceTest'     # one class of test/robolectric
 ./gradlew :clipguard:mutants                           # its planted faults, -Ponly=WORDS for some of them
 ./gradlew check                                        # all of this repository, but for the planted faults
+./gradlew :clipguard:ready                             # all that a pull request with it is asked
 ```
 
 The first run fetches the test libraries. The packages take nothing from them. What failed stands in the output, and the whole report in `build/modules/<module>/reports/tests`.

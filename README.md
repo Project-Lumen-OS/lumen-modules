@@ -6,7 +6,7 @@ An image of Lumen OS has Lumen Store and Lumen Core and no module. The Store ins
 
 ## Modules
 
-The last column is the oldest level of Lumen Core that has what the module asks for, worked out by the build (`./gradlew checkStore -Pupdate`). The Store can bring a newer Core as well.
+The last column is the oldest level of Lumen Core that has what the module asks for, worked out by the build (`./gradlew :<id>:ready` writes it). The Store can bring a newer Core as well.
 
 | module | what it does | Core API |
 |---|---|---|
@@ -37,7 +37,7 @@ You need Linux or macOS, JDK 21 and an Android SDK with `platforms;android-34` a
 git clone https://github.com/Project-Lumen-OS/lumen-modules.git && cd lumen-modules
 ./gradlew :waveform:assemble          # one module: build/apks/waveform.apk
 ./gradlew assemble check              # all of them, with their tests
-./gradlew :clipguard:mutants          # breaks the module on purpose and asks whether its tests see it
+./gradlew :clipguard:ready            # all that a pull request with it is asked
 ```
 
 The packages are not signed, so a projector does not install them. The same sources give the same bytes on every computer with Linux and these tools.

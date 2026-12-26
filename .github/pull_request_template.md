@@ -9,8 +9,7 @@
 
 ## Checklist
 
-- [ ] `./gradlew :<id>:assemble :<id>:check :<id>:mutants checkModules checkStore` is green on my machine
-- [ ] if `rows.tsv` or `places.tsv` changed: `checks/places.txt` is renewed (`./gradlew checkLumenOs -Pupdate`)
+- [ ] `./gradlew :<id>:ready` is green on my machine, and what it wrote (`README.md`, `checks/places.txt`) is committed
 - [ ] new behaviour has a test, and every rule it adds has a planted fault in `test/faults.txt` (`docs/TESTING.md`)
 - [ ] the change stays inside the module folder (the shared parts change in lumen-os first)
 - [ ] user texts in English and Russian (`res/values`, `res/values-ru`), no new permission without a reason below

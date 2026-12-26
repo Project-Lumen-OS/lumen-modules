@@ -31,11 +31,12 @@ Anybody can. For a new module or a large change open an issue first, so that nob
 ```sh
 git clone https://github.com/<you>/lumen-modules.git && cd lumen-modules
 export ANDROID_HOME=~/Android/Sdk      # platforms;android-34 and build-tools;36.0.0
-./gradlew :waveform:assemble :waveform:check :waveform:mutants checkModules checkStore
-./gradlew checkLumenOs -Pupdate        # only if rows.tsv or places.tsv is new or changed
+./gradlew :waveform:check              # while you work
+./gradlew :waveform:ready              # before you send it
 ```
 
-`checkModules` and `checkStore` read all modules and name what the menu or the Store would refuse. `checkLumenOs` builds the menus of the lumen-os that `gradle.properties` names and writes `checks/places.txt`, where each row stands on each model. Look at the difference: it is what users will see.
+`ready` is all that the pull request is asked: the package, the tests, the planted faults (`mutants`), what the menu or the Store would refuse (`checkModules`, `checkStore`), and `checkLumenOs`, which builds the menus of the lumen-os that `gradle.properties` names. It writes
+`README.md` and `checks/places.txt`, where each row stands on each model. Look at the difference: it is what users will see.
 
 One module and one purpose for each pull request. Say on which projector you tried it, or that you could not. You cannot install the package on a projector with Lumen OS, because only the key of the Store counts there. The owner does that for you.
 
