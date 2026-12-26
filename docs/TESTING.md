@@ -18,7 +18,7 @@ Every module is tested on a computer, without a projector. The tests are ordinar
 ./gradlew :clipguard:ready                             # all that a pull request with it is asked
 ```
 
-The first run fetches the test libraries. The packages take nothing from them. What failed stands in the output, and the whole report in `build/modules/<module>/reports/tests`.
+The first run fetches the test libraries. The packages take nothing from them. `gradle/verification-metadata.xml` has the sum of each library, the same as in Lumen OS, and Gradle takes no other one. After a new version in `gradle/libs.versions.toml`: `./gradlew --write-verification-metadata sha256 check :template:mutants`, and look at what is new in the file. What failed stands in the output, and the whole report in `build/modules/<module>/reports/tests`.
 
 ## What to test
 
