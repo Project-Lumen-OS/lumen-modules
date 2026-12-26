@@ -1,0 +1,136 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# What is broken on purpose, to ask whether the tests of this module see it: ./gradlew :soundinfo:mutants (docs/TESTING.md).
+#   == FILE        the faults below are in this file of the module, or of this repository
+#   some words     what is wrong now
+#   -TEXT          the text that goes. It stands in the file once, and may begin and end in the middle of a line
+#   +TEXT          what comes in its place, nothing without such a line
+
+== src/org/lumen/module/soundinfo/TrueHd.java
+# TrueHD: the access unit walk (check nibble, resync, the Evolution frame, the unit's time)
+thd parity unchecked
+-if (((parity >> 4 ^ parity) & 0xF) != 0xF) return false;
++if (false) return false;
+thd resync drops tail
+-at = Math.max(at, len - 14);
++at = Math.max(at, len);
+thd evolution ignored
+-if ((info.flags & FLAG_EVOLUTION) != 0 && extra + 2 <= at + size)
++if (false && extra + 2 <= at + size)
+thd unit time
+-40.0 / 44_100 : 1.0 / 1200;
++40.0 / 44_100 : 1.0 / 1000;
+
+== src/org/lumen/module/soundinfo/Oamd.java
+# OAMD: positions (screen wall in front, differential steps, extended precision), silent gains
+oamd y flipped
+-float y = (0.5f - clamp(p[1] + e[1], 0, 1)) * 2f;
++float y = (clamp(p[1] + e[1], 0, 1) - 0.5f) * 2f;
+oamd differential step
+-x = prev[0] + r.readSigned(3) / 62f;
++x = prev[0] + r.readSigned(3) / 31f;
+oamd ext ignored
+-float[] e = ext != null ? ext[i] : ZERO;
++float[] e = ZERO;
+oamd ext scale
+-e[0] = EXT_STEPS[r.read(2)] / 310f;
++e[0] = EXT_STEPS[r.read(2)] / 31f;
+oamd silent gain
+-else if (code == 1) newGain = GAIN_OFF;
++else if (code == 1) newGain = 0;
+
+== src/org/lumen/module/soundinfo/Emdf.java
+# EMDF: the payload's sample offset
+emdf offset lost
+-if (r.flag()) sampleOffset = (int) r.variableBits(11, 2);
++if (r.flag()) r.variableBits(11, 2);
+
+== src/org/lumen/module/soundinfo/Eac3.java
+# E-AC-3 / AC-3: objects flag, dependent channels, bit rates
+eac3 joc ignored
+-f.joc = extensionA(r, f, programmes, fscod);
++extensionA(r, f, programmes, fscod);
+eac3 dependent ignored
+-            f.extraChannels += per[bit];
++            f.extraChannels += 0;
+eac3 rate bytes
+-f.bitrate = (long) f.size * 8 * f.rate / f.samples();
++f.bitrate = (long) f.size * f.rate / f.samples();
+ac3 rate table
+-f.bitrate = AC3_KBPS[code / 2] * 1000L;
++f.bitrate = AC3_KBPS[code / 2 - 1] * 1000L;
+
+== src/org/lumen/module/soundinfo/Dts.java
+# DTS: the lossless extension names MA
+dts ma lost
+-i.kind = has(b, next, end, XLL_SYNC) ? Kind.MA
++i.kind = false ? Kind.MA
+
+== src/org/lumen/module/soundinfo/Mkv.java
+# Matroska: cues, lacing
+mkv cues ignored
+-if (cuesAt >= 0) cues(cuesAt);
++if (false) cues(cuesAt);
+mkv xiph sizes
+-                while (p < d.length && (d[p] & 0xff) == 255) p++;
+
+== src/org/lumen/module/soundinfo/Levels.java
+# levels: RMS in dB, the bar's range, the meter's fall, PCM moments
+level rms 20
+-return (float) (10.0 * Math.log10(sumSquares / count));
++return (float) (20.0 * Math.log10(sumSquares / count));
+level range
+-static final int RANGE_DB = 60;
++static final int RANGE_DB = 50;
+level fall
+-static final float FALL_DB_PER_S = 24f;
++static final float FALL_DB_PER_S = 12f;
+
+== src/org/lumen/module/soundinfo/Pcm.java
+pcm moments
+-static final double MOMENT_S = 1.0 / 12;
++static final double MOMENT_S = 1.0 / 10;
+
+== src/org/lumen/module/soundinfo/Room.java
+# the room: dot size, a jump is a cut
+room dot vanishes
+-return (float) (full * (0.35 + 0.65 * linear));
++return (float) (full * linear);
+room jump moves
+-                if (d > JUMP) break;
+
+== src/org/lumen/module/soundinfo/Kodi.java
+# Kodi and its answers
+kodi climbs
+- && !file.contains("..");
++;
+kodi share local
+-file.startsWith("/")
++!file.isEmpty()
+
+== src/org/lumen/module/soundinfo/KodiSocket.java
+json escape
+-                else if (c == '\\') esc = true;
+
+== src/org/lumen/module/soundinfo/SoundCard.java
+# the card and the rule: honest level line, status time, unchanged cards, network files, the end
+card meta unsaid
+-        else if (w.channels.length > 0) lines.add(t.get("si_meta"));
+
+== src/org/lumen/module/soundinfo/SoundInfo.java
+rule status forever
+-if (now - statusSince < STATUS_MS) show(
++if (true) show(
+rule resends same
+-if (now - lastShow < CoreProtocol.CARD_RATE_MS || same(card, lastCard)) return;
++if (now - lastShow < CoreProtocol.CARD_RATE_MS) return;
+rule reads shares
+-        if (!Kodi.localFile(p.file)) {
++        if (false) {
+rule end keeps card
+-        core.call(CoreProtocol.CAP_OVERLAY + "." + CoreProtocol.OVERLAY_HIDE, null);
+
+== assets/lumen_module/rows.tsv
+# off by default
+row on by default
+-default	soundinfo	off
++default	soundinfo	on
