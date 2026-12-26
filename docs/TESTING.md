@@ -31,6 +31,8 @@ A test is there for a fault that a user would meet: a value of his that is lost,
 
 `:checks` asks every module what the menu and the Store ask (`checks/test`, also as `./gradlew checkModules`): rows, places, texts, manifest, picture, licence. A module does not repeat that.
 
+The service `tools/hosted/lumen-decoder` runs on Node and is tested there: `./gradlew decoderTest`.
+
 ## How a test finds things
 
 **Classes.** A test names a class and has it. The compiler looks in the sources that the recipe `app.layers` puts together, then in the shared modules of `apps/core` and `vendors`.
