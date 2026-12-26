@@ -134,7 +134,9 @@ abstract class SdkTask : DefaultTask() {
     /** Compiles our [checks] (checks/NAME.java) with [sources] of the Lumen OS in [place], and runs [main] with [words]. */
     internal fun ask(place: File, checks: List<String>, sources: List<File>, main: String, vararg words: String) {
         val classes = File(temporaryDir, "classes").apply { deleteRecursively(); mkdirs() }
-        val path = listOf("apps/store", "apps/core/lumen-json", "apps/core/lumen-module-api").joinToString(File.pathSeparator) { File(place, "$it/src").path }
+        // every shared part: the compiler takes out of them only what the sources name
+        val parts = listOf(File(place, "apps/store")) + File(place, "apps/core").listFiles().orEmpty().sorted()
+        val path = parts.map { File(it, "src") }.filter { it.isDirectory }.joinToString(File.pathSeparator)
         val faults = StringWriter()
         val good = ToolProvider.getSystemJavaCompiler().run {
             val files = getStandardFileManager(null, null, null)
