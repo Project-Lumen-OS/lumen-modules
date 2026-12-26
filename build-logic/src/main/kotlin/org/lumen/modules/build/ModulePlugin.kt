@@ -7,7 +7,6 @@ import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.provider.Property
-import org.gradle.api.tasks.Exec
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.TaskAction
 
@@ -44,27 +43,6 @@ class ModulePlugin : Plugin<Project> {
         }
         project.tasks.named("assemble").configure { dependsOn(apk) }
         project.pluginManager.apply(TestsPlugin::class.java)
-        // the modules whose tests are scripts still
-        val java = System.getProperty("java.home")
-        val run = File(project.projectDir, "test/run.sh")
-        if (run.isFile) {
-            val host = project.tasks.register("hostTest", Exec::class.java) {
-                group = "verification"
-                description = "the host test of ${project.name} (test/run.sh)"
-                workingDir = root
-                environment("JAVA_HOME", java)
-                commandLine("sh", run.path)
-            }
-            project.tasks.named("check").configure { dependsOn(host) }
-        }
-        val mutate = File(project.projectDir, "test/mutate.sh")
-        if (mutate.isFile) project.tasks.register("mutants", Exec::class.java) {
-            group = "verification"
-            description = "the mutation check of ${project.name} (test/mutate.sh)"
-            workingDir = root
-            environment("JAVA_HOME", java)
-            commandLine("sh", mutate.path)
-        }
     }
 }
 

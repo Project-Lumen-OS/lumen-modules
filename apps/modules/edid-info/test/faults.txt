@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# What is broken on purpose, to ask whether the tests of this module see it: ./gradlew :edid-info:mutants (docs/TESTING.md).
+#   == FILE        the faults below are in this file of the module, or of this repository
+#   some words     what is wrong now
+#   -TEXT          the text that goes. It stands in the file once, and may begin and end in the middle of a line
+#   +TEXT          what comes in its place, nothing without such a line
+
+== src/org/lumen/module/edidinfo/EdidApi.java
+edid put reaches core
+-        if (!"GET".equals(r.method)) {
++        if ("PATCH".equals(r.method)) {
+
+== assets/web/js/lumen-edid.js
+edid page saves
+-    if (method !== 'GET') {
++    if (method === 'X') {

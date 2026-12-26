@@ -185,7 +185,6 @@ private class Tests(private val project: Project) {
 
     private fun faults(runs: List<FaultRun>) {
         val table = project.file("test/faults.txt")
-        if (project.file("test/mutate.sh").isFile) return
         if (!table.isFile || runs.isEmpty()) {
             project.tasks.register("mutants") { doLast { logger.lifecycle("$path: no faults to plant (test/faults.txt)") } }
             return

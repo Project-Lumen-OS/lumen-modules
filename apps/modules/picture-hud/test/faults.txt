@@ -1,0 +1,145 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# What is broken on purpose, to ask whether the tests of this module see it: ./gradlew :picture-hud:mutants (docs/TESTING.md).
+#   == FILE        the faults below are in this file of the module, or of this repository
+#   some words     what is wrong now
+#   -TEXT          the text that goes. It stands in the file once, and may begin and end in the middle of a line
+#   +TEXT          what comes in its place, nothing without such a line
+
+== src/org/lumen/module/picturehud/HudLine.java
+# the words
+unread level shown
+-aplPermille < 0 ? null
++aplPermille < -1 ? null
+black level left out
+-aplPermille < 0 ? null
++aplPermille <= 0 ? null
+p995 as a code
+-Math.round(p995 * 100.0 / 255)
++p995
+light off left out
+-light >= 0 && full > 0
++light > 0 && full > 0
+light without a scale
+-light >= 0 && full > 0
++light >= 0
+one number missing drops both
+-if (apl == null) return p;
++if (apl == null) return null;
+dolby vision unnamed
+-case 2: return "DV";
+unread signal is sdr
+-if (hdrType == null) return null;
++if (hdrType == null) return "SDR";
+
+== src/org/lumen/module/picturehud/HudLoop.java
+# the pace and what is read
+every frame twice
+-a.put(CoreProtocol.KEY_AFTER, seq);
++a.put(CoreProtocol.KEY_AFTER, seq - 1);
+no wait for the frame
+-a.put(CoreProtocol.KEY_WAIT_MS, CoreProtocol.FEED_WAIT_MS);
++a.put(CoreProtocol.KEY_WAIT_MS, 0);
+planes asked for
+-new String[] {CoreProtocol.FEED_STATS}
++new String[] {CoreProtocol.FEED_STATS, CoreProtocol.FEED_LUMA}
+signal at every step
+-if (began - signalAt >= SIGNAL_MS) signal(began);
++signal(began);
+signal only once
+-        signalAt = now;
++        signalAt = Long.MAX_VALUE / 2;
+no pace
+-return Math.max(0, began + (feed ? PACE_MS : SIGNAL_MS) - now);
++return 0;
+lags behind the frame
+-CoreProtocol.CARD_RATE_MS - 20
++CoreProtocol.CARD_RATE_MS
+fast without a capture
+-(feed ? PACE_MS : SIGNAL_MS)
++PACE_MS
+slow with a capture
+-(feed ? PACE_MS : SIGNAL_MS)
++SIGNAL_MS
+feed asked everywhere
+-feed = has(caps, CoreProtocol.CAP_FRAMES, CoreProtocol.FRAMES_FEED);
++feed = true;
+light never taken
+-light = CorePort.i(r, CoreProtocol.KEY_LIGHT, -1);
+
+# how long the numbers stay
+numbers gone with one late frame
+-if (now - feedAt > FRESH_MS) apl = p995 = -1;
++apl = p995 = -1;
+numbers never go
+-if (now - feedAt > FRESH_MS) apl = p995 = -1;
+numbers gone after a menu
+-if (was) feedAt = aliveAt = now;
++if (was) aliveAt = now;
+
+# a menu
+reads under a menu
+-if (!hidden) {
++if (true) {
+capture kept under a menu
+-        if (hidden) {
+-            closeFeed();
++        if (hidden) {
+never hears of the menu
+-hidden = !CorePort.b(r, CoreProtocol.KEY_SHOWN);
++hidden = false;
+silent under a menu
+-return HIDDEN_MS;
++return 60_000;
+busy under a menu
+-return HIDDEN_MS;
++return 0;
+
+# the capture
+protected video opened anew
+-if (CoreProtocol.WHY_SECURE.equals(r.get(CoreProtocol.KEY_REFUSED))) aliveAt = now;
+stuck capture kept
+-if (now - aliveAt > STUCK_MS) {
++if (false) {
+stuck capture asked at once
+-closedAt = aliveAt = now;
++aliveAt = now;
+stuck again at every step
+-closedAt = aliveAt = now;
++closedAt = now;
+stopped capture never asked again
+-began - closedAt >= REOPEN_MS
++closedAt < 0
+
+# Core
+line given to an older core
+-if (!has(caps, CoreProtocol.CAP_HUD, CoreProtocol.HUD_LINE)) return STOP;
+gives up while core starts
+-if (!CorePort.ok(caps)) return RETRY_MS;
++if (!CorePort.ok(caps)) return STOP;
+refusal ignored
+-!CorePort.ok(r) || CorePort.b(r, CoreProtocol.KEY_REFUSED)
++!CorePort.ok(r)
+capture kept when refused
+-another module has the line
+-            closeFeed();
++another module has the line
+
+== assets/lumen_module/rows.tsv
+# the row
+on by default
+-default	picture_hud	off
++default	picture_hud	on
+not for the quick menu
+-pin	picture_hud	quick	keys
++pin	picture_hud	keys
+never runs
+-run	picture_hud
+another row than core hands over to
+-row	picture	picture_hud	toggle	picture_hud_row
+-default	picture_hud	off
+-pin	picture_hud	quick	keys
+-run	picture_hud
++row	picture	hud	toggle	picture_hud_row
++default	hud	off
++pin	hud	quick	keys
++run	hud
