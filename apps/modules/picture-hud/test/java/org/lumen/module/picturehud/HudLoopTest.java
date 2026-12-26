@@ -37,7 +37,7 @@ class HudLoopTest {
         assertWithMessage("ms from a frame to its line").that(u.latest).isAtMost(5);
         assertWithMessage("the signal, once a second").that(u.count("signal.info")).isIn(Range.closed(140L, 180L));
         assertThat(u.count("signal.info") + u.count("frames.feed") + u.count("hud.line")).isEqualTo(u.calls.size());
-        assertWithMessage("calls, nine a second at most").that(u.calls.size()).isAtMost(180 * 9);
+        assertWithMessage("calls, nine in each second and in the one at the edge").that(u.calls.size()).isAtMost(181 * 9);
     }
 
     @Test void theLineFollowsTheSignalAndTheLight() {
