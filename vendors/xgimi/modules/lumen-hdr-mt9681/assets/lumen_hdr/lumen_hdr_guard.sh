@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Lumen HDR guard: the root half of the Lumen Store module Lumen HDR (apps/modules/lumen-hdr, org.lumen.module.hdr).
+# Lumen HDR guard: the root half of the Lumen Store module Lumen HDR (org.lumen.module.hdr).
 # The module starts it once per boot through the unit's own adbd (adb root, then unroot); it lives in /dev/lhdr
 # (tmpfs) and in memory only, so a restart of the projector always comes back with the stock picture. It does what
 # the module asks in its private files:
@@ -11,9 +11,8 @@
 # (kernel/lumen_hdr_pq.c). The kernel module is loaded only when its sha256, the kernel release and the three vendor
 # display drivers equal the proven set the module passed (a row of assets/lumen_hdr/support.rows).
 # Arguments: FILES_DIR APP_DIR MODULE_SHA256 KERNEL_RELEASE KDRV_XC_SHA,UTPA2K_SHA,MIK_SHA
-# LHG_ROOT and LHG_TICK exist only for the host test (test/guard_test.sh: a fake root and a short tick).
+# LHG_ROOT exists only for the test GuardTest (a made-up root).
 R=${LHG_ROOT:-}
-TICK=${LHG_TICK:-1}
 F=$1
 A=$2
 KSHA=$3
@@ -86,7 +85,7 @@ apply() {
 off() {
     if [ -d $P ]; then
         echo 0 > $P/enable 2>/dev/null
-        sleep $TICK
+        sleep 1
         rmmod lumen_hdr 2>/dev/null || { why=unload_refused; log "unload refused"; return 1; }
         log "off, stock picture"
     fi
@@ -154,7 +153,7 @@ while [ $stop = 0 ]; do
         last=
     fi
     report
-    sleep $TICK
+    sleep 1
 done
 log "replaced"
 rm -f $D/guard.pid

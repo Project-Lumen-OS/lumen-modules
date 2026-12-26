@@ -55,9 +55,7 @@ present.
 (GPL-2.0 like this folder, published with it). In the Lumen tree `tools/kt/kt lumen-hdr ...`; anywhere else
 `kotlinc tools/kt/src/main/kotlin/org/lumen/kt/hdr -include-runtime -d lumen-hdr.jar`, then
 `java -cp lumen-hdr.jar org.lumen.kt.hdr.LumenHdrKt ...`; `tools/build_client.sh` takes that jar as `HDR_JAR` (and the hub's
-`build.sh` the jar of `kmod/Ko.kt` + `kmod/Symvers.kt` as `KMOD_JAR`) in a tree without `tools/kt/kt`. They write byte for byte what the Python scripts that came
-with the module wrote (gen_tables.py, gen_symvers.py, verify_ko.py, meta_test.py; proved on the stock v1.3.38 kernel,
-its three vendor modules and every built module, 2026-12-10) and need no kabi.py or pyelftools. The gate record of the file
+`build.sh` the jar of `kmod/Ko.kt` + `kmod/Symvers.kt` as `KMOD_JAR`) in a tree without `tools/kt/kt`. They need no other tool. The gate record of the file
 the Store module ships is `prebuilt/lumen_hdr_k5.15.192.ko.gate.json` (GREEN against stock v1.3.38 of the X50 line, and
 with the same result against the TITAN overseas v1.3.44: `prebuilt/README.md`).
 
@@ -74,7 +72,8 @@ read-only VR layout check on a unit, an HDR10 pattern test (every highlight step
 mids brighter than stock), then one row of `support.rows`.
 
 ## Tests
-`sh test/run_host.sh`: generates the tables, builds `lh_host` from the module's own C file, runs
-`kt lumen-hdr meta-test lh_host test/legacy_golden.json`, then `host_test.py` on a test clip and a stock HDR.ini (exit 77 = SKIP on a host without numpy +
-imageio_ffmpeg (LH_PY), the clip (LH_CLIP, `test/make_clip.py` makes one) or the ini (LH_INI)). Picture numbers from a
-post-PQ capture: `test/capab.py`, `test/stockfit.py`.
+`./gradlew :lumen-hdr-mt9681:check`: `CurveTest` builds the module's own C file with the tables of the module and compares its curve with a reference in floating point and with the
+first engine, bit for bit. `HubClientTest` plays the kernel hub for `lumen_hdr_main.c`. `../test` has both.
+
+For the picture on a unit take a still with patches of known light (PQ, BT.2020, 100 to 4000 nits), and look at stock and Lumen HDR on
+the very same frame.

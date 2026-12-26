@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.icons;
 
-import android.animation.ObjectAnimator;
-import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.drawable.Drawable;
 import android.view.View;
-import android.view.animation.LinearInterpolator;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 
@@ -20,8 +17,6 @@ import android.widget.LinearLayout;
 public final class Icons {
     /** The size of a mark at the end of a list row, in dp (the stock rows draw their marks at 24 dp). */
     public static final int ROW_DP = 24;
-    /** A switch is drawn wider: the toggle icon's track is 40 dp long at this size. */
-    public static final int TOGGLE_DP = 40;
 
     private Icons() {}
 
@@ -85,25 +80,6 @@ public final class Icons {
             case WARN: return R.drawable.lumen_ic_warning;
             case INFO: return R.drawable.lumen_ic_info;
             default: return R.drawable.lumen_ic_pending;
-        }
-    }
-
-    /** Shows a step or check state in {@code color}; a running step's arc turns until the state changes. */
-    public static void status(ImageView v, IconStatus s, int color) {
-        v.setImageResource(statusIcon(s));
-        v.setImageTintList(ColorStateList.valueOf(color));
-        Object running = v.getTag(R.drawable.lumen_ic_progress);
-        if (s == IconStatus.RUNNING && running == null) {
-            ObjectAnimator a = ObjectAnimator.ofFloat(v, View.ROTATION, 0f, 360f);
-            a.setDuration(1000);   // theme: Motion.MS1000, one turn a second (no lumen-ui here: PublicModuleTest)
-            a.setRepeatCount(ValueAnimator.INFINITE);
-            a.setInterpolator(new LinearInterpolator());
-            a.start();
-            v.setTag(R.drawable.lumen_ic_progress, a);
-        } else if (s != IconStatus.RUNNING && running != null) {
-            ((ObjectAnimator) running).cancel();
-            v.setRotation(0f);
-            v.setTag(R.drawable.lumen_ic_progress, null);
         }
     }
 

@@ -39,8 +39,8 @@ public final class LumenCore {
     private LumenCore() {}
 
     /**
-     * App start: how to reach the menu engine (built only when first asked) and the menu built now (null before its
-     * first build), the same suppliers the network API and the family menu use.
+     * App start: how to reach the menu engine (the store of the values, no view is built for it) and the menu built now (null
+     * while there is none).
      */
     public static synchronized void start(Context c, Supplier<Projector> projector, Supplier<MenuController> builtMenu) {
         try {
@@ -60,7 +60,8 @@ public final class LumenCore {
             CoreHolder.calls();                                  // Core's own capabilities (session, settings, events)
             netApiHandover(sApp);                                // the network API's switch and clients, once
             hudHandover(sApp);                                   // the menu's old Picture HUD row, once
-            ReadingCaps.install();                               // signal and sensors: the family's panel readers
+            OlderUpdater.start(sApp);                            // an image from before the common statistics choice
+            ReadingCaps.install();                               // signal and sensors: what the two panels show
             OverlayCaps.install(sApp, runs());                   // level 9: the overlay host and the line of the HUD
             org.lumen.projector.panel.FeatureWatch.listen((id, value) -> {   // every row written: an event for modules
                 event(CoreProtocol.EV_FEATURE, id + "=" + value);
@@ -77,9 +78,15 @@ public final class LumenCore {
             CecCaps.install(sApp);                               // the HDMI-CEC bus, where the framework runs a CEC TV
             IntentFilter screen = new IntentFilter(Intent.ACTION_SCREEN_OFF);
             screen.addAction(Intent.ACTION_SCREEN_ON);
+            screen.addAction(Intent.ACTION_SHUTDOWN);
             sApp.registerReceiver(new BroadcastReceiver() {
                 @Override public void onReceive(Context ctx, Intent i) {
                     boolean on = Intent.ACTION_SCREEN_ON.equals(i.getAction());
+                    if (Intent.ACTION_SHUTDOWN.equals(i.getAction())) {
+                        if (org.lumen.core.CoreHealth.proves(android.os.SystemProperties.get("sys.shutdown.requested", ""), sSettled)) worked();
+                        return;
+                    }
+                    if (!on && sSettled) worked();
                     ModuleMenu.screen(sApp, on);                     // modules that run stop for the sleep, start on wake
                     event(CoreProtocol.EV_SCREEN, on ? "on" : "off");
                 }
@@ -100,8 +107,26 @@ public final class LumenCore {
             String line = org.lumen.core.CoreHealth.line(c.getPackageName(), vc);
             if (!line.isEmpty()) android.os.SystemProperties.set(org.lumen.core.CoreHealth.PROP, line);
             Log.i(TAG, "healthy: " + line);
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> sSettled = true, org.lumen.core.CoreHealth.SETTLED_MS);
+            sHealth = line;
         } catch (Throwable t) {
             Log.w(TAG, "health line: " + t);
+        }
+    }
+
+    /** The health line of this Core, null before it is healthy, and whether it has run for {@code SETTLED_MS} since. */
+    private static volatile String sHealth;
+    private static volatile boolean sSettled;
+
+    /** The user turns the projector off or restarts it: the boots that the watchdog has counted so far were good ones. */
+    private static void worked() {
+        String line = sHealth;
+        if (line == null) return;
+        try {
+            String prop = org.lumen.core.CoreHealth.PROP_TRIAL;
+            if (org.lumen.core.CoreHealth.counts(android.os.SystemProperties.get(prop, ""), line)) android.os.SystemProperties.set(prop, "");
+        } catch (Throwable t) {
+            Log.w(TAG, "boots of the update: " + t);
         }
     }
 
@@ -147,7 +172,7 @@ public final class LumenCore {
 
     /**
      * The signal's transfer for the frames feed of Core API level 9 ("sdr", "pq", "hlg", "" unknown): the family's
-     * capture asks it per feed answer; it comes from Core's last signal read, never a read on the caller's thread.
+     * capture asks it per feed answer; it is what the projector's signal state knows, never a read on the caller's thread.
      */
     public static String transfer() { return OverlayCaps.transfer(); }
 
@@ -217,9 +242,9 @@ public final class LumenCore {
     }
 
     /**
-     * A family whose colour space is not a menu row (the Z9X and the HB: the professional picture page): its own control
-     * for the capability "colorspace" (Core API 12), before {@link #start}; every other family gets the menu's colour
-     * space row there. Offered only where the model's signal rows have the HDMI receiver bridge (its label of the source).
+     * A family with a colour space control of its own beside the menu's row (its stock closes the row
+     * in the AI picture modes) for the capability "colorspace" (Core API 12), before {@link #start}; every other family gets
+     * the menu's row there. Offered only where the model's signal rows have the HDMI receiver bridge (its label of the source).
      */
     public static void colorSpace(org.lumen.core.ColorSpaceCap.Path path) {
         ColorSpaceCaps.family(path);

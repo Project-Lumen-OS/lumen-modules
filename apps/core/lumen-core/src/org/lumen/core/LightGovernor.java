@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.core;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -72,7 +73,7 @@ public final class LightGovernor implements CoreCalls.Capability {
         public final long offMs;
         /** A holder that makes no call for this long gets its light back, ms. */
         public final long leaseMs;
-        /** The user's light is read again after this long, ms (he may change it). */
+        /** The user's light is read again after this long, ms (a change the family did not make itself). */
         public final long userMs;
 
         public Limits(int floor, int full, long writeMs, long offMs, long leaseMs, long userMs) {
@@ -91,9 +92,12 @@ public final class LightGovernor implements CoreCalls.Capability {
     private final Clock clock;
     private final CoreEvents events;
     private Object dimHolder, offHolder;
-    private long dimAt = -1, onAt = -1, userAt = -1;
-    private long dimCall = -1, offCall = -1;
+    private long dimAt = -1, onAt = -1, userAt;
+    /** The last call of the module that holds the dim, the light off. */
+    private long dimCall, offCall;
     private int user = -1;
+    /** The user's level was written since the last read of it ({@link #userChanged}). */
+    private volatile boolean userStale;
     /** The level a module's dim holds now (per mille), valid while {@link #dimHolder} holds it. */
     private int dimLevel = -1;
     private boolean asleep;
@@ -131,13 +135,13 @@ public final class LightGovernor implements CoreCalls.Capability {
             case "dim":
                 return dim(client, intArg(args, CoreProtocol.KEY_PERMILLE));
             case "back":
-                back(client, "module");
-                return r;
+                back(client);
+                return Collections.emptyMap();
             case "off":
                 return off(client);
             case "on":
-                on(client, "module");
-                return r;
+                on(client);
+                return Collections.emptyMap();
             case "state":
                 synchronized (this) {
                     r.put(CoreProtocol.KEY_HELD, client.equals(dimHolder) || client.equals(offHolder));
@@ -168,10 +172,20 @@ public final class LightGovernor implements CoreCalls.Capability {
     /** The full scale of {@link #shown} (Limits.full). */
     public int full() { return lim.full; }
 
-    /** The user's light, read again when older than {@link Limits#userMs} ({@code now}: a module asked, read it now). */
+    /**
+     * The family wrote the user's light level: the next dim reads it before it writes, so a module is never brighter than
+     * the level he just chose. Without the lock, so the family's HAL thread never waits for a module's call.
+     */
+    public void userChanged() { userStale = true; }
+
+    /**
+     * The user's light, read again when he changed it or when older than {@link Limits#userMs} ({@code now}: a module
+     * asked, read it now).
+     */
     private synchronized int user(boolean now) throws Exception {
         long t = clock.now();
-        if (now || user < 0 || userAt < 0 || t - userAt >= lim.userMs) {
+        if (now || userStale || user < 0 || t - userAt >= lim.userMs) {
+            userStale = false;                              // before the read: a change during it is read again
             int u = hal.user();
             if (u >= 0) {
                 user = Math.min(lim.full, u);
@@ -184,7 +198,7 @@ public final class LightGovernor implements CoreCalls.Capability {
     private synchronized Map<String, Object> dim(Object client, int ask) throws Exception {
         Map<String, Object> r = new LinkedHashMap<>();
         if (ask == Integer.MIN_VALUE) throw new IllegalArgumentException("no permille");
-        if ((offHolder != null && !client.equals(offHolder)) || (dimHolder != null && !client.equals(dimHolder))) {
+        if ((offHolder != null && !CoreCalls.sameApp(client, offHolder)) || (dimHolder != null && !CoreCalls.sameApp(client, dimHolder))) {
             r.put(CoreProtocol.KEY_BUSY, true);
             return r;
         }
@@ -210,7 +224,7 @@ public final class LightGovernor implements CoreCalls.Capability {
         try {
             hal.dim(want);
         } catch (Exception e) {
-            giveBack("dim failed");                         // unknown state: the user's light, then the module learns
+            giveBack();                                     // unknown state: the user's light, then the module learns
             throw e;
         }
         dimAt = now;
@@ -223,7 +237,35 @@ public final class LightGovernor implements CoreCalls.Capability {
         return r;
     }
 
-    private synchronized void back(Object client, String why) throws Exception {
+    /**
+     * The app itself lowers the light for a while, its screensaver: down to {@code permille} and never up, without a lease, until
+     * {@link #handBack}. A module that dims loses its hold and is told so, and hears "busy" as long as this lasts. False, and nothing
+     * is written: the light is parked for a sleep, cannot be read, or is that low already.
+     */
+    public synchronized boolean lower(Object owner, int permille) throws Exception {
+        if (asleep) return false;
+        int want = Math.max(lim.floor, permille);
+        if (want >= user(true)) return false;               // also a light that cannot be read, which is below any
+        boolean taken = dimHolder != null && !dimHolder.equals(owner);
+        journal.owe(DIM, true);
+        dimHolder = owner;
+        dimCall = Long.MAX_VALUE;                           // no lease: never silent for too long
+        try {
+            hal.dim(want);
+        } catch (Exception e) {
+            giveBack();
+            throw e;
+        }
+        dimAt = clock.now();
+        dimLevel = want;
+        if (taken && events != null) events.post(CoreProtocol.EV_LIGHT_BACK, "screensaver");
+        return true;
+    }
+
+    /** The end of {@link #lower}: the light of the user back, at the wake if the projector sleeps. Nothing when it is not held. */
+    public synchronized void handBack(Object owner) throws Exception { back(owner); }
+
+    private synchronized void back(Object client) throws Exception {
         if (!client.equals(dimHolder)) return;              // not held: the light is the user's, no call
         dimHolder = null;
         if (asleep) return;                                 // parked: the wake gives it back
@@ -234,7 +276,7 @@ public final class LightGovernor implements CoreCalls.Capability {
 
     private synchronized Map<String, Object> off(Object client) throws Exception {
         Map<String, Object> r = new LinkedHashMap<>();
-        if (offHolder != null && !client.equals(offHolder)) {
+        if (offHolder != null && !CoreCalls.sameApp(client, offHolder)) {
             r.put(CoreProtocol.KEY_BUSY, true);
             return r;
         }
@@ -253,23 +295,23 @@ public final class LightGovernor implements CoreCalls.Capability {
         try {
             hal.off();
         } catch (Exception e) {
-            relight("off failed");
+            relight();
             throw e;
         }
-        return r;
+        return Collections.emptyMap();
     }
 
-    private synchronized void on(Object client, String why) throws Exception {
+    private synchronized void on(Object client) throws Exception {
         if (!client.equals(offHolder)) return;              // not held: no call
         if (asleep) {
             offHolder = null;                               // parked: the wake gives it back
             return;
         }
-        relight(why);
+        relight();
     }
 
     /** Under the lock: the light on unless the user's own Turn off screen holds it, the mark cleared. */
-    private void relight(String why) throws Exception {
+    private void relight() throws Exception {
         offHolder = null;
         if (hal.userOff()) {
             journal.owe(OFF, false);
@@ -281,9 +323,9 @@ public final class LightGovernor implements CoreCalls.Capability {
     }
 
     /** Under the lock: everything any module holds back now (no throw: the next path still runs). */
-    private void giveBack(String why) {
+    private void giveBack() {
         try {
-            if (offHolder != null || journal.owed(OFF)) relight(why);
+            if (offHolder != null || journal.owed(OFF)) relight();
         } catch (Exception ignored) {
             // the mark stays: the next restore tries again
         }
@@ -299,15 +341,18 @@ public final class LightGovernor implements CoreCalls.Capability {
         }
     }
 
-    /** The kill switch: a module died, stopped or was removed; what it held comes back at once (at the wake if asleep). */
+    /**
+     * The kill switch: a module died, stopped or was removed; what it held comes back at once (at the wake if asleep). What it took since
+     * then, back with a new process, is a hold of its next life and stays.
+     */
     @Override public synchronized void clientGone(Object client) {
         try {
-            if (client.equals(offHolder)) on(client, "module gone");
+            if (client.equals(offHolder)) on(client);
         } catch (Exception ignored) {
             // the mark stays: restore at the next start
         }
         try {
-            if (client.equals(dimHolder)) back(client, "module gone");
+            if (client.equals(dimHolder)) back(client);
         } catch (Exception ignored) {
             // the mark stays
         }
@@ -316,14 +361,14 @@ public final class LightGovernor implements CoreCalls.Capability {
     /** The family takes the light back from every module now (a source change); modules learn it as an event. */
     public synchronized void release(String why) {
         boolean held = offHolder != null || dimHolder != null || journal.owed(OFF) || journal.owed(DIM);
-        if (!asleep) giveBack(why);
+        if (!asleep) giveBack();
         if (held && events != null) events.post(CoreProtocol.EV_LIGHT_BACK, why);
     }
 
     /** Core started (the projector app): what a module left in this boot comes back ({@code boot}: the light on once). */
     public synchronized void restore(boolean boot) {
         try {
-            if (journal.owed(OFF) || boot) relight(boot ? "boot" : "restore");
+            if (journal.owed(OFF) || boot) relight();
         } catch (Exception ignored) {
             // the mark stays
         }
@@ -347,7 +392,7 @@ public final class LightGovernor implements CoreCalls.Capability {
         Object off = offHolder, dim = dimHolder;
         offHolder = dimHolder = null;
         try {
-            if (off != null || journal.owed(OFF)) relight("wake");
+            if (off != null || journal.owed(OFF)) relight();
         } catch (Exception ignored) {
             // the mark stays
         }
@@ -373,12 +418,12 @@ public final class LightGovernor implements CoreCalls.Capability {
     public synchronized void tick() {
         long now = clock.now();
         try {
-            if (offHolder != null && !asleep && offCall >= 0 && now - offCall > lim.leaseMs) relight("lease");
+            if (offHolder != null && !asleep && now - offCall > lim.leaseMs) relight();
         } catch (Exception ignored) {
             // the mark stays
         }
         try {
-            if (dimHolder != null && !asleep && dimCall >= 0 && now - dimCall > lim.leaseMs) back(dimHolder, "lease");
+            if (dimHolder != null && !asleep && now - dimCall > lim.leaseMs) back(dimHolder);
         } catch (Exception ignored) {
             // the mark stays
         }
@@ -389,7 +434,7 @@ public final class LightGovernor implements CoreCalls.Capability {
         return (th, e) -> {
             try {
                 synchronized (this) {
-                    giveBack("crash");
+                    giveBack();
                 }
             } catch (Throwable ignored) {
                 // the next start's restore tries again

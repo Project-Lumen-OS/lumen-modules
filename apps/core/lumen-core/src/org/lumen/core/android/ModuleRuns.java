@@ -21,7 +21,7 @@ import org.lumen.moduleapi.CoreProtocol;
 
 /**
  * The Store modules that run ("Modules that run"): a module whose {@code run} row
- * is on (ModuleRows; a module that runs is on from its install, 2026-12-12) gets its service of the action
+ * is on (ModuleRows; a module that runs is on from its install) gets its service of the action
  * CoreProtocol.ACTION_RUN bound by Core while Android is awake (ModuleMenuPlan.runs decides), so its process lives
  * exactly that long, at the projector app's priority, without a notification; the module's algorithm then calls Core
  * (frames, light) from its process. On every family: Core binds, the family only hands over its light.
@@ -114,17 +114,13 @@ final class ModuleRuns {
     private void stop(String pkg, boolean relight) {
         Conn c = bound.remove(pkg);
         if (c == null) return;
-        if (relight) gone(c);
+        if (relight) CoreHolder.calls().clientGone(c.module());
         try {
             app.unbindService(c);
         } catch (RuntimeException ignored) {
             // unbound already
         }
         Log.i(TAG, "stops " + pkg);
-    }
-
-    private static void gone(Conn c) {
-        CoreHolder.calls().clientGone(CoreCalls.Caller.of(c.uid, c.pkg));
     }
 
     private int uid(String pkg) {
@@ -145,16 +141,18 @@ final class ModuleRuns {
             this.uid = uid;
         }
 
+        CoreCalls.Caller module() { return CoreCalls.Caller.of(uid, pkg); }
+
         @Override public void onServiceConnected(ComponentName n, IBinder b) {}
 
         /** The module's process died: the kill switch now; Android binds it again by itself (BIND_AUTO_CREATE). */
         @Override public void onServiceDisconnected(ComponentName n) {
             Log.w(TAG, pkg + " died, what it held back");
-            gone(this);
+            CoreHolder.sessions().serviceDied(module());
         }
 
         @Override public void onBindingDied(ComponentName n) {
-            gone(this);
+            CoreHolder.sessions().serviceDied(module());
             synchronized (ModuleRuns.this) {
                 if (bound.get(pkg) != this) return;
                 bound.remove(pkg);

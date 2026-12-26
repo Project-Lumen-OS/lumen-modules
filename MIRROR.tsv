@@ -2,7 +2,7 @@
 # at this commit. Lumen OS owns them: a change goes into lumen-os first, and ./gradlew syncSdk brings it here (CONTRIBUTING.md).
 # ./gradlew checkSdk is red when a file of the copy is not the one of that commit.
 # PATH	FILTER: patterns with commas, for the names below PATH. ! leaves out, others alone are taken. DIR/ is a folder, ** any characters, * all but a slash
-commit	b6054c5f3bc3000ee4ad20dcc5856a13c8e9907f
+commit	a0c10148d8a06e4d76b08875b0912bc3f66bb292
 apps/core/lumen-audio	src/org/lumen/audio/CodecNames.java
 apps/core/lumen-common-strings	!test/,!tools/
 apps/core/lumen-control	src/org/lumen/control/KeyAction.java,src/org/lumen/control/RemoteKey.java,src/org/lumen/control/utils/LanAddress.java

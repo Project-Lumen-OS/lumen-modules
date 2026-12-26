@@ -2,16 +2,17 @@
 package org.lumen.core;
 
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
 /**
- * The stock rule for the UI refresh rate, as plain Java (host-tested, UiRateFamilyTest). Android side:
+ * The stock rule for the UI refresh rate, as plain Java (host-tested, UiRefreshTest). Android side:
  * {@link org.lumen.core.android.UiRefreshDriver}; the family that has the rule names the vendor's two properties
- * (its vendor layer, org.lumen.projector.refresh.UiRateFamily).
+ * (its vendor layer, org.lumen.projector.sys.UiRateFamily).
  *
- * What a stock with a 120 Hz UI does (read in the stock trees and on a live stock unit, 2026-12-17):
+ * What a stock with a 120 Hz UI does (read in the stock trees and on a live stock unit):
  * <ul>
  * <li>its graphics HAL offers 1920x1080 at 120, 100, 60 and 50 Hz and the model's properties carry the flag "the UI
  *     supports 120 fps"; the models whose stock has no such flag offer 60 Hz only;</li>
@@ -22,7 +23,7 @@ import java.util.Set;
  *     display is skipped. Every other package keeps the Android default (60 Hz).</li>
  * </ul>
  * Lumen runs the stock vendor under a LineageOS framework that has no such list, so its default stays 60 Hz everywhere
- * (live beta, 2026-12-16: modes 120/100/60/50, default mode 120, active mode 60). Lumen's equivalent of the list is
+ * (modes 120/100/60/50, default mode 120, active mode 60). Lumen's equivalent of the list is
  * {@link #screens}: the screens of its own launcher, store, files, setup and the TV settings.
  */
 public final class UiRefresh {
@@ -44,8 +45,6 @@ public final class UiRefresh {
             this.height = height;
             this.hz = hz;
         }
-
-        @Override public String toString() { return id + ":" + width + "x" + height + "@" + hz; }
     }
 
     /**
@@ -61,6 +60,15 @@ public final class UiRefresh {
         s.add("org.lumen.setup/");
         s.add("com.android.tv.settings/");
         return Collections.unmodifiableSet(s);
+    }
+
+    /**
+     * What to give back after a raise, if {@code now} is found and nobody has noted a raise: the value itself, or the
+     * Android default (0) if it is {@link #RATE}. Nothing else in Lumen writes that, so a Core that the watchdog has
+     * taken away with its notes left it there.
+     */
+    public static float before(float now) {
+        return now == RATE ? 0f : now;
     }
 
     /** The stock's model flag: the property reads "1" and nothing else. */
@@ -90,9 +98,7 @@ public final class UiRefresh {
     /** Whether the activity {@code pkg/class} is one of {@code screens}. */
     public static boolean listed(String top, Set<String> screens) {
         if (top == null || screens == null) return false;
-        int i = top.indexOf('/');
-        if (i <= 0) return false;
-        return screens.contains(top.substring(0, i + 1)) || screens.contains(top);
+        return screens.contains(top.substring(0, top.indexOf('/') + 1)) || screens.contains(top);
     }
 
     /**
@@ -101,13 +107,9 @@ public final class UiRefresh {
      */
     public static Mode target(List<Mode> modes, Mode current) {
         if (modes == null || current == null) return null;
-        Mode best = null;
-        for (Mode m : modes) {
-            if (m.width != current.width || m.height != current.height) continue;
-            if (Math.abs(m.hz - RATE) > TOLERANCE) continue;
-            if (best == null || m.id < best.id) best = m;
-        }
-        return best;
+        return modes.stream()
+                .filter(m -> m.width == current.width && m.height == current.height && Math.abs(m.hz - RATE) <= TOLERANCE)
+                .min(Comparator.comparingInt(m -> m.id)).orElse(null);
     }
 
     /**

@@ -10,6 +10,9 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
+import java.util.function.LongConsumer;
+import java.util.function.LongSupplier;
 import java.util.regex.Pattern;
 
 import org.lumen.moduleapi.CoreProtocol;
@@ -100,6 +103,9 @@ public final class KernelModules implements CoreCalls.Capability {
     public static final String LOADED = "loaded", OFF = "off", FAILED = "failed", BLOCKED = "blocked";
     static final String WANT = "want.", PARAM = "param.";
     static final Pattern VALUE = Pattern.compile("[A-Za-z0-9_.,:-]{0,64}");
+    /** The loader's longest transaction (a few insmods, a 1 s settle, the copies staged), how often Core looks for the answer
+     *  and when it sets a request without one again. */
+    static final long TIMEOUT_MS = 20_000L, POLL_MS = 50L, AGAIN_MS = 500L;
     static final Set<String> GPL = Collections.unmodifiableSet(new LinkedHashSet<>(java.util.Arrays.asList(
             "GPL", "GPL v2", "GPL and additional rights", "Dual BSD/GPL", "Dual MIT/GPL", "Dual MPL/GPL")));
 
@@ -110,6 +116,8 @@ public final class KernelModules implements CoreCalls.Capability {
     private final Set<String> blocked = new LinkedHashSet<>();
     private final Map<String, String> reasons = new LinkedHashMap<>();
     private boolean disabled;
+    /** The loader has said what it holds: that changes only by the requests of this Core, and every answer says it anew. */
+    private boolean told;
     /** volatile: read without the monitor ({@link #last}) while a transaction holds it */
     private volatile String last = "";
 
@@ -148,8 +156,7 @@ public final class KernelModules implements CoreCalls.Capability {
                 return unload(pkg, true);
             case CoreProtocol.KMOD_PARAM:
                 if (pkg == null || !module) return refused(CoreProtocol.KMOD_CALLER);
-                return param(pkg, str(args, CoreProtocol.KEY_NAME), str(args, CoreProtocol.KEY_KEY),
-                        str(args, CoreProtocol.KEY_VALUE));
+                return param(pkg, str(args, CoreProtocol.KEY_NAME), wanted(args));
             default: return null;
         }
     }
@@ -337,7 +344,7 @@ public final class KernelModules implements CoreCalls.Capability {
         Env e = env();
         if (forget) unit.remove(WANT + pkg);
         if (e.profile == null) return refusal(pkg, e.reason);
-        refresh(e.profile.name);                       // what is loaded now (Core may have restarted since)
+        refresh(e.profile.name);
         List<KmodRows.Row> rows = rowsOf(pkg, e.profile.name);
         List<String> lines = new ArrayList<>();
         for (int k = rows.size() - 1; k >= 0; k--) {
@@ -354,20 +361,41 @@ public final class KernelModules implements CoreCalls.Capability {
         return r;
     }
 
-    private Map<String, Object> param(String pkg, String name, String key, String value) throws Exception {
-        if (name == null || key == null || value == null || !VALUE.matcher(value).matches()) {
-            return refused(CoreProtocol.KMOD_PARAM_KEY);
+    /**
+     * The parameters of a kmod.param call, in their order: several (keys, values; level 15) or one (key, value). Null when they
+     * are not whole.
+     */
+    private static Map<String, String> wanted(Map<String, Object> args) {
+        Object keys = args == null ? null : args.get(CoreProtocol.KEY_KEYS), values = args == null ? null : args.get(CoreProtocol.KEY_VALUES);
+        if (keys == null && values == null) {
+            keys = new String[] {str(args, CoreProtocol.KEY_KEY)};
+            values = new String[] {str(args, CoreProtocol.KEY_VALUE)};
         }
+        if (!(keys instanceof String[]) || !(values instanceof String[])) return null;
+        String[] k = (String[]) keys, v = (String[]) values;
+        if (k.length == 0 || k.length != v.length) return null;
+        Map<String, String> m = new LinkedHashMap<>();
+        for (int i = 0; i < k.length; i++) if (k[i] == null || v[i] == null || m.put(k[i], v[i]) != null) return null;
+        return m;
+    }
+
+    /** Keeps the parameters for every load and, when the module is loaded, sets them now, all in one request to the loader. */
+    private Map<String, Object> param(String pkg, String name, Map<String, String> wanted) throws Exception {
+        if (name == null || wanted == null) return refused(CoreProtocol.KMOD_PARAM_KEY);
+        for (String value : wanted.values()) if (!VALUE.matcher(value).matches()) return refused(CoreProtocol.KMOD_PARAM_KEY);
         Env e = env();
         if (e.profile == null) return refusal(pkg, e.reason);
         KmodRows.Row row = null;
         for (KmodRows.Row r : rowsOf(pkg, e.profile.name)) if (r.name.equals(name)) row = r;
-        if (row == null || !row.params.contains(key)) return refused(CoreProtocol.KMOD_PARAM_KEY);
-        unit.put(PARAM + pkg + "." + name + "." + key, value);
+        if (row == null || !row.params.containsAll(wanted.keySet())) return refused(CoreProtocol.KMOD_PARAM_KEY);
+        List<String> lines = new ArrayList<>();
+        for (Map.Entry<String, String> p : wanted.entrySet()) {
+            unit.put(PARAM + pkg + "." + name + "." + p.getKey(), p.getValue());
+            lines.add("param " + name + " " + p.getKey() + " " + p.getValue());
+        }
         refresh(e.profile.name);
         if (!row.sha256.equals(loaded.get(name))) return refused(CoreProtocol.KMOD_NOT_LOADED);
-        Map<String, Object> r = ask(CoreProtocol.KMOD_PARAM, e.profile.name, "user",
-                Collections.singletonList("param " + name + " " + key + " " + value), Collections.emptyMap());
+        Map<String, Object> r = ask(CoreProtocol.KMOD_PARAM, e.profile.name, "user", lines, Collections.emptyMap());
         r.putAll(info(pkg));
         return r;
     }
@@ -384,9 +412,9 @@ public final class KernelModules implements CoreCalls.Capability {
 
     /** After the boot completed (and after an update of a module): every module that wants its kernel modules, in. */
     public synchronized List<String> bootLoad() {
-        List<String> done = new ArrayList<>();
         Env e = env();
-        if (e.profile == null) return done;
+        if (e.profile == null) return Collections.emptyList();
+        List<String> done = new ArrayList<>();
         refresh(e.profile.name);
         List<String> pkgs = new ArrayList<>();
         for (String k : unit.keys(WANT)) pkgs.add(k.substring(WANT.length()));
@@ -415,8 +443,12 @@ public final class KernelModules implements CoreCalls.Capability {
 
     // ---- the root loader
 
-    /** What the loader holds now (its state request): the loaded modules, the blocked builds, its lock. */
+    /**
+     * What the loader holds (its state request): the loaded modules, the blocked builds, its lock. Asked only while it is not
+     * known: after a start of Core, and after a request without an answer.
+     */
     private void refresh(String profile) {
+        if (told) return;
         try {
             ask(CoreProtocol.KMOD_STATE, profile, "auto", Collections.emptyList(), Collections.emptyMap());
         } catch (Exception x) {
@@ -433,12 +465,14 @@ public final class KernelModules implements CoreCalls.Capability {
         t.append("profile ").append(profile).append('\n');
         t.append("mode ").append(mode).append('\n');
         for (String l : lines) t.append(l).append('\n');
+        told = false;                                  // until this answer is there
         String text = unit.ask(req, t.toString(), files);
         Result res = Result.parse(text, req);
         if (res == null) {
             last = req + ": no answer";
             return refused(CoreProtocol.KMOD_LOADER);
         }
+        told = true;
         loaded.clear();
         loaded.putAll(res.loaded);
         blocked.clear();
@@ -448,6 +482,27 @@ public final class KernelModules implements CoreCalls.Capability {
         last = req + ": " + res.status;
         if (res.ok()) return new LinkedHashMap<>();
         return refused(res.reason());
+    }
+
+    /**
+     * Sets a request and waits until it is {@code answered}; false when no answer came in {@link #TIMEOUT_MS}. The loader of older
+     * images loses a request that comes while it is just ending (init does not start a oneshot that still runs), so one without an
+     * answer is set again every {@link #AGAIN_MS}, the same with the same token: init ignores that while the loader works on it,
+     * and the loader does not serve a request twice that has its answer.
+     */
+    public static boolean await(Runnable set, BooleanSupplier answered, LongSupplier clock, LongConsumer sleep) {
+        long start = clock.getAsLong(), last = start;
+        set.run();
+        while (!answered.getAsBoolean()) {
+            long now = clock.getAsLong();
+            if (now - start >= TIMEOUT_MS) return false;
+            if (now - last >= AGAIN_MS) {
+                set.run();
+                last = now;
+            }
+            sleep.accept(POLL_MS);
+        }
+        return true;
     }
 
     private String token() {

@@ -1,42 +1,61 @@
-# MODULE/ROW<TAB>where it stands<TAB>the models: every row with places, by the rule of the menu (BesideTest). At run
-# time MenuController.place also needs the projector to show the row that it stands beside.
-auto-colorspace/autocs	beside picture.gamut (page picture.settings)	g0100 g0104 g0109 g0110 g0111 g0114 g0115 g0124 g0125 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063
-auto-colorspace/autocs	the family's professional page beside the first of [gamut] it shows, else the end of picture	g0058 g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130 g0147
-auto-colorspace/autocs_input	beside picture.gamut (page picture.settings)	g0100 g0104 g0109 g0110 g0111 g0114 g0115 g0124 g0125 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063
-auto-colorspace/autocs_input	the family's professional page beside the first of [gamut] it shows, else the end of picture	g0058 g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130 g0147
+# MODULE/ROW<TAB>where it stands<TAB>the models: every row with places, by the rule of the menu (PlacesTest). At run
+# time the menu also needs the projector to show the row that it stands beside.
+auto-colorspace/autocs	beside picture.gamut (page picture.pro)	g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130 g0147
+auto-colorspace/autocs	beside picture.gamut (page picture.settings)	g0100 g0104 g0109 g0110 g0111 g0114 g0115 g0124 g0125 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063 kd11cn
+auto-colorspace/autocs	the end of picture	g0058
+auto-colorspace/autocs_input	beside picture.gamut (page picture.pro)	g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130 g0147
+auto-colorspace/autocs_input	beside picture.gamut (page picture.settings)	g0100 g0104 g0109 g0110 g0111 g0114 g0115 g0124 g0125 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063 kd11cn
+auto-colorspace/autocs_input	the end of picture	g0058
 auto3d/auto3d	beside picture.3d (section picture)	g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0100 g0104 g0109 g0110 g0111 g0114 g0115 g0124 g0125 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063
-auto3d/auto3d	the family's professional page beside the first of [3d] it shows, else the end of picture	g0058 g0130 g0147
-black-frame/black_frame	beside picture.black_tuning (page picture.settings)	g0100 g0109 g0110 g0111 h0061 h0062 h0063
+auto3d/auto3d	the end of picture	g0058 g0130 g0147 kd11cn
+black-frame/black_frame	beside picture.black_tuning (page picture.pro)	g0070
+black-frame/black_frame	beside picture.black_tuning (page picture.settings)	g0100 g0104 g0109 g0110 g0111 h0061 h0062 h0063
+black-frame/black_frame	beside picture.dynamic_black (page picture.pro)	g0063 g0067 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130
 black-frame/black_frame	beside picture.dynamic_black (page picture.settings)	g0114 g0115 g0124 g0125 g0155 g0168 g0169 g0170 g0171
-black-frame/black_frame	beside picture.dynamic_contrast (page picture.settings)	g0104 g0153
-black-frame/black_frame	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture	g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130 g0147
-black-frame/black_frame	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else beside picture.dynamic_contrast (section picture)	g0058
-black-frame/black_frame_level	beside picture.black_tuning (page picture.settings)	g0100 g0109 g0110 g0111 h0061 h0062 h0063
+black-frame/black_frame	beside picture.dynamic_contrast (page picture.pro)	g0147
+black-frame/black_frame	beside picture.dynamic_contrast (page picture.settings)	g0153
+black-frame/black_frame	beside picture.dynamic_contrast (section picture)	g0058
+black-frame/black_frame	the end of picture	kd11cn
+black-frame/black_frame_level	beside picture.black_tuning (page picture.pro)	g0070
+black-frame/black_frame_level	beside picture.black_tuning (page picture.settings)	g0100 g0104 g0109 g0110 g0111 h0061 h0062 h0063
+black-frame/black_frame_level	beside picture.dynamic_black (page picture.pro)	g0063 g0067 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130
 black-frame/black_frame_level	beside picture.dynamic_black (page picture.settings)	g0114 g0115 g0124 g0125 g0155 g0168 g0169 g0170 g0171
-black-frame/black_frame_level	beside picture.dynamic_contrast (page picture.settings)	g0104 g0153
-black-frame/black_frame_level	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture	g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130 g0147
-black-frame/black_frame_level	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else beside picture.dynamic_contrast (section picture)	g0058
-black-frame/black_frame_speed	beside picture.black_tuning (page picture.settings)	g0100 g0109 g0110 g0111 h0061 h0062 h0063
+black-frame/black_frame_level	beside picture.dynamic_contrast (page picture.pro)	g0147
+black-frame/black_frame_level	beside picture.dynamic_contrast (page picture.settings)	g0153
+black-frame/black_frame_level	beside picture.dynamic_contrast (section picture)	g0058
+black-frame/black_frame_level	the end of picture	kd11cn
+black-frame/black_frame_speed	beside picture.black_tuning (page picture.pro)	g0070
+black-frame/black_frame_speed	beside picture.black_tuning (page picture.settings)	g0100 g0104 g0109 g0110 g0111 h0061 h0062 h0063
+black-frame/black_frame_speed	beside picture.dynamic_black (page picture.pro)	g0063 g0067 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130
 black-frame/black_frame_speed	beside picture.dynamic_black (page picture.settings)	g0114 g0115 g0124 g0125 g0155 g0168 g0169 g0170 g0171
-black-frame/black_frame_speed	beside picture.dynamic_contrast (page picture.settings)	g0104 g0153
-black-frame/black_frame_speed	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture	g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130 g0147
-black-frame/black_frame_speed	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else beside picture.dynamic_contrast (section picture)	g0058
-clipguard/clipguard	beside picture.black_tuning (page picture.settings)	g0100 g0109 g0110 g0111 h0061 h0062 h0063
+black-frame/black_frame_speed	beside picture.dynamic_contrast (page picture.pro)	g0147
+black-frame/black_frame_speed	beside picture.dynamic_contrast (page picture.settings)	g0153
+black-frame/black_frame_speed	beside picture.dynamic_contrast (section picture)	g0058
+black-frame/black_frame_speed	the end of picture	kd11cn
+clipguard/clipguard	beside picture.black_tuning (page picture.pro)	g0070
+clipguard/clipguard	beside picture.black_tuning (page picture.settings)	g0100 g0104 g0109 g0110 g0111 h0061 h0062 h0063
+clipguard/clipguard	beside picture.dynamic_black (page picture.pro)	g0063 g0067 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130
 clipguard/clipguard	beside picture.dynamic_black (page picture.settings)	g0114 g0115 g0124 g0125 g0155 g0168 g0169 g0170 g0171
-clipguard/clipguard	the end of picture	g0104 g0153
-clipguard/clipguard	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else the end of picture	g0058 g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130 g0147
-dv-input/dv_black	beside hdmi.edid (section picture)	g0109 g0110
-dv-input/dv_black	beside picture.dv_screen (section picture)	g0100 g0104 g0111 g0114 g0115 g0124 g0125 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063
-dv-input/dv_black	the family's professional page beside the first of [dv_screen] it shows, else beside hdmi.edid (section picture)	g0058 g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130 g0147
+clipguard/clipguard	the end of picture	g0058 g0147 g0153 kd11cn
+dv-input/dv_black	beside hdmi.edid (section picture)	g0058 g0063 g0079 g0082 g0086 g0087 g0092 g0109 g0110 g0130 g0147
+dv-input/dv_black	beside picture.dv_screen (section picture)	g0067 g0070 g0077 g0078 g0088 g0089 g0100 g0104 g0111 g0114 g0115 g0124 g0125 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063 kd11cn
 dv-input/dv_input	beside hdmi.edid (section picture)	g0058 g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0100 g0104 g0109 g0110 g0111 g0114 g0115 g0124 g0125 g0130 g0147 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063
-dynamic-light/dynamic_light	beside picture.black_tuning (page picture.settings)	g0100 g0109 g0110 g0111 h0061 h0062 h0063
+dv-input/dv_input	the end of picture	kd11cn
+dynamic-light/dynamic_light	beside picture.black_tuning (page picture.pro)	g0070
+dynamic-light/dynamic_light	beside picture.black_tuning (page picture.settings)	g0100 g0104 g0109 g0110 g0111 h0061 h0062 h0063
+dynamic-light/dynamic_light	beside picture.dynamic_black (page picture.pro)	g0063 g0067 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130
 dynamic-light/dynamic_light	beside picture.dynamic_black (page picture.settings)	g0114 g0115 g0124 g0125 g0155 g0168 g0169 g0170 g0171
-dynamic-light/dynamic_light	beside picture.dynamic_contrast (page picture.settings)	g0104 g0153
-dynamic-light/dynamic_light	the family's professional page beside the first of [black_tuning, dynamic_black, dynamic_contrast] it shows, else the end of picture	g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130 g0147
-dynamic-light/dynamic_light	the family's professional page beside the first of [black_tuning, dynamic_black] it shows, else beside picture.dynamic_contrast (section picture)	g0058
+dynamic-light/dynamic_light	beside picture.dynamic_contrast (page picture.pro)	g0147
+dynamic-light/dynamic_light	beside picture.dynamic_contrast (page picture.settings)	g0153
+dynamic-light/dynamic_light	beside picture.dynamic_contrast (section picture)	g0058
+dynamic-light/dynamic_light	the end of picture	kd11cn
 lumen-hdr/lumen_hdr	beside picture.hdr (page picture.settings)	g0100 g0104 g0109 g0110 g0111 g0114 g0115 g0124 g0125 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063
-lumen-hdr/lumen_hdr	the family's professional page beside the first of [hdr, hdr_mapping] it shows, else the end of picture	g0058 g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130 g0147
+lumen-hdr/lumen_hdr	beside picture.hdr_auto (page picture.pro)	g0058
+lumen-hdr/lumen_hdr	beside picture.hdr_auto (page picture.settings)	kd11cn
+lumen-hdr/lumen_hdr	beside picture.hdr_mapping (page picture.pro)	g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130 g0147
 mcpcm/mcpcm	beside sound.earc (section sound)	g0058 g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0100 g0104 g0109 g0110 g0111 g0114 g0115 g0124 g0125 g0130 g0147 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063
+mcpcm/mcpcm	the end of sound	kd11cn
+picture-hud/picture_hud	beside picture.noise (page picture.pro)	g0058 g0130 g0147
+picture-hud/picture_hud	beside picture.noise (page picture.settings)	kd11cn
 picture-hud/picture_hud	beside picture.super_res (page picture.settings)	g0100 g0104 g0109 g0110 g0111 g0114 g0115 g0124 g0125 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063
 picture-hud/picture_hud	beside picture.super_res (section picture)	g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092
-picture-hud/picture_hud	the family's professional page beside the first of [super_res, noise] it shows, else the end of picture	g0058 g0130 g0147

@@ -17,7 +17,7 @@ import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
 /**
- * The two-pane settings page of Lumen (the Android TV settings shape, pick 2026-11-26 for the problem report):
+ * The two-pane settings page of Lumen (the shape of the Android TV settings):
  * the guide on the left says where the user is and what the page does (path, title, explanation, one fact such as the
  * last report, a privacy line at the bottom), the pane on the right holds the actions as {@link PaneRow}s or a page's
  * content (sections, list lines, a progress, a code). One look for every such page, colours from the palette given;
@@ -150,7 +150,7 @@ public final class TwoPane extends FrameLayout {
 
     /** An action row (title, optional second line). */
     public PaneRow row(Drawable icon, CharSequence label, CharSequence second) {
-        PaneRow r = new PaneRow(getContext(), pal, icon, label, second);
+        PaneRow r = new PaneRow(getContext(), pal, PaneRow.Kind.PAGE, icon, label, second);
         pane.addView(r, next(0));
         return r;
     }

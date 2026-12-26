@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.core;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,8 +43,8 @@ public final class ColorSpaceCap implements CoreCalls.Capability {
     }
 
     /**
-     * A family whose colour space is not a menu row (the Z9X and the HB: the professional picture page): its own
-     * control, handed to Core by the family (LumenCore.colorSpace). The reads of the label, the HDR type and the
+     * A family with a control of its own beside the menu's row (its stock closes the row in the AI
+     * picture modes), handed to Core by the family (LumenCore.colorSpace). The reads of the label, the HDR type and the
      * picture's size are the signal reader's, the label from the receiver's report where the stock has no label call.
      * Every call runs on Core's thread, one at a time.
      */
@@ -59,12 +60,6 @@ public final class ColorSpaceCap implements CoreCalls.Capability {
 
         /** Writes {@code token} as the control writes it, with the family's stock refusals: null when done, else the reason. */
         String write(String token) throws Exception;
-
-        /**
-         * The shortest time between two reads of the receiver's report (the bridge's dump takes about 0.3 s on the Z9X
-         * and 1.7 s on the HB): a second read of a check inside it is answered with the first one's label.
-         */
-        default long receiverMs() { return 1_000; }
     }
 
     /** The family's path: its signal reads and its colour space row. */
@@ -87,7 +82,7 @@ public final class ColorSpaceCap implements CoreCalls.Capability {
     private final Object io = new Object();
     private Map<String, Object> last;
     private boolean lastValue;
-    private long lastAt = Long.MIN_VALUE;
+    private long lastAt;
     /** What Auto stands for now and the client that said it (a module's own mark, cleared when it is gone). */
     private volatile String autoToken;
     private volatile Object autoClient;
@@ -104,7 +99,7 @@ public final class ColorSpaceCap implements CoreCalls.Capability {
     }
 
     @Override public void clientGone(Object client) {
-        if (client != null && client.equals(autoClient)) {
+        if (client.equals(autoClient)) {
             autoToken = null;
             autoClient = null;
         }
@@ -116,8 +111,8 @@ public final class ColorSpaceCap implements CoreCalls.Capability {
     }
 
     @Override public Map<String, String> limits() {
+        if (unit.options().isEmpty()) return Collections.emptyMap();
         Map<String, String> m = new LinkedHashMap<>();
-        if (unit.options().isEmpty()) return m;
         m.put("options", String.join(",", unit.options()));
         m.put("min_ms", String.valueOf(unit.minMs()));
         return m;
@@ -139,14 +134,14 @@ public final class ColorSpaceCap implements CoreCalls.Capability {
         String token = v instanceof String && !((String) v).isEmpty() ? (String) v : null;
         if (token != null && !unit.options().contains(token)) return refused(CoreProtocol.COLORSPACE_NOT_A_VALUE);
         autoToken = token;
-        autoClient = token == null ? null : client;
-        return new LinkedHashMap<>();
+        autoClient = client;
+        return Collections.emptyMap();
     }
 
     private Map<String, Object> info(boolean withValue) throws Exception {
         synchronized (io) {
             long now = clock.getAsLong();
-            if (last != null && lastAt != Long.MIN_VALUE && now - lastAt < unit.minMs() && (!withValue || lastValue)) {
+            if (last != null && now - lastAt < unit.minMs() && (!withValue || lastValue)) {
                 Map<String, Object> m = new LinkedHashMap<>(last);
                 m.put(CoreProtocol.KEY_LIMITED, true);
                 return m;
