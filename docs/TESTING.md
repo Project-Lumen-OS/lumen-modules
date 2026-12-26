@@ -45,7 +45,7 @@ A test is there for a fault that a user would meet: a value of his that is lost,
 | `ModuleFiles.tree("apps/core/lumen-common-strings/res")` | of this repository |
 
 **Android.** The stand-ins of `apps/core/lumen-testkit` are those of Lumen OS. A thread with a looper (`HandlerThread`) stands still until the test lets it work (`AppProcess.settle()`), a plain `Thread` runs by itself.
-A test that opens a screen needs `@Config(shadows = NoVirtualDevices.class)`. Wait for what you ask about, never for a time: a limit is only there to end a hang.
+A test that opens a screen needs `@Config(shadows = NoVirtualDevices.class)`. Wait for what you ask about, never for a time: `Beside.texts(screen, line)` and `Beside.until(...)` (`tools/testkit`) wait for what comes from another thread, and only a hang reaches their limit.
 
 ## Planted faults
 
