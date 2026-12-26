@@ -17,7 +17,7 @@ import org.lumen.scopes.Fmt;
  * say what is shown and where it comes from, the room image and one bar per channel. The card itself (the limits, the
  * cut of a long line, the arguments of overlay.show) is lumen-scopes' {@link Card}, the one builder of every module;
  * the names of the formats are lumen-audio's {@link CodecNames}. Every card stays inside Core's limits
- * (OverlayCap.check, SoundInfoTest).
+ * (OverlayCap, SoundCardTest).
  */
 final class SoundCard {
     /** The module's texts by resource name (Android: its string resources; the host test: English). */
