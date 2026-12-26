@@ -34,7 +34,7 @@ abstract class NodeTest : DefaultTask() {
 
     init {
         // a test that was left out is no answer for the next time
-        outputs.upToDateWhen { !report.get().asFile.readText().startsWith(SKIP) }
+        outputs.upToDateWhen { report.get().asFile.let { it.isFile && !it.readText().startsWith(SKIP) } }
     }
 
     @TaskAction
