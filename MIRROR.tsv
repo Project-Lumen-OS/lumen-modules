@@ -11,7 +11,7 @@ apps/core/lumen-hdmi-report	!test/,!tools/
 apps/core/lumen-icons	!test/,!tools/
 apps/core/lumen-json	!test/,!tools/
 apps/core/lumen-light-rules	!test/,!tools/
-apps/core/lumen-menu	res/values*/lumen_strings_3d.xml,res/values*/lumen_strings_auto3d.xml,res/values*/lumen_strings_black_frame.xml,res/values*/lumen_strings_dynamic_light.xml,res/values*/lumen_strings_netapi.xml,assets/fonts/InterVariable.ttf,assets/fonts/OFL-Inter.txt
+apps/core/lumen-menu	res/values*/lumen_strings_3d.xml,res/values*/lumen_strings_auto3d.xml,res/values*/lumen_strings_black_frame.xml,res/values*/lumen_strings_dynamic_light.xml,res/values*/lumen_strings_netapi.xml
 apps/core/lumen-module-api	!test/,!tools/
 apps/core/lumen-module-web	!test/,!tools/
 apps/core/lumen-netapi	!test/,!tools/

@@ -4,8 +4,6 @@
 # edid, Core API 8, read only), the shared module web page (lumen-module-web) on lumen-netapi's server and pairing, the
 # QR code (lumen-qr).
 app       LumenModuleEdidInfo
-file      apps/core/lumen-menu/assets/fonts/InterVariable.ttf assets/fonts/InterVariable.ttf
-file      apps/core/lumen-menu/assets/fonts/OFL-Inter.txt assets/fonts/OFL-Inter.txt
 module    lumen-module-api
 module    lumen-json
 module    lumen-qr

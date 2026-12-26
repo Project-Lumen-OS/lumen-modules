@@ -5,6 +5,7 @@
 app       LumenModuleDynamicLight
 module    lumen-module-api
 module    lumen-light-rules
+module    lumen-common-strings
 file      apps/core/lumen-menu/res/values/lumen_strings_dynamic_light.xml res/values/lumen_strings_dynamic_light.xml
 file      apps/core/lumen-menu/res/values-ar/lumen_strings_dynamic_light.xml res/values-ar/lumen_strings_dynamic_light.xml
 file      apps/core/lumen-menu/res/values-be/lumen_strings_dynamic_light.xml res/values-be/lumen_strings_dynamic_light.xml

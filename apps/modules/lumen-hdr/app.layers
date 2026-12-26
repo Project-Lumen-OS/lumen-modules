@@ -4,8 +4,6 @@
 # shared look and icons (the Lumen two-pane page), then the module's own code. Not in any image: a release build is
 # signed with the Lumen module key and published in the Store's catalog.
 app       LumenModuleHdr
-file      apps/core/lumen-menu/assets/fonts/InterVariable.ttf assets/fonts/InterVariable.ttf
-file      apps/core/lumen-menu/assets/fonts/OFL-Inter.txt assets/fonts/OFL-Inter.txt
 module    lumen-hdr-mt9681
 module    lumen-module-api
 module    lumen-icons

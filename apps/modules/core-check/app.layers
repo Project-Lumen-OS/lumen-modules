@@ -1,8 +1,6 @@
 # Recipe of the Lumen Store module Core check (apps/modules/core-check): the module API it shares with Lumen Core and the
 # Store, the shared look and icons, then the module. In no image. Signed by the Lumen module key.
 app       LumenModuleCoreCheck
-file      apps/core/lumen-menu/assets/fonts/InterVariable.ttf assets/fonts/InterVariable.ttf
-file      apps/core/lumen-menu/assets/fonts/OFL-Inter.txt assets/fonts/OFL-Inter.txt
 module    lumen-icons
 module    lumen-ui
 module    lumen-common-strings
