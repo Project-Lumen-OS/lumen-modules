@@ -237,7 +237,7 @@ choice not per input
 == src/org/lumen/module/autocolorspace/AutoColorSpace.java
 unknown choice kept
 -for (String x : CHOICES) if (x.equals(c)) return true;
-+return true;
++if (c != null) return true;
 
 == src/org/lumen/module/autocolorspace/Memory.java
 input port any

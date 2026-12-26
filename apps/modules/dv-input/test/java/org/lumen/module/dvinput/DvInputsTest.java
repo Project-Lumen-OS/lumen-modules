@@ -257,7 +257,7 @@ public final class DvInputsTest {
     @Test void theDeathOfTheModuleGivesTheStockEdidBack() {
         start(1);
         pick("hdr10");
-        unit.trace.clear();
+        shows(3);
         rule.end();
         assertTrue(unit.trace.isEmpty(), "stop: no call of the module's own");
         core.clientGone(me);
