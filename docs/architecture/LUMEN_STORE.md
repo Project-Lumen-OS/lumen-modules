@@ -6,7 +6,7 @@ An image of Lumen OS is the system of the projector with Lumen Core and Lumen St
 
 | part | where its code is | what it does |
 |---|---|---|
-| Lumen Core | `apps/core/lumen-core` in the projector app of every image | answers the modules through the provider `org.lumen.core`, owns the hardware, keeps the limits, puts back what a module has changed. See [LUMEN_CORE_API.md](LUMEN_CORE_API.md) |
+| Lumen Core | `apps/core/lumen-core` in the projector app of every image | answers the modules through the provider `org.lumen.core`, owns the hardware, keeps the limits, puts back what a module has changed. See [LUMEN_CORE_API.md](https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/architecture/LUMEN_CORE_API.md) |
 | the menu | `apps/core/lumen-menu` in lumen-os | shows the rows of the installed modules among its own, on the quick menu and on keys of the remote |
 | Lumen Store | `apps/store` in lumen-os | reads the signed catalog, shows what fits this projector, checks and installs it |
 | a module | `apps/modules/<id>` here | a plain Android app: its rows, its rule, perhaps a screen |

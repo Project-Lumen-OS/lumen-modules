@@ -61,9 +61,14 @@ The SDK is [lumen-os](https://github.com/Project-Lumen-OS/lumen-os) itself, at t
 2. Here the commit in `gradle.properties` becomes the new one.
 3. `./gradlew assemble check checkLumenOs`, and a pull request with that one line.
 
-Mostly nobody has to do that by hand. Every night a run on GitHub does it with the newest lumen-os, and if a shared part is another one and all modules are green with it, it opens the pull request. When it is red, something in lumen-os would break a module that is published, and one of the two has to change. In lumen-os `./gradlew storeModules` asks the same before a change is merged there.
+Mostly nobody has to do that by hand. Every night a run on GitHub does it with the newest lumen-os, and if a shared part is another one and all modules are green with it, it opens the pull request. When it is red, something in lumen-os would break a module that is published, and one of the two has to change. In lumen-os `./gradlew storeModules` asks before a change is merged there: it builds and tests the modules, and asks the menus and the Store rules, when something that they read has changed.
 
-If the modules have to follow a change of lumen-os, make both branches with the same name. The check there takes the branch from here then, and the first one to be merged is the one of lumen-os.
+**If the modules have to follow a change of lumen-os**, it is made in both repositories, in this order:
+
+1. A branch with the same name in both. The check `store-modules` of lumen-os takes the branch of that name from this repository itself, not from a fork. Until lumen-os is merged, `lumenOsCommit` here names a commit of its branch that is on GitHub.
+2. The pull request of lumen-os is merged first, with a merge commit and never squashed: so every commit that was named here stays in its `main`.
+3. Here `lumenOsCommit` becomes the commit that `main` of lumen-os has now, and the checks run with it.
+4. Then this repository is merged. Its `main` goes on with the earlier commit until then, so it never waits for lumen-os.
 
 What several modules do alike belongs into the SDK (`ModuleService`, `CorePort` in `apps/core/lumen-module-api` of lumen-os) or into Lumen Core. A second copy in a module goes its own way sooner or later.
 
