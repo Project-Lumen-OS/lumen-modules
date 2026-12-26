@@ -88,6 +88,7 @@ private class Tests(private val project: Project) {
         val set = sets.create("test") { java.setSrcDirs(listOf(folder)); resources.setSrcDirs(emptyList<Any>()) }
         library(set, "org.junit.jupiter:junit-jupiter")
         library(set, library("truth"))
+        library(set, library("rhino"))
         val from = sources()
         compile(set, from)
         val task = test("test", "the JUnit tests of ${project.name} (test/java)", set)
