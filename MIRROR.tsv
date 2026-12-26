@@ -5,10 +5,11 @@
 commit	b6054c5f3bc3000ee4ad20dcc5856a13c8e9907f
 apps/core/lumen-audio	src/org/lumen/audio/CodecNames.java
 apps/core/lumen-common-strings	!test/,!tools/
-apps/core/lumen-control	src/org/lumen/control/KeyAction.java,src/org/lumen/control/RemoteKey.java,src/org/lumen/control/vcontrol/Json.java,src/org/lumen/control/utils/LanAddress.java
+apps/core/lumen-control	src/org/lumen/control/KeyAction.java,src/org/lumen/control/RemoteKey.java,src/org/lumen/control/utils/LanAddress.java
 apps/core/lumen-core	!test/,!tools/
 apps/core/lumen-hdmi-report	!test/,!tools/
 apps/core/lumen-icons	!test/,!tools/
+apps/core/lumen-json	!test/,!tools/
 apps/core/lumen-light-rules	!test/,!tools/
 apps/core/lumen-menu	res/values*/lumen_strings_3d.xml,res/values*/lumen_strings_auto3d.xml,res/values*/lumen_strings_black_frame.xml,res/values*/lumen_strings_dynamic_light.xml,res/values*/lumen_strings_netapi.xml,assets/fonts/InterVariable.ttf,assets/fonts/OFL-Inter.txt
 apps/core/lumen-module-api	!test/,!tools/

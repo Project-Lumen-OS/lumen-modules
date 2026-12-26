@@ -15,7 +15,7 @@ MENU=$OS/apps/core/lumen-menu
 STORE=$OS/apps/store/src/org/lumen/store
 sh "$OS/tools/apps/app" --root "$OS" menu-view "$OUT/tree"          # the finished menu of every model
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT/classes" -sourcepath \
-  "$OS/apps/store/src:$OS/apps/core/lumen-control/src:$OS/apps/core/lumen-module-api/src" \
+  "$OS/apps/store/src:$OS/apps/core/lumen-json/src:$OS/apps/core/lumen-module-api/src" \
   "$MENU"/src/org/lumen/menu/*.java "$MENU"/src/org/lumen/menu/utils/*.java "$MENU/test/BesideTest.java" \
   "$STORE/Catalog.java" "$G/checks/StoreArtTest.java"
 bad=0

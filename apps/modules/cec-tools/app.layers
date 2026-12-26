@@ -6,6 +6,7 @@ app       LumenModuleCecTools
 file      apps/core/lumen-menu/assets/fonts/InterVariable.ttf assets/fonts/InterVariable.ttf
 file      apps/core/lumen-menu/assets/fonts/OFL-Inter.txt assets/fonts/OFL-Inter.txt
 module    lumen-module-api
+module    lumen-json
 module    lumen-qr
 module    lumen-ui
 module    lumen-module-web
@@ -14,7 +15,6 @@ module    lumen-hdmi-report
 file      apps/core/lumen-netapi/src/org/lumen/netapi/Http.java src/org/lumen/netapi/Http.java
 file      apps/core/lumen-netapi/src/org/lumen/netapi/HttpServer.java src/org/lumen/netapi/HttpServer.java
 file      apps/core/lumen-netapi/src/org/lumen/netapi/Pairing.java src/org/lumen/netapi/Pairing.java
-file      apps/core/lumen-control/src/org/lumen/control/vcontrol/Json.java src/org/lumen/control/vcontrol/Json.java
 file      apps/core/lumen-control/src/org/lumen/control/utils/LanAddress.java src/org/lumen/control/utils/LanAddress.java
 file      apps/core/lumen-module-web/share/lumen-pair.js assets/web/js/lumen-pair.js
 file      apps/core/lumen-hdmi-report/share/lumen-report.js assets/web/js/lumen-report.js

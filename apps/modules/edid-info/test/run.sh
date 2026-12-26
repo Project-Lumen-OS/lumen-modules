@@ -14,7 +14,7 @@ N=$GSI/apps/core/lumen-netapi/src/org/lumen/netapi
 C=$GSI/apps/core/lumen-control/src/org/lumen/control
 M=$GSI/apps/core/lumen-module-api/src/org/lumen/moduleapi
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$N/Http.java" "$N/HttpServer.java" "$N/Pairing.java" \
-  "$C/vcontrol/Json.java" "$C/utils/LanAddress.java" "$M/CoreProtocol.java" "$M/CorePort.java" \
+  "$GSI/apps/core/lumen-json/src/org/lumen/json/Json.java" "$C/utils/LanAddress.java" "$M/CoreProtocol.java" "$M/CorePort.java" \
   "$GSI/apps/core/lumen-module-web/src/org/lumen/moduleweb/WebAccess.java" \
   "$HERE/src/org/lumen/module/edidinfo/EdidApi.java" "$HERE/test/EdidApiTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" org.lumen.module.edidinfo.EdidApiTest

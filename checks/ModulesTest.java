@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.lumen.control.vcontrol.Json;
+import org.lumen.json.Json;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.ModuleRows;
 

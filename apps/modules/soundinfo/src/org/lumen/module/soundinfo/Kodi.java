@@ -5,7 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-import org.lumen.control.vcontrol.Json;
+import org.lumen.json.Json;
 
 /**
  * What Kodi plays, asked over its JSON-RPC (Kodi: Settings, Services, Control, "Allow remote control from applications
@@ -87,7 +87,7 @@ final class Kodi {
         return v instanceof Map && ((Map<?, ?>) v).containsKey("result") ? v : null;
     }
 
-    /** The value of a JSON text, null when it is not one whole value (lumen-control's reader refuses what it cannot read). */
+    /** The value of a JSON text, null when it is not one whole value (lumen-json refuses what it cannot read). */
     static Object parse(String text) {
         try {
             return Json.parse(text);

@@ -768,9 +768,9 @@ public final class SoundInfoTest {
         }
     }
 
-    /** A JSON string literal (lumen-control's writer). */
+    /** A JSON string literal (lumen-json). */
     static String quote(String s) {
-        String o = new org.lumen.control.vcontrol.Json.Obj().put("f", s).toString();
+        String o = new org.lumen.json.Json.Obj().put("f", s).toString();
         return o.substring(5, o.length() - 1);
     }
 

@@ -21,6 +21,6 @@ S=$HERE/src/org/lumen/module/soundinfo
   "$S/Levels.java" "$S/Mkv.java" "$S/Window.java" "$S/Analyzer.java" "$S/Room.java" "$S/SoundCard.java" \
   "$G/apps/core/lumen-scopes/src/org/lumen/scopes/Card.java" "$G/apps/core/lumen-scopes/src/org/lumen/scopes/Fmt.java" \
   "$G/apps/core/lumen-scopes/src/org/lumen/scopes/Plot.java" "$G/apps/core/lumen-audio/src/org/lumen/audio/CodecNames.java" \
-  "$G/apps/core/lumen-control/src/org/lumen/control/vcontrol/Json.java" "$S/Kodi.java" "$S/KodiSocket.java" "$S/FileSource.java" "$S/SoundInfo.java" \
+  "$G/apps/core/lumen-json/src/org/lumen/json/Json.java" "$S/Kodi.java" "$S/KodiSocket.java" "$S/FileSource.java" "$S/SoundInfo.java" \
   "$HERE/test/SoundInfoTest.java"
 "$JAVA_HOME/bin/java" -Xss4m -Dsoundinfo.fuzz="${SOUNDINFO_FUZZ:-3000}" -cp "$OUT" org.lumen.module.soundinfo.SoundInfoTest "$HERE"

@@ -5,9 +5,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.lumen.control.vcontrol.Json;
-import org.lumen.moduleapi.CoreProtocol;
+import org.lumen.json.Json;
 import org.lumen.moduleapi.CorePort;
+import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleweb.WebAccess;
 import org.lumen.netapi.Http;
 

@@ -9,5 +9,5 @@ OUT=$(mktemp -d "${TMPDIR:-/tmp}/lumen_modules.XXXXXX") || exit 2
 trap 'rm -rf "$OUT"' EXIT
 M=$G/apps/core/lumen-module-api/src/org/lumen/moduleapi
 "$JAVA_HOME/bin/javac" -encoding UTF-8 -nowarn -proc:none -d "$OUT" "$M/CoreProtocol.java" "$M/ModuleRows.java" \
-  "$G/apps/core/lumen-control/src/org/lumen/control/vcontrol/Json.java" "$G/checks/ModulesTest.java"
+  "$G/apps/core/lumen-json/src/org/lumen/json/Json.java" "$G/checks/ModulesTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT" ModulesTest "$G"
