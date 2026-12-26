@@ -166,9 +166,6 @@ public final class CoreDynamicLight {
         @Override public void owe(boolean d) { dimmed = d; }
     }
 
-    /** The line under the module's row while it runs (Core's live line of a row); null: the row's own text. */
-    public static void note(ModuleLink link, String row, String text) { link.note(row, text); }
-
     /** The preset the module's own row holds now ("rows.value": the user's choice or the row's default), null when off. */
     public static DynamicLight.Preset preset(ModuleLink link, DynamicLight.Tuning t, String row) {
         String v = link.row(row);

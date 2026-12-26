@@ -140,7 +140,7 @@ class StatusTest {
             Status.Why w = status.look(at);
             if (w == told) return;
             told = w;
-            CoreDynamicLight.note(link, ROW, w.note);
+            link.note(ROW, w.note);
         }
 
         /** The line that the menu shows under the row, null: the row's own text. */
