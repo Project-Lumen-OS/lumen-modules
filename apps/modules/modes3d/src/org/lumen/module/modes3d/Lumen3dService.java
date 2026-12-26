@@ -16,9 +16,10 @@ public final class Lumen3dService extends ModuleService {
     @Override protected void begin() {
         Modes3d r = new Modes3d(link, this::notice, getPackageName());
         rule = r;
-        r.begin();
+        boolean[] begun = {false};
         work(() -> {
-            r.poll();
+            if (begun[0]) r.poll();
+            else begun[0] = r.begin();
             return Modes3d.POLL_MS;
         });
     }

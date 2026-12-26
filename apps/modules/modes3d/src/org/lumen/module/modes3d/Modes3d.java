@@ -27,6 +27,8 @@ public final class Modes3d {
     private final String pkg;
     /** the mode this module asked for and Core took, null when none */
     private String shown;
+    /** the mode of the row that Core has not answered for yet, null when none */
+    private String owed;
 
     public Modes3d(CorePort core, Notice notice, String pkg) {
         this.core = core;
@@ -34,10 +36,11 @@ public final class Modes3d {
         this.pkg = pkg;
     }
 
-    /** The service started: the row's mode now. */
-    public synchronized void begin() {
+    /** The service started: the row's mode now. False while Core does not say which one: asked again. */
+    public synchronized boolean begin() {
         String v = core.row(ROW);
         if (v != null) apply(v);
+        return v != null;
     }
 
     /** A Core event (the module service's watcher thread). */
@@ -54,7 +57,7 @@ public final class Modes3d {
     /** The service stops: the mode this module set goes off (Core does it too when the module dies). */
     public synchronized void end() {
         if (shown != null) core.call(CoreProtocol.CAP_STEREO + "." + CoreProtocol.STEREO_BACK);
-        shown = null;
+        shown = owed = null;
     }
 
     /**
@@ -63,6 +66,7 @@ public final class Modes3d {
      * the service's watcher sees the row's changes.
      */
     public synchronized void poll() {
+        if (owed != null) apply(owed);
         Map<String, Object> r = core.call(CoreProtocol.CAP_STEREO + "." + CoreProtocol.STEREO_INFO);
         Object v = r.get(CoreProtocol.KEY_VALUE);
         if (shown != null && CorePort.ok(r) && v instanceof String && !shown.equals(v)) {
@@ -78,9 +82,14 @@ public final class Modes3d {
             end();
             return;
         }
+        owed = null;
         if (mode.equals(shown)) return;
         Map<String, Object> r = core.call(CoreProtocol.CAP_STEREO + "." + CoreProtocol.STEREO_SET, CoreProtocol.KEY_VALUE, mode);
-        if (CorePort.ok(r) && !CorePort.b(r, CoreProtocol.KEY_REFUSED)) {
+        if (!CorePort.ok(r)) {                                  // no answer is no refusal: the choice of the user stays
+            owed = mode;
+            return;
+        }
+        if (!CorePort.b(r, CoreProtocol.KEY_REFUSED)) {
             shown = mode;
             return;
         }

@@ -7,8 +7,13 @@
 
 == src/org/lumen/module/modes3d/Modes3d.java
 a refusal is taken for the mode
--CorePort.ok(r) && !CorePort.b(r, CoreProtocol.KEY_REFUSED)
-+CorePort.ok(r)
+-if (!CorePort.b(r, CoreProtocol.KEY_REFUSED)) {
++if (true) {
+no answer is taken for a refusal
+-if (!CorePort.ok(r)) {                                  // no answer
++if (false) {                                  // no answer
+a mode that Core owes is forgotten
+-if (owed != null) apply(owed);
 the end gives nothing back
 -if (shown != null) core.call(CoreProtocol.CAP_STEREO
 +if (false) core.call(CoreProtocol.CAP_STEREO

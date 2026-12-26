@@ -134,6 +134,23 @@ class Modes3dTest {
         assertThat(unit.sent).isEmpty();
     }
 
+    /** Core starts anew under the module: no answer is no refusal, so the choice of the user stays and is set later. */
+    @Test void aCoreThatDoesNotAnswerIsAskedAgain() {
+        boolean[] there = {false};
+        rule = new Modes3d((op, args) -> there[0] ? core.call(module, op, args) : Map.of(CoreProtocol.KEY_OK, false), notices::add, PKG);
+        picks("tb");
+        assertThat(rule.begin()).isFalse();
+        rule.event(CoreProtocol.EV_FEATURE, PKG + "/mode_3d=sbs");
+        rule.poll();
+        assertThat(unit.sent).isEmpty();
+        there[0] = true;
+        rule.poll();
+        rule.poll();
+        assertThat(unit.sent).containsExactly("sbs");
+        assertThat(notices).isEmpty();
+        assertThat(shownInTheMenu()).isEqualTo("tb");                  // nobody has written it
+    }
+
     /** The texts of the stock menu. */
     @ParameterizedTest @CsvSource({"hdr,lumen_m_3d_hdr", "uhd,lumen_m_3d_4k", "lumen_m_3d_game,lumen_m_3d_game", "vendor,lumen_m_3d_no_video"})
     void everyReasonHasAText(String reason, String text) throws Exception {

@@ -1,0 +1,107 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# What is broken on purpose, to ask whether the tests of this module see it: ./gradlew :auto3d:mutants (docs/TESTING.md).
+#   == FILE        the faults below are in this file of the module, or of this repository
+#   some words     what is wrong now
+#   -TEXT          the text that goes. It stands in the file once, and may begin and end in the middle of a line
+#   +TEXT          what comes in its place, nothing without such a line
+
+== src/org/lumen/module/auto3d/Auto3d.java
+# when 3D goes on
+on at the first look
+-if (now - since < ON_STABLE_MS) return Action.NONE;
+a mode that the projector lacks is sent
+-if (target == null || !supported.contains(target)) {
++if (target == null) {
+the mode of the user is switched over
+-if (owned == null && o.projector != null && o.projector.on()) {
++if (false) {
+no second try
+-if (!retried) {
++if (false) {
+tries for ever
+-            retried = true;
+-            state = State.PENDING_ON;
++            state = State.PENDING_ON;
+the second try comes at once
+-since = nowMs - ON_STABLE_MS + RETRY_MS;
++since = nowMs - ON_STABLE_MS;
+
+# when it goes off
+off at a short gap
+-if (now - since < OFF_STABLE_MS) return Action.NONE;
+a lost signal keeps 3D
+-if (owned != null && now - lostSince >= LOSS_GRACE_MS) return release(o.projector);
+a lost signal ends 3D at once
+-now - lostSince >= LOSS_GRACE_MS
++true
+the end of HDMI keeps 3D
+-if (!o.enabled || !o.hdmiOnScreen) return release(o.projector);
++if (!o.enabled) return release(o.projector);
+the row that goes off keeps 3D
+-if (!o.enabled || !o.hdmiOnScreen) return release(o.projector);
++if (!o.hdmiOnScreen) return release(o.projector);
+fights the user
+-if (owned != null && state != State.SWITCHING && o.projector != null && o.projector != owned) {
++if (false) {
+never acts again after the user
+-if (now - plainSince >= OFF_STABLE_MS) reset();
+a refused layout leaves the old mode on
+-Mode3d off = owned != null ? Mode3d.OFF : null;
++Mode3d off = null;
+a layout that is missing leaves the old mode on
+-Mode3d off = owned != null && (projector == null || projector == owned) ? Mode3d.OFF : null;
++Mode3d off = null;
+a refusal is not told
+-return new Action(off, T_REFUSED, refusal);
++return new Action(off, null, refusal);
+
+== src/org/lumen/module/auto3d/Detection.java
+a contradiction switches
+-if (announced.is3d() && announced != Stereo.FRAME_PACKING) return UNKNOWN;
+a leftover packet switches
+-if (announced == Stereo.FRAME_PACKING && timingKnown) {
++if (false) {
+an announcement without a read counts
+-vsifRead && structure >= 0 ?
++structure >= 0 ?
+no facts are a flat picture
+-if (!timingKnown && !vsifRead) return UNKNOWN;
+
+== src/org/lumen/module/auto3d/FramePackTiming.java
+progressive 1080i counts
+-if (f[2] == 1 && Boolean.FALSE.equals(interlaced)) continue;
+
+== src/org/lumen/module/auto3d/Stereo.java
+top and bottom is shown side by side
+-case TOP_AND_BOTTOM: return Mode3d.TB;
++case TOP_AND_BOTTOM: return Mode3d.SBS;
+
+== src/org/lumen/module/auto3d/Mode3d.java
+another 3D mode is unknown
+-return OTHER;
++return null;
+
+== src/org/lumen/module/auto3d/Driver.java
+the receiver is read at every step
+-rxNextAt = rxSecondAt >= 0 ? rxSecondAt : r.receiverPeriodic() ? now + RX_EVERY_MS : -1;
++rxNextAt = now;
+the reading of the old signal counts
+-rx = null;                                           // a reading of the old signal never counts for the new one
+the end keeps 3D
+-        if (auto != null && auto.owned() != null) {
+-            r.back();
++        if (auto != null && auto.owned() != null) {
+
+== src/org/lumen/module/auto3d/CoreReads.java
+a refusal is taken for a yes
+-if (CorePort.ok(r) && !CorePort.b(r, CoreProtocol.KEY_REFUSED)) return null;
++if (CorePort.ok(r)) return null;
+a Core that is starting has no 3D
+-if (!CorePort.ok(r)) return null;                   // not an answer to keep: the next step asks again
+
+== assets/lumen_module/rows.tsv
+off once installed
+-default	auto3d	on
++default	auto3d	off
+never runs
+-run	auto3d

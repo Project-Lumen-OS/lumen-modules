@@ -213,6 +213,8 @@ public final class Auto3dTest {
         final long[] now = {0};
         final Unit unit = new Unit();
         int port = 1, width = 1920, height = 1080, structure = -1, rxReads;
+        /** The receiver answers nothing, Core is just starting. */
+        boolean silent, starting;
         final List<String> notices = new ArrayList<>();
         final StereoCap stereo;
         final CoreCalls core;
@@ -224,7 +226,7 @@ public final class Auto3dTest {
             stereo = new StereoCap(unit, new StereoCap.Receiver() {
                 @Override public StereoCap.Reading read() {
                     rxReads++;
-                    return port > 0 ? new StereoCap.Reading(port, width, height, false, structure) : null;
+                    return port > 0 && !silent ? new StereoCap.Reading(port, width, height, false, structure) : null;
                 }
 
                 @Override public long minMs() { return 1_000; }
@@ -245,7 +247,7 @@ public final class Auto3dTest {
                 return m;
             });
             core = new CoreCalls(() -> null, () -> "", () -> 0L, caps);
-            ModuleLink link = new ModuleLink((op, a) -> core.call(me, op, a));
+            ModuleLink link = new ModuleLink((op, a) -> starting ? Map.of(CoreProtocol.KEY_OK, false) : core.call(me, op, a));
             driver = new Driver(new CoreReads(link, () -> now[0]), new Driver.Out() {
                 @Override public void notice(String s) { notices.add(s); }
 
@@ -320,6 +322,32 @@ public final class Auto3dTest {
         assertEquals("sbs", k.unit.mode, "on again");
         k.core.clientGone(k.me);
         assertEquals("off", k.unit.mode, "Core's kill switch gives the mode back");
+    }
+
+    /** The next signal comes and the receiver says nothing about it: what it said about the one before is no reason to stay in 3D. */
+    @Test void whatTheReceiverSaidIsForgottenWithItsSignal() {
+        Rig r = new Rig();
+        r.structure = 6;
+        r.run(3_000);
+        assertEquals("tb", r.unit.mode, "announced: on");
+        r.width = 1280;
+        r.height = 720;
+        r.silent = true;
+        r.now[0] += 1_000;
+        r.run(9_000);
+        assertEquals("off", r.unit.mode, "another signal without a word of 3D: off");
+    }
+
+    /** The module may be there before Core is: no answer is not "this projector has no 3D". */
+    @Test void aCoreThatIsStartingIsAskedAgain() {
+        Rig r = new Rig();
+        r.structure = 6;
+        r.starting = true;
+        r.run(3_000);
+        r.starting = false;
+        r.now[0] += 1_000;
+        r.run(8_000);
+        assertEquals("tb", r.unit.mode, "on as soon as Core answers");
     }
 
     @Test void leavingHdmiTurnsTheOwnedModeOff() {

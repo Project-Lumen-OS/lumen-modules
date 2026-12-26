@@ -3,6 +3,7 @@ package org.lumen.module.soundinfo;
 
 import android.util.Log;
 
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -23,15 +24,12 @@ public final class SoundInfoService extends ModuleService {
 
     /** The first Core API level with the overlay host (CoreProtocol level 9; level 8 is cec and edid). */
     static final int OVERLAY_API = 9;
+    /** Core that does not answer yet is asked again after this long. */
+    private static final long ASK_AGAIN_MS = 1_000;
 
     @Override protected String tag() { return TAG; }
 
     @Override protected void begin() {
-        int api = CorePort.i(link.call(CoreProtocol.OP_INFO), CoreProtocol.KEY_API, 0);
-        if (api < OVERLAY_API) {
-            Log.w(TAG, "Lumen Core API " + api + " has no overlay host (needs " + OVERLAY_API + "): nothing shown");
-            return;
-        }
         kodi = new KodiSocket();
         files = Executors.newSingleThreadExecutor(r -> {
             Thread t = new Thread(r, "lumen-soundinfo-read");
@@ -40,7 +38,18 @@ public final class SoundInfoService extends ModuleService {
             return t;
         });
         rule = new SoundInfo(link::call, new Kodi(kodi), FileSource::new, this::text, files, System::currentTimeMillis);
+        boolean[] known = {false};
         work(() -> {
+            if (!known[0]) {
+                Map<String, Object> info = link.call(CoreProtocol.OP_INFO);
+                if (!CorePort.ok(info)) return ASK_AGAIN_MS;
+                int api = CorePort.i(info, CoreProtocol.KEY_API, 0);
+                if (api < OVERLAY_API) {
+                    Log.w(TAG, "Lumen Core API " + api + " has no overlay host (needs " + OVERLAY_API + "): nothing shown");
+                    return DONE;
+                }
+                known[0] = true;
+            }
             rule.tick();
             return SoundInfo.TICK_MS;
         });

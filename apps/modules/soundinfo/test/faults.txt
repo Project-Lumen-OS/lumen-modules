@@ -129,6 +129,15 @@ rule reads shares
 rule end keeps card
 -        core.call(CoreProtocol.CAP_OVERLAY + "." + CoreProtocol.OVERLAY_HIDE, null);
 
+rule keeps a late film
+-if (!file.equals(openFile) || source != null) return false;
+rule leaves a late film open
+-if (!opened(file, s, why == null ? m : null, audioIndex, why)) close(s);
++opened(file, s, why == null ? m : null, audioIndex, why);
+rule falls over a damaged film
+-} catch (IOException | RuntimeException e) {     // a file
++} catch (IOException e) {     // a file
+
 == assets/lumen_module/rows.tsv
 # off by default
 row on by default

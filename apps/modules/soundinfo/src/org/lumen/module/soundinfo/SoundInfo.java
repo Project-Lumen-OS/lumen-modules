@@ -104,11 +104,15 @@ final class SoundInfo {
         hidden = true;
     }
 
-    /** The service ends: the card goes and the file is let go. */
+    /** The service ends: the card goes and the file is let go, also one that is still being opened. */
     void end() {
         stop();
-        Mkv.Source s = source;
-        source = null;
+        Mkv.Source s;
+        synchronized (this) {
+            openFile = null;
+            s = source;
+            source = null;
+        }
         close(s);
     }
 
@@ -123,34 +127,49 @@ final class SoundInfo {
     }
 
     private void open(String file, int audioIndex) {
-        openFile = file;
-        mkv = null;
-        track = null;
-        window = null;
-        problem = null;
-        reading = true;
-        Mkv.Source old = source;
-        source = null;
+        Mkv.Source old;
+        synchronized (this) {
+            openFile = file;
+            mkv = null;
+            track = null;
+            window = null;
+            problem = null;
+            reading = true;
+            old = source;
+            source = null;
+        }
+        close(old);                                          // a read that is still at work with it ends, and its film is over
         reader.execute(() -> {
-            close(old);
+            Mkv.Source s = null;
+            Mkv m = null;
+            String why = null;
             try {
-                Mkv.Source s = files.open(file);
-                source = s;
-                Mkv m = Mkv.open(s);
-                if (m == null) problem = "si_st_format";
-                else if (m.audio.isEmpty()) problem = "si_st_track";
-                else {
-                    track = audioIndex >= 0 && audioIndex < m.audio.size() ? m.audio.get(audioIndex) : m.audio.get(0);
-                    mkv = m;
-                }
-            } catch (SecurityException e) {
-                problem = "si_st_access";
-            } catch (IOException e) {
-                problem = e instanceof java.io.FileNotFoundException ? "si_st_access" : "si_st_track";
-            } finally {
-                reading = false;
+                s = files.open(file);
+                m = Mkv.open(s);
+                if (m == null) why = "si_st_format";
+                else if (m.audio.isEmpty()) why = "si_st_track";
+            } catch (SecurityException | java.io.FileNotFoundException e) {
+                why = "si_st_access";
+            } catch (IOException | RuntimeException e) {     // a file that is cut off or damaged ends in the middle of a number
+                why = "si_st_track";
             }
+            if (why != null) {
+                close(s);
+                s = null;
+            }
+            if (!opened(file, s, why == null ? m : null, audioIndex, why)) close(s);
         });
+    }
+
+    /** {@code file} is open, or {@code why} not. False when another film has begun meanwhile, or the service has ended: nobody wants it any more. */
+    private synchronized boolean opened(String file, Mkv.Source s, Mkv m, int audioIndex, String why) {
+        if (!file.equals(openFile) || source != null) return false;
+        source = s;
+        if (m != null) track = audioIndex >= 0 && audioIndex < m.audio.size() ? m.audio.get(audioIndex) : m.audio.get(0);
+        mkv = m;
+        problem = why;
+        reading = false;
+        return true;
     }
 
     private void read(double t) {
