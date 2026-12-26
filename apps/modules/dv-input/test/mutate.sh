@@ -83,7 +83,7 @@ mut black_row_not_back "$B" "        row(CorePort.ok(now) && CORRECTED.equals(no
 mut black_retry_every_poll "$B" "if (!CORRECTED.equals(want) || retry > 0) return;" "if (!CORRECTED.equals(want)) return;"
 mut black_never_retried "$B" "if (!CORRECTED.equals(want) || retry > 0) return;" "if (true) return;"
 mut black_held_ignored "$B" "if (!CorePort.ok(r) || CorePort.b(r, CoreProtocol.KEY_HELD)) return;" "if (!CorePort.ok(r)) return;"
-mut black_core_no_kill_switch "$K" "        worker.execute(() -> release(\"client gone\", client));" ""
+mut black_core_no_kill_switch "$K" "        worker.post(() -> release(\"client gone\", client), 0);" ""
 mut black_core_floor_ignored "$K" "c = corrected ? DvTarget.withTmin(f.getValue(), DvTarget.CORRECTED)" "c = corrected ? f.getValue().clone()"
 echo "dv-input mutants: $KILLED killed, $SURVIVED survived or broken"
 [ "$SURVIVED" -eq 0 ]
