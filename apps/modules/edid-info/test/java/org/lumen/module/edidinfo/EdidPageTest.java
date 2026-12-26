@@ -28,7 +28,7 @@ import org.lumen.netapi.Pairing;
 /** HDMI Edid Center as this module carries it: its rows in the menu, the page out of the finished package, whose work it is, and what of the tool stays outside. */
 class EdidPageTest {
     /** The files of the package as its recipe puts them together. */
-    private static final Path PACKAGE = ModuleFiles.tree("build/modules/edid-info/tree");
+    private static final Path PACKAGE = ModuleFiles.inPackage("");
     private static final String INDEX = ModuleFiles.text("assets/web/index.html");
 
     // ------------------------------------------------------------------ the menu
@@ -67,7 +67,7 @@ class EdidPageTest {
             @Override public void put(String key, String value) { store.put(key, value); }
         }, new SecureRandom(), () -> 0L);
         return new WebAccess(pairing, name -> {
-            Path file = PACKAGE.resolve("assets/web").resolve(name);
+            Path file = ModuleFiles.inPackage("assets/web/" + name);
             return Files.isRegularFile(file) ? ModuleFiles.read(file) : null;
         }, (request, path, client) -> null, null).handle(new Http.Request("GET", target, new HashMap<>(), ""));
     }
@@ -104,7 +104,7 @@ class EdidPageTest {
         List<String> head = ModuleFiles.text("assets/web/js/" + file).lines().limit(3).toList();
         assertThat(head.get(0)).contains("SPDX-License-" + "Identifier: MIT");
         assertThat(String.join("\n", head)).contains("Red Hat");
-        assertThat(ModuleFiles.read(PACKAGE.resolve("assets/licenses/edid-decode.txt"))).contains("Permission is hereby granted, free of charge");
+        assertThat(ModuleFiles.read(ModuleFiles.inPackage("assets/licenses/edid-decode.txt"))).contains("Permission is hereby granted, free of charge");
     }
 
     /** The tool has a collection of EDID files of other makers, reference sources and a server for a PC. None of it may be given away here. */

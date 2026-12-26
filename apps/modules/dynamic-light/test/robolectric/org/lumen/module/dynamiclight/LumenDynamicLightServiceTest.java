@@ -6,13 +6,14 @@ import static com.google.common.truth.Truth.assertWithMessage;
 
 import android.os.Bundle;
 
-import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.modules.testkit.Beside;
 import org.lumen.testkit.FakeCore;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
@@ -60,34 +61,28 @@ public final class LumenDynamicLightServiceTest {
 
     /** What Core was told about the dynamic black, in its order. The renewals of the lease are one with the first. */
     private static List<String> dble() {
-        List<String> out = new java.util.ArrayList<>();
+        List<String> out = new ArrayList<>();
         for (String said : FakeCore.asked()) if (said.startsWith("dble.") && (out.isEmpty() || !out.get(out.size() - 1).equals(said))) out.add(said);
         return out;
     }
 
-    /** The service works on threads of its own. The limit only ends a hang. */
-    private static void until(String what, String... told) throws InterruptedException {
-        long end = System.nanoTime() + Duration.ofSeconds(60).toNanos();
-        while (!dble().equals(List.of(told))) {
-            assertWithMessage(what + ", Core was told " + dble()).that(System.nanoTime()).isLessThan(end);
-            Thread.sleep(5);
-        }
-    }
+    /** Core is told this and nothing else. */
+    private static void until(String... told) throws InterruptedException { Beside.until(() -> dble().equals(List.of(told)), LumenDynamicLightServiceTest::dble); }
 
     @Test public void theDynamicBlackIsOffOnlyWhileTheRuleActs() throws Exception {
-        until("the rule acts", "dble.off");
+        until("dble.off");
         FakeCore.answers("light.state", paused(true));
-        until("HDR, 3D or a game pauses it", "dble.off", "dble.back");
+        until("dble.off", "dble.back");
         FakeCore.answers("light.state", paused(false));
-        until("it acts again", "dble.off", "dble.back", "dble.off");
+        until("dble.off", "dble.back", "dble.off");
         service.destroy();
         service = null;
-        until("the end", "dble.off", "dble.back", "dble.off", "dble.back");
+        until("dble.off", "dble.back", "dble.off", "dble.back");
         assertWithMessage("the session ends last").that(FakeCore.asked().get(FakeCore.asked().size() - 1)).isEqualTo("session.close");
     }
 
     @Test public void theFrameIsNeverAskedForOnlyItsNumbers() throws Exception {
-        until("the rule acts", "dble.off");
+        until("dble.off");
         for (String said : FakeCore.asked()) if (said.startsWith("frames.")) assertThat(said).isAnyOf("frames.info", "frames.stats", "frames.close");
     }
 }

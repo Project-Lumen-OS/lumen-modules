@@ -3,33 +3,27 @@ package org.lumen.module.example;
 
 import static com.google.common.truth.Truth.assertThat;
 
-import android.app.Activity;
 import android.os.Bundle;
-import android.view.ViewGroup;
-import android.widget.TextView;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.modules.testkit.Beside;
 import org.lumen.testkit.FakeCore;
+import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
 /** The screen on Android 14 with the texts of the package, over a Lumen Core that the test plays (FakeCore). */
 @RunWith(RobolectricTestRunner.class)
+@Config(shadows = NoVirtualDevices.class)
 public final class ExampleActivityTest {
     @Before public void core() { FakeCore.install(); }
 
-    private static List<String> opened() {
-        Activity screen = Robolectric.buildActivity(ExampleActivity.class).setup().get();
-        ViewGroup column = (ViewGroup) ((ViewGroup) screen.findViewById(android.R.id.content)).getChildAt(0);
-        List<String> lines = new ArrayList<>();
-        for (int k = 0; k < column.getChildCount(); k++) lines.add(((TextView) column.getChildAt(k)).getText().toString());
-        return lines;
-    }
+    private static List<String> opened() { return Beside.texts(Robolectric.setupActivity(ExampleActivity.class)); }
 
     @Test public void itShowsWhatCoreAnswers() {
         Bundle info = new Bundle();

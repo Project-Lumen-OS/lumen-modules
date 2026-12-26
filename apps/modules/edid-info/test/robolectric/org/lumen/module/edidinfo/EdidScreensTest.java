@@ -3,20 +3,12 @@ package org.lumen.module.edidinfo;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
-import static org.robolectric.Shadows.shadowOf;
 
-import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.os.Looper;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.TextView;
 
-import java.time.Duration;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
@@ -26,15 +18,19 @@ import org.junit.runner.RunWith;
 import org.lumen.moduleapi.CoreClient;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.ModuleLink;
+import org.lumen.modules.testkit.Beside;
 import org.lumen.moduleweb.WebAccess;
 import org.lumen.netapi.Http;
 import org.lumen.testkit.FakeCore;
+import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
 
 /** The screens and the service of the module on Android 14, with the texts and the manifest of the package, over a Lumen Core that the test plays. */
 @RunWith(RobolectricTestRunner.class)
+@Config(shadows = NoVirtualDevices.class)
 public final class EdidScreensTest {
     private static Context app() { return RuntimeEnvironment.getApplication(); }
 
@@ -49,33 +45,15 @@ public final class EdidScreensTest {
         FakeCore.answers("edid.read", new Bundle(inputs));
     }
 
-    private static void texts(View v, List<String> into) {
-        if (v instanceof TextView) into.add(((TextView) v).getText().toString());
-        if (v instanceof ViewGroup) for (int k = 0; k < ((ViewGroup) v).getChildCount(); k++) texts(((ViewGroup) v).getChildAt(k), into);
-    }
-
-    /** What stands on the screen when {@code line} does: Core is asked on another thread. The limit only ends a hang. */
-    private static List<String> shows(Activity screen, String line) throws InterruptedException {
-        long end = System.nanoTime() + Duration.ofSeconds(60).toNanos();
-        for (;;) {
-            shadowOf(Looper.getMainLooper()).idle();
-            List<String> now = new ArrayList<>();
-            texts(screen.getWindow().getDecorView(), now);
-            if (now.contains(line)) return now;
-            assertWithMessage("the screen shows " + now).that(System.nanoTime()).isLessThan(end);
-            Thread.sleep(5);
-        }
-    }
-
     @Test public void theScreenNamesTheInputsAndTheAuthor() throws Exception {
-        List<String> screen = shows(Robolectric.buildActivity(EdidScreen.class).setup().get(), "HDMI 1: edid20_1.bin, 256 bytes");
+        List<String> screen = Beside.texts(Robolectric.setupActivity(EdidScreen.class), "HDMI 1: edid20_1.bin, 256 bytes");
         assertThat(screen).containsAtLeast(app().getString(R.string.edid_info_name), "HDMI 2: edid14_2.bin, 128 bytes", app().getString(R.string.edid_info_credits));
         assertWithMessage("the page is off").that(screen).contains(app().getString(R.string.web_off));
     }
 
     /** The row "Send EDID and CEC logs for analysis": everything that would go is on the screen before the user presses. */
     @Test public void theReportIsShownBeforeItIsSent() throws Exception {
-        List<String> screen = shows(Robolectric.buildActivity(EdidReportScreen.class).setup().get(), app().getString(R.string.lumen_hdmi_report_title));
+        List<String> screen = Beside.texts(Robolectric.setupActivity(EdidReportScreen.class), app().getString(R.string.lumen_hdmi_report_title));
         assertThat(screen).contains(app().getString(R.string.lumen_hdmi_report_send));
         assertThat(FakeCore.asked()).doesNotContain("edid.write");
     }

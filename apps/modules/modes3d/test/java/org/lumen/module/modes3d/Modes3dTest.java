@@ -138,7 +138,7 @@ class Modes3dTest {
     @ParameterizedTest @CsvSource({"hdr,lumen_m_3d_hdr", "uhd,lumen_m_3d_4k", "lumen_m_3d_game,lumen_m_3d_game", "vendor,lumen_m_3d_no_video"})
     void everyReasonHasAText(String reason, String text) throws Exception {
         assertThat(Modes3d.text(reason)).isEqualTo(text);
-        assertThat(ModuleFiles.read(ModuleFiles.tree("build/modules/modes3d/tree/res/values/lumen_strings_3d.xml"))).contains("name=\"" + text + "\"");
+        assertThat(ModuleFiles.read(ModuleFiles.inPackage("res/values/lumen_strings_3d.xml"))).contains("name=\"" + text + "\"");
     }
 
     @Test void theEndOfTheModuleIsTheEndOfTheThreeD() {

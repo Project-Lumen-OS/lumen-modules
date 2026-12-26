@@ -3,8 +3,6 @@
 junit = "5.14.5"
 junit4 = "4.13.2"
 truth = "1.4.5"
-# runs a script of a page of a module (apps/modules/edid-info)
-rhino = "1.8.0"
 robolectric = "4.18.1"
 # runs the JavaScript of a page in a JUnit test
 rhino = "1.8.0"
