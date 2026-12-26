@@ -1,6 +1,6 @@
 name: with the newest lumen-os
-# The modules follow lumen-os by themselves. Every night they are built and tested with its main, and their rows are looked up in its menus, if a shared part there is another one than
-# at the commit of gradle.properties. Green: the second job puts the new commit on the branch `sdk`, opens a pull request and starts its checks, and a person merges it.
+# The modules follow lumen-os by themselves. Every night they are built and tested with its main, and their rows are looked up in its menus, if a shared part, a menu, the description of a
+# model or a rule of the Store there is another one than at the commit of gradle.properties. Green: the second job puts the new commit on the branch `sdk`, opens a pull request and starts its checks, and a person merges it.
 # Red: something in lumen-os breaks a module. Either lumen-os takes it back or the modules follow it by hand (CONTRIBUTING.md, "The SDK").
 # The first job runs the code of both repositories and may only read. The second one may write and runs none of it: it takes one commit and changes one line.
 "on":
@@ -36,18 +36,26 @@ jobs:
           if [ ! -d "$ANDROID_HOME/platforms/android-34" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
             printf 'y\n%.0s' {1..20} | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;36.0.0" > /dev/null
           fi
-      - name: Is a shared part of main another one
+      - name: Is something of main that the modules go by another one
         id: sdk
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           url=https://github.com/Project-Lumen-OS/lumen-os.git
           old=$(sed -n 's/^lumenOsCommit=//p' gradle.properties)
           new=$(git ls-remote "$url" refs/heads/main | cut -f1)
+          # only forward: a commit that main does not have yet belongs to a pull request there, and main would be a step back from it
+          way=$(gh api "repos/Project-Lumen-OS/lumen-os/compare/$old...$new" --jq .status)
+          if [ "$way" != ahead ]; then echo "lumenOsCommit $old to main $new: $way, nothing to follow" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
           git init -q "$RUNNER_TEMP/os" && cd "$RUNNER_TEMP/os"
           git remote add origin "$url"
           git fetch -q --depth 1 --filter=blob:none origin "$old" "$new"
-          git diff-tree -r --no-renames --name-only "$old" "$new" -- apps/core vendors/xgimi/modules/lumen-hdr-mt9681 apps/store/src > ../changed.txt
-          # another commit with the same files is no news
-          if grep -v /test/ ../changed.txt | tee -a "$GITHUB_STEP_SUMMARY"; then
+          git diff-tree -r --no-renames --name-only "$old" "$new" > ../all.txt
+          grep -vE '/test/|\.md$' ../all.txt > ../changed.txt || true
+          # another commit with the same files is no news. The code of the shared parts and of the Store, and whatever the menus of the models are made of (StoreNeeds in build-logic of lumen-os)
+          code='^(apps/(core|store/src)|vendors/[^/]+/modules)/|^tools/models/src/main/|^image-plan/src/main/'
+          menus='^(apps|devices|keys/public|vendors)/'
+          if { grep -E "$code" ../changed.txt; grep -E "$menus" ../changed.txt | grep -v '\.java$'; } | sort -u | grep . | tee -a "$GITHUB_STEP_SUMMARY"; then
             echo "commit=$new" >> "$GITHUB_OUTPUT"
           fi
       - name: Build and test all modules with it
