@@ -1,0 +1,36 @@
+{
+  "category": "picture",
+  "icon": "black_frame",
+  "level": "optional",
+  "models": [
+    "host"
+  ],
+  "core": {
+    "level": 13,
+    "why": "an older one sends the laser level with color levels of zero, and the light stays at its lowest step"
+  },
+  "name": {
+    "en": "Full frame to black (beta)",
+    "ar": "إطفاء الضوء عند الإطار الأسود (beta)",
+    "be": "Гасіць святло на чорным кадры (beta)",
+    "de": "Licht aus bei schwarzem Bild (beta)",
+    "es": "Apagar la luz con imagen negra (beta)",
+    "fr": "Éteindre la lumière sur image noire (beta)",
+    "it": "Spegni la luce con immagine nera (beta)",
+    "ja": "黒い画面で光をオフ (beta)",
+    "kk": "Қара кадрда жарықты өшіру (beta)",
+    "ko": "검은 화면에서 광원 끄기 (beta)",
+    "pl": "Wyłączaj światło przy czarnym obrazie (beta)",
+    "pt": "Desligar a luz com imagem preta (beta)",
+    "pt-rBR": "Desligar a luz com imagem preta (beta)",
+    "ru": "Гасить свет на чёрном кадре (beta)",
+    "tr": "Siyah karede ışığı kapat (beta)",
+    "uk": "Гасити світло на чорному кадрі (beta)",
+    "zh-rCN": "全黑画面时关闭光源 (beta)",
+    "zh-rTW": "全黑畫面時關閉光源 (beta)"
+  },
+  "summary": {
+    "en": "The light turns off while the whole picture is black, for true black, and comes back with the first frame that has a picture. On once installed; its own row on the Picture page, also on the quick menu or a remote key. Remove it to go back to the stock light.",
+    "ru": "Свет гаснет, пока весь кадр чёрный, и чёрный становится настоящим; первый кадр с картинкой сразу включает свет. После установки включён; своя строка на странице Изображение, её можно вынести в быстрое меню или на кнопку пульта. Удалите модуль, чтобы вернуть стоковый свет."
+  }
+}

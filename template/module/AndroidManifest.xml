@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <!--
-  Example (org.lumen.module.example, template/module): the smallest Lumen Store module. One screen row in the Developer
-  section of the projector menu (assets/lumen_module/rows.tsv) that shows what Lumen Core answers to "info". Copy this
-  folder to apps/modules/<id> and rename (template/module/README.md).
+  Example module (org.lumen.module.example, template/module): a small Lumen Store module with both kinds of rows, in the
+  Developer section of the menu (assets/lumen_module/rows.tsv): a screen that shows what Lumen Core answers to "info",
+  and a switch with a service that runs while it is on.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.module.example"
@@ -33,5 +33,15 @@
             android:name=".ExampleActivity"
             android:exported="true"
             android:permission="org.lumen.permission.MODULE_HOST" />
+
+        <!-- runs while the switch is on: bound by the projector app and by nobody else -->
+        <service
+            android:name=".ExampleService"
+            android:exported="true"
+            android:permission="org.lumen.permission.MODULE_HOST">
+            <intent-filter>
+                <action android:name="org.lumen.module.action.RUN" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

@@ -13,6 +13,7 @@ import org.gradle.api.tasks.TaskAction
 /**
  * Plugin lumen.module: one Gradle project per module folder (apps/modules/<id>, template/module), named :<id>.
  *   :<id>:assemble   the unsigned APK build/apks/<id>.apk (the recipe app.layers, then ModuleApk)
+ *   :<id>:coreLevel  the level of Lumen Core that it needs, `min_core` of the catalog ([CoreLevels])
  *   :<id>:check      the module's own tests (lumen.tests, TestsPlugin)
  *   :<id>:mutants    whether they see what test/faults.txt breaks on purpose
  * Settings: ANDROID_HOME (or ANDROID_SDK_ROOT, -Plumen.sdk), -Plumen.buildTools (36.0.0), -Plumen.platform (android-34).
@@ -42,6 +43,15 @@ class ModulePlugin : Plugin<Project> {
             platform.set(api)
         }
         project.tasks.named("assemble").configure { dependsOn(apk) }
+        val core = project.tasks.register("coreLevel", CoreLevelTask::class.java) {
+            dependsOn(apk)
+            group = "verification"
+            description = "the level of Lumen Core that ${project.name} needs, out of its finished classes (build/modules/${project.name}/${CoreLevelTask.FILE})"
+            this.root.set(root)
+            moduleDir.set(project.projectDir)
+            moduleName.set(project.name)
+        }
+        project.tasks.named("check").configure { dependsOn(core) }
         project.pluginManager.apply(TestsPlugin::class.java)
     }
 }

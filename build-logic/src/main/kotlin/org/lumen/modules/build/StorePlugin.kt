@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.modules.build
+
+import java.io.File
+import org.gradle.api.DefaultTask
+import org.gradle.api.GradleException
+import org.gradle.api.Plugin
+import org.gradle.api.Project
+import org.gradle.api.provider.ListProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.TaskAction
+import org.gradle.work.DisableCachingByDefault
+
+/**
+ * Plugin lumen.store, for the root project: the way of a module from an empty folder into the catalog of Lumen Store (docs/NEW_MODULE.md, docs/architecture/LUMEN_STORE.md).
+ *   newModule     a new module out of template/module
+ *   checkStore    what each module says of itself for the Store, and the level of Lumen Core that it needs, which README.md repeats (-Pupdate writes it there)
+ *   storeDraft    the next catalogs, not signed ([StoreDraft])
+ */
+class StorePlugin : Plugin<Project> {
+    override fun apply(project: Project) {
+        fun word(name: String) = project.providers.gradleProperty(name)
+        val modules = File(project.rootDir, "apps/modules").listFiles().orEmpty().filter { File(it, "app.layers").isFile }.map { it.name }.sorted()
+        project.tasks.register("newModule", NewModule::class.java) {
+            group = "lumen"
+            description = "make a new module out of template/module: -Pid=scene-light \"-Pname=Scene light\""
+            root.set(project.rootDir)
+            id.set(word("id"))
+            title.set(word("name"))
+        }
+        project.tasks.register("checkStore", CheckStore::class.java) {
+            group = "verification"
+            description = "what every module says of itself for the Store, and the level of Lumen Core that it needs (-Pupdate writes the levels into README.md)"
+            dependsOn(modules.map { ":$it:coreLevel" } + ":template:coreLevel")
+            root.set(project.rootDir)
+            this.modules.set(modules)
+            update.set(word("update").map { true }.orElse(false))
+        }
+        project.tasks.register("storeDraft", StoreDraft::class.java) {
+            group = "lumen"
+            description = "the next catalogs of the Store in build/store, not signed: -Pimages=FILE [-Plive=DIR] [-Pmodules=a,b] [-Ppackages=DIR] [-Pserial=V4,V3]"
+            dependsOn(modules.map { ":$it:coreLevel" })
+            this.modules.set(modules)
+            for ((property, name) in listOf(images to "images", live to "live", only to "modules", packages to "packages", serial to "serial")) property.set(word(name))
+            val sdk = word("lumen.sdk").orElse(project.providers.environmentVariable("ANDROID_HOME")).orElse(project.providers.environmentVariable("ANDROID_SDK_ROOT")).orElse("")
+            apksigner.set(sdk.map { File(it, "build-tools/36.0.0/apksigner") })
+        }
+    }
+}
+
+/** The task `checkStore`. */
+@DisableCachingByDefault(because = "it takes less time than a look into the cache")
+abstract class CheckStore : DefaultTask() {
+    @get:Internal abstract val root: Property<File>
+    @get:Internal abstract val modules: ListProperty<String>
+    @get:Internal abstract val update: Property<Boolean>
+
+    @TaskAction
+    fun check() {
+        val faults = ArrayList<String>()
+        fun ask(what: () -> Unit) { try { what() } catch (e: IllegalArgumentException) { faults += "${e.message}" } }
+        val icons = File(root.get(), "apps/core/lumen-icons/res/drawable")
+        for (folder in modules.get().map { File(root.get(), "apps/modules/$it") } + File(root.get(), "template/module")) ask {
+            val entry = StoreEntry.of(folder) ?: return@ask
+            require(File(icons, "lumen_ic_${entry.icon}.xml").isFile) { "${folder.name}/${StoreEntry.FILE}: apps/core/lumen-icons has no sign ${entry.icon}" }
+            val version = Regex("android:versionName=\"([^\"]+)\"").find(File(folder, "AndroidManifest.xml").readText())?.groupValues?.get(1)
+            require(StoreEntry.changes(folder, "$version") != null) { "${folder.name}/CHANGELOG.md has no \"## What the Store says about $version\"" }
+        }
+        ask { readme() }
+        if (faults.isNotEmpty()) throw GradleException(faults.joinToString("\n"))
+    }
+
+    /** The table of the modules in README.md: a row for each, and in its last column the level that the build has worked out. */
+    private fun readme() {
+        val file = File(root.get(), "README.md")
+        val levels = modules.get().associateWith { CoreLevelTask.read(root.get(), it) }
+        val lines = file.readLines()
+        val rows = lines.withIndex().mapNotNull { (n, line) -> ROW.matchEntire(line)?.let { n to it.groupValues } }
+        val said = rows.associate { (_, row) -> row[1] to row }
+        val wrong = levels.filter { (id, level) -> said[id]?.get(3) != "${level.level}" }
+        val gone = said.keys - levels.keys
+        if (wrong.isEmpty() && gone.isEmpty()) return
+        require(update.get()) {
+            "README.md, the table of the modules: " + (wrong.map { (id, level) -> "$id needs Core ${level.level} (${level.why})" + (said[id]?.let { ", not ${it[3]}" } ?: " and has no row") } +
+                gone.map { "there is no module $it" }).joinToString("; ") + ". ./gradlew checkStore -Pupdate writes it"
+        }
+        val table = levels.toSortedMap().map { (id, level) -> "| [`$id`](apps/modules/$id) | ${said[id]?.get(2) ?: about(id)} | ${level.level} |" }
+        val (from, to) = rows.first().first to rows.last().first
+        file.writeText((lines.take(from) + table + lines.drop(to + 1)).joinToString("\n", postfix = "\n"))
+        logger.lifecycle("README.md: wrote the table of the modules")
+    }
+
+    private fun about(id: String): String = StoreEntry.of(File(root.get(), "apps/modules/$id"))?.let { "${it.name["en"]}: ${it.summary["en"]}" } ?: id
+
+    private companion object { val ROW = Regex("\\| \\[`([a-z0-9-]+)`]\\([^)]*\\) \\| (.*) \\| (\\d+) \\|") }
+}

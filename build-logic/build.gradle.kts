@@ -26,6 +26,10 @@ gradlePlugin {
             id = "lumen.tests"
             implementationClass = "org.lumen.modules.build.TestsPlugin"
         }
+        create("store") {
+            id = "lumen.store"
+            implementationClass = "org.lumen.modules.build.StorePlugin"
+        }
         create("sdk") {
             id = "lumen.sdk"
             implementationClass = "org.lumen.modules.build.SdkPlugin"

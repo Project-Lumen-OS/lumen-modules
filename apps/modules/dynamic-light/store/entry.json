@@ -1,0 +1,36 @@
+{
+  "category": "picture",
+  "icon": "laser",
+  "level": "optional",
+  "models": [
+    "host"
+  ],
+  "core": {
+    "level": 13,
+    "why": "an older one sends the laser level with color levels of zero, and the light stays at its lowest step"
+  },
+  "name": {
+    "en": "Dynamic laser (beta)",
+    "ar": "الليزر الديناميكي (beta)",
+    "be": "Дынамічны лазер (beta)",
+    "de": "Dynamischer Laser (beta)",
+    "es": "Láser dinámico (beta)",
+    "fr": "Laser dynamique (beta)",
+    "it": "Laser dinamico (beta)",
+    "ja": "ダイナミックレーザー (beta)",
+    "kk": "Динамикалық лазер (beta)",
+    "ko": "다이내믹 레이저 (beta)",
+    "pl": "Dynamiczny laser (beta)",
+    "pt": "Laser dinâmico (beta)",
+    "pt-rBR": "Laser dinâmico (beta)",
+    "ru": "Динамический лазер (beta)",
+    "tr": "Dinamik lazer (beta)",
+    "uk": "Динамічний лазер (beta)",
+    "zh-rCN": "动态激光 (beta)",
+    "zh-rTW": "動態雷射 (beta)"
+  },
+  "summary": {
+    "en": "Dark scenes get less laser light for deeper black, bright scenes get your brightness back. On with the Balanced preset once installed; its own row on the Picture page (Off or another preset), also on the quick menu or a remote key. Remove it to go back to the stock light.",
+    "ru": "В тёмных сценах лазер светит слабее и чёрный глубже, в светлых возвращается ваша яркость. После установки включён с режимом Сбалансированный; своя строка на странице Изображение (Выкл или другой режим), её можно вынести в быстрое меню или на кнопку пульта. Удалите модуль, чтобы вернуть стоковый свет."
+  }
+}

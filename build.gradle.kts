@@ -5,6 +5,7 @@ plugins {
     id("lumen.module") apply false
     id("lumen.tests") apply false
     id("lumen.sdk")
+    id("lumen.store")
 }
 
 subprojects {
@@ -30,8 +31,8 @@ val decoderTest = tasks.register<NodeTest>("decoderTest") {
 
 tasks.register("check") {
     group = "verification"
-    description = "the tests of every module, checkModules, decoderTest and the tests of the build itself"
-    dependsOn(checkModules, decoderTest, gradle.includedBuild("build-logic").task(":test"))
+    description = "the tests of every module, checkModules, checkStore, decoderTest and the tests of the build itself"
+    dependsOn(checkModules, "checkStore", decoderTest, gradle.includedBuild("build-logic").task(":test"))
     dependsOn(subprojects.map { "${it.path}:check" })
 }
 

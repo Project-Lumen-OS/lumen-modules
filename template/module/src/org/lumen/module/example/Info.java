@@ -6,7 +6,7 @@ package org.lumen.module.example;
  * shows for Core's "info" answer. Keep the logic of a real module in classes like this one and the Android side thin.
  */
 final class Info {
-    /** The oldest Core API level this module works with (its catalog row says min_core with the same number). */
+    /** The oldest Core that this screen has something to say about. */
     static final int MIN_CORE = 1;
 
     private Info() {}

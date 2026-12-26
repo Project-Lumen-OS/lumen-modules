@@ -1,0 +1,16 @@
+{
+  "category": "3d",
+  "icon": "3d",
+  "level": "optional",
+  "models": [
+    "g0130"
+  ],
+  "name": {
+    "en": "3D (beta)",
+    "ru": "3D (beta)"
+  },
+  "summary": {
+    "en": "Turns on the 3D modes this projector's hardware has while its stock menu hides them: side by side and top and bottom for DLP-Link glasses, from its own 3D row on the Picture page (also on the quick menu or a remote key). Only while a video plays, in SDR and up to 1080p, as the stock 3D of the other models. Off or removing it gives 2D and the stock light back.",
+    "ru": "Включает режимы 3D, которые есть у железа проектора, но скрыты в стоковом меню: бок о бок и верх и низ для очков DLP-Link, из своей строки 3D на странице Изображение (её можно вынести в быстрое меню или на кнопку пульта). Только пока играет видео, в SDR и до 1080p, как стоковое 3D других моделей. Выключение или удаление возвращает 2D и стоковый свет."
+  }
+}

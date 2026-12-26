@@ -131,6 +131,27 @@ abstract class SdkTask : DefaultTask() {
         File(root.get(), path).walkTopDown().filter { it.isFile }.map { it.relativeTo(root.get()).invariantSeparatorsPath }
     }.toSet()
 
+    /** Compiles our [checks] (checks/NAME.java) with [sources] of the Lumen OS in [place], and runs [main] with [words]. */
+    internal fun ask(place: File, checks: List<String>, sources: List<File>, main: String, vararg words: String) {
+        val classes = File(temporaryDir, "classes").apply { deleteRecursively(); mkdirs() }
+        val path = listOf("apps/store", "apps/core/lumen-json", "apps/core/lumen-module-api").joinToString(File.pathSeparator) { File(place, "$it/src").path }
+        val faults = StringWriter()
+        val good = ToolProvider.getSystemJavaCompiler().run {
+            val files = getStandardFileManager(null, null, null)
+            getTask(faults, files, null, listOf("-nowarn", "-proc:none", "-d", classes.path, "-sourcepath", path), null,
+                files.getJavaFileObjectsFromFiles(checks.map { File(root.get(), "checks/$it.java") } + sources)).call()
+        }
+        if (!good) throw GradleException("the checks do not compile with this Lumen OS:\n$faults")
+        run(main.substringAfterLast('.'), root.get(), File(System.getProperty("java.home"), "bin/java").path, "-cp", classes.path, main, *words)
+    }
+
+    internal fun run(name: String, where: File, vararg words: String) {
+        val process = ProcessBuilder(*words).directory(where).redirectErrorStream(true).apply { environment()["JAVA_HOME"] = System.getProperty("java.home") }.start()
+        process.outputStream.close()
+        process.inputStream.bufferedReader().forEachLine { if (!it.startsWith("ok ")) logger.lifecycle(it) }
+        if (process.waitFor() != 0) throw GradleException("$name is red, see the lines above")
+    }
+
     companion object { const val URL = "https://github.com/Project-Lumen-OS/lumen-os.git" }
 }
 
@@ -201,27 +222,9 @@ abstract class CheckLumenOs : SdkTask() {
         logger.lifecycle("with $place at ${git(place, "rev-parse", "HEAD").trim()}")
         run("appReports of lumen-os", place, "./gradlew", "--no-daemon", "--console=plain", "--quiet", "appReports")
         val menu = "apps/core/lumen-menu/src/org/lumen/menu"
-        val classes = File(temporaryDir, "classes").apply { deleteRecursively(); mkdirs() }
-        val sources = listOf("PlacesTest", "StoreArtTest").map { File(root.get(), "checks/$it.java") } + File(place, "apps/store/src/org/lumen/store/Catalog.java") +
-            listOf(menu, "$menu/utils").flatMap { File(place, it).listFiles { file -> file.extension == "java" }.orEmpty().toList() }
-        val path = listOf("apps/store", "apps/core/lumen-json", "apps/core/lumen-module-api").joinToString(File.pathSeparator) { File(place, "$it/src").path }
-        val faults = StringWriter()
-        val good = ToolProvider.getSystemJavaCompiler().run {
-            val files = getStandardFileManager(null, null, null)
-            getTask(faults, files, null, listOf("-nowarn", "-proc:none", "-d", classes.path, "-sourcepath", path), null, files.getJavaFileObjectsFromFiles(sources)).call()
-        }
-        if (!good) throw GradleException("the checks do not compile with this Lumen OS:\n$faults")
-        val java = File(System.getProperty("java.home"), "bin/java").path
-        val asked = File(place, "build/gradle/app-reports/models").path
         val modules = File(root.get(), "apps/modules").path
-        run("PlacesTest", root.get(), java, "-cp", classes.path, "org.lumen.menu.PlacesTest", asked, modules, File(root.get(), "checks/places.txt").path, *(if (update.get()) arrayOf("--update") else emptyArray()))
-        run("StoreArtTest", root.get(), java, "-cp", classes.path, "org.lumen.store.StoreArtTest", modules)
-    }
-
-    private fun run(name: String, where: File, vararg words: String) {
-        val process = ProcessBuilder(*words).directory(where).redirectErrorStream(true).apply { environment()["JAVA_HOME"] = System.getProperty("java.home") }.start()
-        process.outputStream.close()
-        process.inputStream.bufferedReader().forEachLine { if (!it.startsWith("ok ")) logger.lifecycle(it) }
-        if (process.waitFor() != 0) throw GradleException("$name is red, see the lines above")
+        ask(place, listOf("PlacesTest"), listOf(menu, "$menu/utils").flatMap { File(place, it).listFiles { file -> file.extension == "java" }.orEmpty().toList() }, "org.lumen.menu.PlacesTest",
+            File(place, "build/gradle/app-reports/models").path, modules, File(root.get(), "checks/places.txt").path, *(if (update.get()) arrayOf("--update") else emptyArray()))
+        ask(place, listOf("StoreArtTest"), listOf(File(place, "apps/store/src/org/lumen/store/Catalog.java")), "org.lumen.store.StoreArtTest", modules)
     }
 }

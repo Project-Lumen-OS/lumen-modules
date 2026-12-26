@@ -1,6 +1,6 @@
-# Recipe of the example module (template/module): its own sources only, no shared library. A module of
-# apps/modules/<id> names its own folder as top (top apps/modules/<id>) and may take shared modules
-# (module lumen-module-api, module lumen-ui, ...) and single files (file SRC DEST) of this repository.
+# Recipe of Example module (template/module): its own sources and the line to Lumen Core. More shared modules
+# (module lumen-ui, ...) and single files (file SRC DEST) of this repository may stand here.
 app       LumenModuleExample
+module    lumen-module-api
 top       template/module
 skip      build/ store/ test/ tools/ *.apk CHANGES*.md CHANGELOG.md README*.md .DS_Store app.layers

@@ -9,7 +9,7 @@ import android.widget.TextView;
 /**
  * The screen of the example row: asks Lumen Core for "info" (one ContentResolver.call on the provider org.lumen.core;
  * the answer is a Bundle with "ok", else "error") and shows the lines {@link Info} makes. A module talks to the
- * projector only like this, through Core (docs/architecture/LUMEN_CORE_API.md); it links no Lumen library.
+ * projector only through Core (docs/architecture/LUMEN_CORE_API.md). A service has a shorter way, {@link ExampleService}.
  */
 public final class ExampleActivity extends Activity {
     static final String AUTHORITY = "org.lumen.core";
