@@ -2,6 +2,7 @@
 package org.lumen.module.edidinfo;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -29,12 +30,12 @@ public final class EdidApi implements WebAccess.Api {
         }
         switch (path) {
             case "edid/info":
-                return WebAccess.core(core.call(EDID + CoreProtocol.EDID_INFO, null));
+                return WebAccess.core(core.call(EDID + CoreProtocol.EDID_INFO));
             case "files": {
-                Map<String, Object> a = core.call(EDID + CoreProtocol.EDID_INFO, null);
+                Map<String, Object> a = core.call(EDID + CoreProtocol.EDID_INFO);
                 if (!ok(a)) return WebAccess.core(a);
-                String[] names = (String[]) a.get(CoreProtocol.KEY_NAMES);
-                int[] sizes = (int[]) a.get(CoreProtocol.KEY_SIZES), ports = (int[]) a.get(CoreProtocol.KEY_PORTS);
+                String[] names = CorePort.texts(a, CoreProtocol.KEY_NAMES);
+                int[] sizes = CorePort.numbers(a, CoreProtocol.KEY_SIZES), ports = CorePort.numbers(a, CoreProtocol.KEY_PORTS);
                 List<Object> files = new ArrayList<>();
                 for (int k = 0; k < names.length; k++) files.add(Http.fields("name", names[k], "size", sizes[k], "mtime", 0, "port", ports[k]));
                 return Http.json(200, files);
@@ -42,16 +43,12 @@ public final class EdidApi implements WebAccess.Api {
             case "file": {
                 String name = r.param("name");
                 if (name == null) return WebAccess.error(400, "bad_request", "file?name=<one of files>");
-                Map<String, Object> a = core.call(EDID + CoreProtocol.EDID_READ, null);
+                Map<String, Object> a = core.call(EDID + CoreProtocol.EDID_READ);
                 if (!ok(a)) return WebAccess.core(a);
-                String[] names = (String[]) a.get(CoreProtocol.KEY_NAMES);
-                Object hex = a.get(CoreProtocol.KEY_DATA);
-                if (!(hex instanceof String[])) return WebAccess.error(502, "core_error", "Lumen Core gave no EDID bytes");
-                String[] data = (String[]) hex;
-                int[] ports = (int[]) a.get(CoreProtocol.KEY_PORTS);
-                for (int k = 0; k < names.length; k++) {
-                    if (names[k].equals(name)) return Http.json(200, Http.fields("name", name, "port", ports[k], "hex", data[k]));
-                }
+                String[] names = CorePort.texts(a, CoreProtocol.KEY_NAMES), data = CorePort.texts(a, CoreProtocol.KEY_DATA);
+                if (data.length != names.length) return WebAccess.error(502, "core_error", "Lumen Core gave no EDID bytes");
+                int k = Arrays.asList(names).indexOf(name);
+                if (k >= 0) return Http.json(200, Http.fields("name", name, "port", CorePort.numbers(a, CoreProtocol.KEY_PORTS)[k], "hex", data[k]));
                 return WebAccess.error(404, "not_found", "no such EDID on this projector");
             }
             default:

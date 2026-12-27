@@ -16,6 +16,7 @@ import java.util.TreeSet;
 import org.junit.jupiter.api.Test;
 import org.lumen.core.CoreCalls;
 import org.lumen.core.CoreEvents;
+import org.lumen.core.EdidCap;
 import org.lumen.core.EdidDolby;
 import org.lumen.core.HdmiAudioCap;
 import org.lumen.core.ModuleRowValues;
@@ -114,7 +115,7 @@ public final class DvInputsTest {
         Set<Integer> dvOff() {
             Set<Integer> s = new TreeSet<>();
             if (bound != null) for (Map.Entry<String, byte[]> f : bound.entrySet()) {
-                if (!EdidDolby.hasDv(f.getValue())) s.add(HdmiAudioCap.port(f.getKey()));
+                if (!EdidDolby.hasDv(f.getValue())) s.add(EdidCap.port(f.getKey()));
             }
             return s;
         }

@@ -2,7 +2,6 @@
 package org.lumen.modules.build
 
 import java.io.File
-import java.util.zip.ZipFile
 
 /**
  * apps/core/lumen-module-api/published.tsv of lumen-os: what each version of a module that the Store has given out says to Lumen Core. The tests of Core there ask for every word of it, so
@@ -16,9 +15,8 @@ internal object Published {
 
     /** The row of one version: the operations of [table] (levels.tsv) that the finished classes in [jar] name, and the other words of the [protocol] (the text of CoreProtocol.java). */
     fun row(id: String, version: String, jar: File, table: List<String>, protocol: String): String {
-        val classes = ZipFile(jar).use { zip -> zip.entries().asSequence().filter { it.name.endsWith(".class") }.map { ClassWords(zip.getInputStream(it).readBytes()) }.toList() }
         val words = WORD.findAll(protocol).map { it.groupValues[1] }.toSet()
-        val said = classes.filter { it.name != OWN }.flatMapTo(sortedSetOf()) { one -> one.words + one.methods.values.flatMap { it.words } }
+        val said = ClassWords.all(jar).filter { it.name != OWN }.flatMapTo(sortedSetOf()) { one -> one.words + one.methods.values.flatMap { it.words } }
         val operations = table.filter { it.isNotBlank() && !it.startsWith("#") }.map { it.substringBefore('\t') }.toSet()
         return listOf(id, version, said.filter { it in operations }.joinToString(" "), said.filter { it in words && it !in operations }.joinToString(" ")).joinToString("\t")
     }

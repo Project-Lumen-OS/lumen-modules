@@ -91,11 +91,10 @@ abstract class StoreDraft : LumenOsTask() {
     private inner class New(val id: String) {
         val folder = File(root.get(), "apps/modules/$id")
         val entry = requireNotNull(StoreEntry.of(folder)) { "$id has no ${StoreEntry.FILE}, so it is not for the Store" }
-        private val manifest = File(folder, "AndroidManifest.xml").readText()
-        private fun said(name: String) = requireNotNull(Regex("$name=\"([^\"]+)\"").find(manifest)) { "$id: the manifest has no $name" }.groupValues[1]
-        val pkg = said("package")
-        val code = said("android:versionCode").toInt()
-        val version = said("android:versionName")
+        private val manifest = ModuleManifest(folder)
+        val pkg = manifest.pkg
+        val code = manifest.code
+        val version = manifest.version
         val core = CoreLevelTask.read(root.get(), id)
         val changes by lazy { requireNotNull(StoreEntry.changes(folder, version)) { "$id: CHANGELOG.md has no \"## What the Store says about $version\"" } }
         private val unsigned = File(root.get(), "build/apks/$id.apk")
@@ -109,9 +108,8 @@ abstract class StoreDraft : LumenOsTask() {
             require(signed.isFile) { "no signed package $signed" }
             fun inside(apk: File) = ZipFile(apk).use { zip -> zip.entries().asSequence().filter { !it.name.startsWith("META-INF/") }.associate { it.name to it.crc } }
             require(inside(signed) == inside(unsigned)) { "$signed is not the package that this tree gives" }
-            val process = ProcessBuilder(apksigner.get().path, "verify", "--print-certs", signed.path).redirectErrorStream(true).start()
-            val text = process.inputStream.readBytes().decodeToString()
-            require(process.waitFor() == 0 && "certificate SHA-256 digest: $SIGNER" in text) { "$signed is not signed with the key of the modules:\n$text" }
+            val said = command(listOf(apksigner.get().path, "verify", "--print-certs", signed.path))
+            require("certificate SHA-256 digest: $SIGNER" in said) { "$signed is not signed with the key of the modules:\n$said" }
         }
     }
 
@@ -202,16 +200,16 @@ abstract class StoreDraft : LumenOsTask() {
             taken += seen(build)
             if (models.isEmpty()) null else LinkedHashMap(build).apply { put("models", models) }
         }
-        if (report != null) tell(report, module, before, groups, first, kept)
         val head = linkedMapOf<String, Any?>("id" to id, "package" to module.pkg, "kind" to "module", "level" to said.level, "preinstalled" to false, "developer" to said.developer, "category" to said.category,
             "icon" to said.icon, "summary" to said.summary, "name" to said.name)
         if (before != null) require(before["package"] == module.pkg) { "$id is ${before["package"]} in the catalog" }
+        if (report != null) tell(report, module, before, head, groups, first, kept)
         return head + ("builds" to fresh + kept)
     }
 
     private fun seen(build: Map<String, Any?>) = StoreBuild(build["version_code"] as Int, build["min_os_code"] as Int, build["min_core"] as? Int ?: 1, models(build))
 
-    private fun tell(report: StringBuilder, module: New, before: Map<String, Any?>?, groups: List<Pair<Os, List<String>>>, first: Map<String, StoreImage>, kept: List<Map<String, Any?>>) {
+    private fun tell(report: StringBuilder, module: New, before: Map<String, Any?>?, head: Map<String, Any?>, groups: List<Pair<Os, List<String>>>, first: Map<String, StoreImage>, kept: List<Map<String, Any?>>) {
         val old = before?.let(::builds).orEmpty()
         report.append("\n## ${module.id} ${module.version} (${module.code})\n\n")
         report.append(if (before == null) "New in the Store.\n" else "Now: ${old.map { "${it["version_name"]} (${it["version_code"]})" }.distinct().joinToString()}.\n")
@@ -222,10 +220,7 @@ abstract class StoreDraft : LumenOsTask() {
         val come = groups.flatMap { it.second }.toSet() - old.flatMap(::models).toSet()
         if (before != null && come.isNotEmpty()) report.append("\nNew models: ${come.sorted().joinToString(" ")}.\n")
         if (gone.isNotEmpty()) report.append("\nThese models get no new version: ${gone.sorted().joinToString(" ")}.\n")
-        if (before != null) for (key in listOf("name", "summary", "category", "icon", "level", "developer")) {
-            val here: Any = when (key) { "name" -> module.entry.name; "summary" -> module.entry.summary; "category" -> module.entry.category; "icon" -> module.entry.icon; "level" -> module.entry.level; else -> module.entry.developer }
-            if (before[key] != here) report.append("\nThe $key is another one.\n")
-        }
+        if (before != null) for (key in listOf("name", "summary", "category", "icon", "level", "developer")) if (before[key] != head[key]) report.append("\nThe $key is another one.\n")
         report.append("\n| language | what is new |\n|---|---|\n")
         for (language in listOf("en", "ru")) report.append("| $language | ${module.changes[language]} |\n")
     }

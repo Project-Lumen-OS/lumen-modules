@@ -55,7 +55,7 @@ internal class CoreLevels(table: List<String>) {
         val all = ArrayList<CoreLevel>()
         if ("lumen_module/rows.tsv" in assets) all += CoreLevel(ROWS, "its rows in the menu")
         if ("lumen_kmod/kmod.rows" in assets) all += CoreLevel(operations.getValue("kmod.load"), "its kernel module")
-        val classes = if (jar == null) emptyList() else ZipFile(jar).use { zip -> zip.entries().asSequence().filter { it.name.endsWith(".class") }.map { ClassWords(zip.getInputStream(it).readBytes()) }.toList() }
+        val classes = jar?.let(ClassWords::all).orEmpty()
         val (sdk, own) = classes.partition { it.name.startsWith(SDK) }
         val shared = sdk.associateBy { it.name }
         for (one in own) all += of(one.name, one.methods.values.flatMapTo(HashSet(one.words)) { it.words + it.calls.flatMap { call -> behind(call, shared, HashSet()) } })
@@ -124,6 +124,11 @@ internal class ClassWords(code: ByteArray) {
                 }
             }
         }, ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES)
+    }
+
+    companion object {
+        /** Those of every class in [jar]. */
+        fun all(jar: File): List<ClassWords> = ZipFile(jar).use { zip -> zip.entries().asSequence().filter { it.name.endsWith(".class") }.map { ClassWords(zip.getInputStream(it).readBytes()) }.toList() }
     }
 }
 

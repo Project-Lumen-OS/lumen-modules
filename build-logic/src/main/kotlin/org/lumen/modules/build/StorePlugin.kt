@@ -89,8 +89,8 @@ abstract class CheckStore : DefaultTask() {
         for (folder in modules.get().map { File(root.get(), "apps/modules/$it") } + File(root.get(), "template/module")) ask {
             val entry = StoreEntry.of(folder) ?: return@ask
             require(File(icons, "lumen_ic_${entry.icon}.xml").isFile) { "${folder.name}/${StoreEntry.FILE}: apps/core/lumen-icons has no sign ${entry.icon}" }
-            val version = Regex("android:versionName=\"([^\"]+)\"").find(File(folder, "AndroidManifest.xml").readText())?.groupValues?.get(1)
-            require(StoreEntry.changes(folder, "$version") != null) { "${folder.name}/CHANGELOG.md has no \"## What the Store says about $version\"" }
+            val version = ModuleManifest(folder).version
+            require(StoreEntry.changes(folder, version) != null) { "${folder.name}/CHANGELOG.md has no \"## What the Store says about $version\"" }
         }
         ask { readme() }
         if (faults.isNotEmpty()) throw GradleException(faults.joinToString("\n"))

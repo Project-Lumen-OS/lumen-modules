@@ -35,8 +35,7 @@ export ANDROID_HOME=~/Android/Sdk      # platforms;android-34 and build-tools;36
 ./gradlew :waveform:ready              # before you send it
 ```
 
-`ready` is all that the pull request is asked: the package, the tests, the planted faults (`mutants`), what the menu or the Store would refuse (`checkModules`, `checkStore`), and `checkLumenOs`, which builds the menus of the lumen-os that `gradle.properties` names. It writes
-`README.md` and `checks/places.txt`, where each row stands on each model. Look at the difference: it is what users will see.
+`ready` is all that the pull request is asked. It writes `README.md` and `checks/places.txt`, where each row stands on each model. Look at the difference: it is what users will see.
 
 One module and one purpose for each pull request. Say on which projector you tried it, or that you could not. You cannot install the package on a projector with Lumen OS, because only the key of the Store counts there. The owner does that for you.
 
@@ -45,10 +44,10 @@ One module and one purpose for each pull request. Say on which projector you tri
 | file | what |
 |---|---|
 | `AndroidManifest.xml` | package `org.lumen.module.<name>`, the permission `org.lumen.permission.CORE`, a query for the provider `org.lumen.core`. A screen that the menu opens has `org.lumen.permission.MODULE_HOST`. A new release has a higher `versionCode` |
-| `app.layers` | the recipe: the name of the app, the shared modules of Lumen OS that it takes, its own folder |
+| `app.layers` | the recipe: the name of the app, the shared modules of Lumen OS that it takes, its own folder ([every word of it](build-logic/src/main/kotlin/org/lumen/modules/build/Recipe.kt)) |
 | `assets/lumen_module/rows.tsv` | its rows in the menu |
 | `assets/lumen_module/places.tsv` | beside which rows of the projector they stand, if not at the end of the page |
-| `src`, `res` | Java 17 against the public SDK of Android 14, and the texts. No library from outside |
+| `src`, `res` | Java 17 against the public SDK of Android 14, and the texts. A library of others only through `library` in the recipe, and only if it takes real work off you |
 | `store` | `entry.json`, what the catalog says of it, the picture, and the text for the website |
 | `test` | its tests ([docs/TESTING.md](docs/TESTING.md)) |
 | `CHANGELOG.md` | what is new, in words for users, and below it what the Store says about the version, by language |
@@ -71,7 +70,15 @@ Mostly nobody has to do that by hand. Every night a run on GitHub does it with t
 3. Here `lumenOsCommit` becomes the commit that `main` of lumen-os has now, and the checks run with it.
 4. Then this repository is merged. Its `main` goes on with the earlier commit until then, so it never waits for lumen-os.
 
-What several modules do alike belongs into the SDK (`ModuleService`, `CorePort` in `apps/core/lumen-module-api` of lumen-os) or into Lumen Core. A second copy in a module goes its own way sooner or later.
+What several modules do alike belongs into the SDK (`apps/core/lumen-module-api` of lumen-os) or into Lumen Core, never into a second module. The SDK has these for you:
+
+| class | what |
+|---|---|
+| `ModuleService` | the service of a module that runs: the session with Core, its loop, the events, the fields of the Picture HUD, the end |
+| `CorePort` | a question to Lumen Core, your rows and settings, and how an answer is read |
+| `RowNote` | the line under a row: said again until Core has it, gone with the module |
+| `ModuleScreen`, `CoreClient.ask` | a plain screen, and its question to Core beside the main thread |
+| `CoreProtocol` | every name that Core and a module say to each other |
 
 ## Commits and licence
 

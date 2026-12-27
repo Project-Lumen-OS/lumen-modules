@@ -27,12 +27,12 @@ public final class CecApi implements WebAccess.Api {
             case "cec/devices":
             case "cec/history":
                 if (!"GET".equals(r.method)) return WebAccess.error(405, "method_not_allowed", "GET");
-                return WebAccess.core(core.call(CEC + path.substring(4), null));
+                return WebAccess.core(core.call(CEC + path.substring(4)));
             case "cec/send": {
                 if (!"POST".equals(r.method)) return WebAccess.error(405, "method_not_allowed", "POST {\"frame\":[...]}");
                 int[] frame = frame(WebAccess.object(r.body));
                 if (frame == null) return WebAccess.error(400, "bad_frame", "{\"frame\":[1 to 16 bytes, 0..255]}");
-                return WebAccess.core(core.call(CEC + CoreProtocol.CEC_SEND, Http.fields(CoreProtocol.KEY_FRAME, frame)));
+                return WebAccess.core(core.call(CEC + CoreProtocol.CEC_SEND, CoreProtocol.KEY_FRAME, frame));
             }
             default:
                 return null;

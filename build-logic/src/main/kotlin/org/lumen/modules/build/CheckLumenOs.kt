@@ -34,14 +34,7 @@ abstract class LumenOsTask : DefaultTask() {
                 files.getJavaFileObjectsFromFiles(checks.map { File(root.get(), "checks/$it.java") } + sources)).call()
         }
         if (!good) throw GradleException("the checks do not compile with this Lumen OS:\n$faults")
-        run(main.substringAfterLast('.'), root.get(), File(System.getProperty("java.home"), "bin/java").path, "-cp", classes.path + File.pathSeparator + libraries.asPath, main, *words)
-    }
-
-    internal fun run(name: String, where: File, vararg words: String) {
-        val process = ProcessBuilder(*words).directory(where).redirectErrorStream(true).apply { environment()["JAVA_HOME"] = System.getProperty("java.home") }.start()
-        process.outputStream.close()
-        process.inputStream.bufferedReader().forEachLine { logger.lifecycle(it) }
-        if (process.waitFor() != 0) throw GradleException("$name is red, see the lines above")
+        command(listOf(File(System.getProperty("java.home"), "bin/java").path, "-cp", classes.path + File.pathSeparator + libraries.asPath, main) + words, root.get(), hear = { logger.lifecycle(it) })
     }
 }
 
@@ -49,7 +42,9 @@ abstract class LumenOsTask : DefaultTask() {
 @DisableCachingByDefault(because = "it runs the build of another repository, which knows by itself what is new")
 abstract class LumenOsMenus : LumenOsTask() {
     @TaskAction
-    fun write() = run("appReports of lumen-os", lumenOs.get(), "./gradlew", "--no-daemon", "--console=plain", "--quiet", "appReports")
+    fun write() {
+        command(listOf("./gradlew", "--no-daemon", "--console=plain", "--quiet", "appReports"), lumenOs.get(), hear = { logger.lifecycle(it) })
+    }
 
     companion object {
         /** Where they lie in Lumen OS: MODEL/menu.json. */

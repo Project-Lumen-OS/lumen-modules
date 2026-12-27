@@ -85,7 +85,7 @@ class ModuleApk(private val sdk: File, private val buildTools: String, private v
     private fun systemImage(): File = synchronized(LOCK) { systemImageLocked() }
 
     private fun systemImageLocked(): File {
-        val jv = capture(listOf(File(javaHome, "bin/jlink").path, "--version")).trim().substringBefore('.')
+        val jv = run(listOf(File(javaHome, "bin/jlink").path, "--version")).trim().substringBefore('.')
         val sysmod = File(cache, "system-modules-$platform-jdk$jv")
         if (File(sysmod, "lib/modules").isFile && File(sysmod, "lib/jrt-fs.jar").isFile) return sysmod
         log("building the javac system image $sysmod (one time)")
@@ -133,22 +133,7 @@ class ModuleApk(private val sdk: File, private val buildTools: String, private v
         }
     }
 
-    private fun run(cmd: List<String>, dir: File? = null) {
-        val pb = ProcessBuilder(cmd).redirectErrorStream(true)
-        if (dir != null) pb.directory(dir)
-        pb.environment()["JAVA_HOME"] = javaHome.path
-        pb.environment()["PATH"] = File(javaHome, "bin").path + File.pathSeparator + (System.getenv("PATH") ?: "")
-        val p = pb.start()
-        val out = p.inputStream.readBytes().toString(Charsets.UTF_8)
-        if (p.waitFor() != 0) throw IllegalStateException("${File(cmd[0]).name} failed:\n$out")
-    }
-
-    private fun capture(cmd: List<String>): String {
-        val p = ProcessBuilder(cmd).redirectErrorStream(true).start()
-        val out = p.inputStream.readBytes().toString(Charsets.UTF_8)
-        if (p.waitFor() != 0) throw IllegalStateException("${cmd.joinToString(" ")} failed: $out")
-        return out
-    }
+    private fun run(words: List<String>, where: File? = null) = command(words, where, javaHome)
 
     companion object {
         /** the module builds run side by side in one Gradle process: one of them makes the shared system image */

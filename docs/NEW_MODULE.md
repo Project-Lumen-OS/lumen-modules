@@ -27,39 +27,44 @@ The first command makes `apps/modules/scene-light` out of `template/module`, wit
 | `assets/lumen_module/rows.tsv` | two rows in the section Developer: one opens a screen, one is a switch | your rows. Take the ones out that you do not need, with their texts |
 | `SceneLightService` | runs while the switch is on, a step every second | the pace of your module |
 | `SignalLine` | the rule: asks Core for the signal and says it under the row | your rule, in plain Java without Android |
-| `SceneLightActivity`, `Info` | a screen with what Core says of itself | your screen, or nothing |
+| `SceneLightActivity`, `Info` | a screen with what Core says of itself. `ModuleScreen` has the look | your screen, or nothing |
 | `res/values`, `res/values-ru` | the texts, English and Russian | yours, short and plain, for a television |
 | `test/` | the tests of the rule and of the rows | a test for each rule of yours |
 | `store/entry.json`, `CHANGELOG.md` | what the Store says about it | see step 6 |
 
-A module that does something in the background has a service, and nothing else has to be written for that: Lumen Core starts it with the row and ends it with the row, for the sleep, and when the module is removed. `ModuleService` has the rest:
+A module that does something in the background has a service, and nothing else has to be written for that: Lumen Core starts it with the row and ends it with the row, for the sleep, and when the module is removed. `ModuleService` has the rest. In `begin` you make your rule and say what is to become of it:
 
 ```java
 public final class SceneLightService extends ModuleService {
     @Override protected void begin() {
         SceneLight rule = new SceneLight(link);      // link is the line to Lumen Core
+        onEvent(rule::event);                        // what happens on the projector: another input, a choice of the user
+        onEnd(rule::end);                            // when the row goes off, before the line to Core closes
         work(() -> {                                 // on a thread of its own, until the service ends
             rule.step();
-            return 1_000;                            // ms until the next step, DONE when there is nothing to do here
+            return 1_000;                            // ms until the next step, DONE when there is nothing to do any more
         });
     }
 }
 ```
 
-`onEvent` hears what happens on the projector (another input, a choice of the user), `notice` shows a short text, `text` and `table` read the files of the package, `hudFields` gives the Picture HUD a word about you.
+Only `begin` has to be there. `hud` gives the Picture HUD a word about you, `notice` shows a short text, `text` and `table` read the texts and the files of the package.
 
 ## 3. Ask Lumen Core
 
 ```java
 Map<String, Object> signal = core.call("signal.info");                          // CoreProtocol has the names
+int width = CorePort.i(signal, "width", 0);                                     // b, s, texts and numbers read the others
+boolean dimmed = CorePort.done(core.call("light.dim", "permille", 600));        // Core has done it, and not refused
 String level = core.row("scene_light_level");                                   // what the user chose on your row
-core.note("scene_light", "HDMI 2");                                             // a line under your row
 core.setting("last", "7");                                                      // your own store, it stays over updates
+RowNote note = new RowNote(core, "scene_light");
+note.say("HDMI 2");                                                             // a line under your row, null takes it away
 ```
 
 - [LUMEN_CORE_API.md](https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/architecture/LUMEN_CORE_API.md) says what there is, [LUMEN_CORE_API_REF.md](https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/architecture/LUMEN_CORE_API_REF.md) has every name, and since which level.
 - Never ask for a model. Ask what this projector has (`caps`, `CorePort.has`), and do without what is missing: the screen says so, or the row does nothing.
-- Every call waits for an answer. Never on the main thread: a service has `work`, and `SceneLightActivity` shows the way of a screen.
+- Every call waits for an answer. Never on the main thread: a service has `work`, and a screen has `CoreClient.ask`, as in `SceneLightActivity`.
 - An answer has `ok`. It can also be `refused` with a `reason`, `busy` because another module has the same thing, or `limited` because you asked too often. None of it is a fault: ask again later. [Who gets what when two modules want the same](https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/architecture/LUMEN_CORE_API.md#when-two-modules-want-the-same) is decided in Core.
 - What you change is put back by Core when your service ends, dies or is removed. Do not build a second way back, and do not hold more than you need.
 
