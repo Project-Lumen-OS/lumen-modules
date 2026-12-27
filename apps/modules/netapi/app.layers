@@ -1,13 +1,12 @@
 # Recipe of the network control API app (apps/modules/netapi, org.lumen.module.netapi;
 # an app that Lumen Store installs and updates without a system update, in no image,
 # signed with each model's platform key). The module side of Lumen Core (lumen-module-api), the API itself
-# (apps/core/lumen-netapi: router, server, pairing, the docs it serves, CoreProjector), the JSON reader (lumen-json), what
+# (apps/core/lumen-netapi: router, server, pairing, the docs it serves, CoreProjector), what
 # Lumen Core and the router say to each other (lumen-control), the row's and the notices' own texts in every language (the menu's string files, one
 # source: apps/core/lumen-menu), then the app.
 app       LumenModuleNetApi
 module    lumen-module-api
 module    lumen-netapi
-module    lumen-json
 module    lumen-control
 take      lumen-menu res/values*/lumen_strings_netapi.xml
 top       apps/modules/netapi

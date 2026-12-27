@@ -158,6 +158,14 @@ class StoreTest {
         assertThrows(IllegalArgumentException::class.java) { files("take lumen-menu res/values*/c.xml") }
     }
 
+    @Test fun `a recipe names a library, and so does a shared module`(@TempDir folder: Path) {
+        val root = folder.toFile()
+        File(root, "os/apps/core/lumen-web/module.conf").apply { parentFile.mkdirs() }.writeText("name=lumen-web\nlibraries=two one\n")
+        fun libraries(lines: String) = Recipe(root, File(root, "os"), File(root, "app.layers").apply { writeText("app A\n$lines\n") }).libraries()
+        assertEquals(listOf("one", "two"), libraries("library one\nmodule lumen-web"))
+        assertEquals(emptyList<String>(), libraries("top A"))
+    }
+
     @Test fun `a name that cannot be one is refused`() {
         for (id in listOf("", "Scene", "scene_light", "scene--light", "-a", "example", "ab")) assertThrows(IllegalArgumentException::class.java) { ModuleNames(id, "Scene light") }
         assertThrows(IllegalArgumentException::class.java) { ModuleNames("scene-light", "") }

@@ -6,6 +6,7 @@ import java.io.StringWriter
 import javax.tools.ToolProvider
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
+import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.TaskAction
@@ -16,6 +17,8 @@ import org.gradle.work.DisableCachingByDefault
 abstract class LumenOsTask : DefaultTask() {
     @get:Internal abstract val root: Property<File>
     @get:Internal abstract val lumenOs: Property<File>
+    /** What its classes call of others. */
+    @get:Internal abstract val libraries: ConfigurableFileCollection
 
     /** Compiles our [checks] (checks/NAME.java) with [sources] of Lumen OS, and runs [main] with [words]. */
     internal fun ask(checks: List<String>, sources: List<File>, main: String, vararg words: String) {
@@ -27,11 +30,11 @@ abstract class LumenOsTask : DefaultTask() {
         val faults = StringWriter()
         val good = ToolProvider.getSystemJavaCompiler().run {
             val files = getStandardFileManager(null, null, null)
-            getTask(faults, files, null, listOf("-nowarn", "-proc:none", "-d", classes.path, "-sourcepath", path), null,
+            getTask(faults, files, null, listOf("-nowarn", "-proc:none", "-d", classes.path, "-classpath", libraries.asPath, "-sourcepath", path), null,
                 files.getJavaFileObjectsFromFiles(checks.map { File(root.get(), "checks/$it.java") } + sources)).call()
         }
         if (!good) throw GradleException("the checks do not compile with this Lumen OS:\n$faults")
-        run(main.substringAfterLast('.'), root.get(), File(System.getProperty("java.home"), "bin/java").path, "-cp", classes.path, main, *words)
+        run(main.substringAfterLast('.'), root.get(), File(System.getProperty("java.home"), "bin/java").path, "-cp", classes.path + File.pathSeparator + libraries.asPath, main, *words)
     }
 
     internal fun run(name: String, where: File, vararg words: String) {

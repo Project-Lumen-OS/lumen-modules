@@ -63,7 +63,7 @@ core.setting("last", "7");                                                      
 - An answer has `ok`. It can also be `refused` with a `reason`, `busy` because another module has the same thing, or `limited` because you asked too often. None of it is a fault: ask again later. [Who gets what when two modules want the same](https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/architecture/LUMEN_CORE_API.md#when-two-modules-want-the-same) is decided in Core.
 - What you change is put back by Core when your service ends, dies or is removed. Do not build a second way back, and do not hold more than you need.
 
-The shared libraries (the look of a screen, the icons, a page for the browser) are modules of Lumen OS. A line in `app.layers` takes one: `module lumen-ui`, or only some of its files: `take lumen-netapi src/org/lumen/netapi/Http.java`. What such a file names has to come along: the texts of `take lumen-menu res/values*/lumen_strings_3d.xml` need `module lumen-common-strings`.
+The shared libraries (the look of a screen, the icons, a page for the browser) are modules of Lumen OS. A line in `app.layers` takes one: `module lumen-ui`, or only some of its files: `take lumen-netapi src/org/lumen/netapi/Http.java`. What such a file names has to come along: the texts of `take lumen-menu res/values*/lumen_strings_3d.xml` need `module lumen-common-strings`. `library gson` puts a library of others into the package, by its name in `gradle/libs.versions.toml`.
 
 If Core cannot do what you need, open an issue. Core learns it first, in lumen-os, and then the module can ask for it.
 

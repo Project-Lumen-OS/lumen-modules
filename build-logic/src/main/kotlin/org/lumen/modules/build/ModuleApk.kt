@@ -9,7 +9,7 @@ import java.util.zip.ZipOutputStream
 /**
  * One UNSIGNED module APK from an assembled tree, with the Android SDK's own tools and no Android Gradle Plugin:
  *   aapt2 compile + link (android-34, min/target SDK 34, fonts stored) -> javac (-source/-target 17 against Android's
- *   own java.base as a --system image and android.jar) -> classes.jar in path order -> d8 (--min-api 34) -> the dex
+ *   own java.base as a --system image and android.jar) -> classes.jar in path order -> d8 (--min-api 34, with the libraries of the recipe as a whole) -> the dex
  *   files stored -> zipalign.
  * The same sources give the same bytes on every computer, so a signed release can be compared with it (docs/architecture/LUMEN_STORE.md).
  */
@@ -20,7 +20,7 @@ class ModuleApk(private val sdk: File, private val buildTools: String, private v
     private val androidJar = File(sdk, "platforms/$platform/android.jar")
     private val coreJar = File(sdk, "platforms/$platform/core-for-system-modules.jar")
 
-    fun build(tree: File, work: File, apk: File) {
+    fun build(tree: File, libraries: List<File>, work: File, apk: File) {
         for (f in listOf(androidJar, coreJar, File(bt, "aapt2"), File(bt, "d8"), File(bt, "zipalign"))) {
             if (!f.exists()) throw IllegalStateException("missing $f: install platforms;$platform and build-tools;$buildTools " +
                 "with sdkmanager (ANDROID_HOME=${sdk.path})")
@@ -55,7 +55,7 @@ class ModuleApk(private val sdk: File, private val buildTools: String, private v
         if (hasCode) {
             val sysmod = systemImage()
             val hidden = synchronized(LOCK) { HiddenApi.jar(androidJar, hiddenList, File(cache, "hidden-api-$platform.jar")) }
-            val cp = listOf(hidden.path, androidJar.path).joinToString(File.pathSeparator)
+            val cp = (listOf(hidden, androidJar) + libraries).joinToString(File.pathSeparator)
             val sources = javaFiles(src) + javaFiles(File(work, "gen"))
             File(work, "sources.txt").writeText(sources.joinToString("") { "\"${it.path}\"\n" })
             File(work, "classes").mkdirs()
@@ -65,7 +65,7 @@ class ModuleApk(private val sdk: File, private val buildTools: String, private v
             classesJar(File(work, "classes"), File(work, "classes.jar"))
             File(work, "dex").mkdirs()
             run(listOf(File(bt, "d8").path, "--release", "--min-api", "34", "--lib", androidJar.path, "--output",
-                File(work, "dex").path, File(work, "classes.jar").path))
+                File(work, "dex").path, File(work, "classes.jar").path) + libraries.map { it.path })
             dex += (File(work, "dex").listFiles() ?: emptyArray()).filter { it.name.matches(Regex("classes\\d*\\.dex")) }
                 .sortedBy { it.name }
             if (dex.isEmpty()) throw IllegalStateException("d8 produced no classes.dex")

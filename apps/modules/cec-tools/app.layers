@@ -4,7 +4,6 @@
 # server and pairing, the QR code (lumen-qr).
 app       LumenModuleCecTools
 module    lumen-module-api
-module    lumen-json
 module    lumen-qr
 module    lumen-ui
 module    lumen-module-web

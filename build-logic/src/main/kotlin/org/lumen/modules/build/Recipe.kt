@@ -14,6 +14,8 @@ import java.nio.file.FileSystems
  *                         never enter the APK
  *   take NAME PATTERN...  only these files of a shared module, each at the place that it has there
  *                         (take lumen-menu res/values<any>/lumen_strings_3d.xml: a text in every language)
+ *   library NAME          a library of others, by its name in gradle/libs.versions.toml: the package gets all of its classes. A shared
+ *                         module that needs one says so itself (libraries= in its module.conf)
  *   file SRC DEST         one file (SRC) at DEST in the APK tree
  *   top DIR               the module folder itself (its files win over nothing: a top file may not shadow a base file)
  *   skip PATTERN          never in the tree: DIR/ (a folder at the top of a layer), a pattern with '/' (on the path) or a
@@ -25,6 +27,7 @@ class Recipe(val root: File, private val os: File, val file: File) {
     var app = ""
     var top: String? = null
     val skips = ArrayList<String>()
+    private val named = ArrayList<String>()
     private val bases = ArrayList<Triple<String, String, String>>()   // kind, a, b
     private val takes = ArrayList<Triple<String, List<String>, String>>()   // module, patterns, where
 
@@ -39,15 +42,19 @@ class Recipe(val root: File, private val os: File, val file: File) {
                 "app" -> app = arg(1)
                 "module" -> bases += Triple("module", arg(1), where)
                 "take" -> { arg(2); takes += Triple(arg(1), w.drop(2), where) }
+                "library" -> named += arg(1)
                 "file" -> bases += Triple("file", arg(1), arg(2))
                 "top" -> top = arg(1).trimEnd('/')
                 "skip" -> skips += w.drop(1)
                 else -> throw IllegalArgumentException("$where: '${w[0]}' is not a module recipe word here " +
-                    "(app, module, take, file, top, skip)")
+                    "(app, module, take, library, file, top, skip)")
             }
         }
         if (app.isEmpty()) throw IllegalArgumentException("${file.path}: no 'app NAME' line")
     }
+
+    /** The libraries of others that the package gets, those of its shared modules too. */
+    fun libraries(): List<String> = (named + bases.filter { it.first == "module" }.flatMap { moduleConf(File(os, moduleDir(it.second)), ArrayList())?.get("libraries").orEmpty().split(' ') }).filter { it.isNotBlank() }.distinct()
 
     /** {path in the APK tree: source file}. */
     fun assemble(): Map<String, File> {
@@ -119,7 +126,7 @@ class Recipe(val root: File, private val os: File, val file: File) {
             val l = line.trim()
             if (l.isEmpty() || l.startsWith("#")) continue
             val k = l.substringBefore('=', "")
-            if (k !in setOf("name", "package", "packages", "depends", "body")) {
+            if (k !in setOf("name", "package", "packages", "depends", "libraries", "body")) {
                 errors += "${f.relativeTo(os).path}: cannot read '$l'"
                 return null
             }

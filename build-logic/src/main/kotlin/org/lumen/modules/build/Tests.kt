@@ -8,7 +8,6 @@ import javax.inject.Inject
 import org.gradle.api.DefaultTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.artifacts.transform.InputArtifact
 import org.gradle.api.artifacts.transform.TransformAction
 import org.gradle.api.artifacts.transform.TransformOutputs
@@ -58,7 +57,6 @@ private class Tests(private val project: Project) {
     private val kit = File(root, "tools/testkit/src")
     private val lumenOs = LumenOs.of(project)
     private val androidKit = File(lumenOs, "apps/core/lumen-testkit/robolectric")
-    private val libs = project.rootProject.extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
     private val sets: SourceSetContainer
 
     init {
@@ -66,9 +64,6 @@ private class Tests(private val project: Project) {
         project.pluginManager.apply(JavaBasePlugin::class.java)
         sets = project.extensions.getByType(SourceSetContainer::class.java)
     }
-
-    /** group:name:version of a library of gradle/libs.versions.toml. */
-    private fun library(alias: String): String = libs.findLibrary(alias).orElseThrow { IllegalStateException("gradle/libs.versions.toml has no library $alias") }.get().toString()
 
     /** Where the compiler looks for a class that a test names: the module as its package has it, then the shared modules. */
     private fun sources(): FileCollection {
@@ -156,6 +151,8 @@ private class Tests(private val project: Project) {
         return FaultRun(set, from, words, task, instrumented)
     }
 
+    private fun library(alias: String) = project.library(alias)
+
     private fun library(set: SourceSet, name: String) {
         project.dependencies.add(set.implementationConfigurationName, project.dependencies.platform(library("junit-bom")))
         project.dependencies.add(set.implementationConfigurationName, name)
@@ -169,13 +166,17 @@ private class Tests(private val project: Project) {
         return own
     }
 
-    private fun compile(set: SourceSet, from: FileCollection) = project.tasks.named(set.compileJavaTaskName, JavaCompile::class.java).configure {
-        options.encoding = "UTF-8"
-        options.isWarnings = false
-        options.compilerArgs.addAll(OPTIONS)
-        options.sourcepath = from
-        // Gradle would compile only the files it was given again and lose the classes that the compiler took by itself
-        options.isIncremental = false
+    private fun compile(set: SourceSet, from: FileCollection) {
+        // what a shared module may call
+        library(set, library("gson"))
+        project.tasks.named(set.compileJavaTaskName, JavaCompile::class.java).configure {
+            options.encoding = "UTF-8"
+            options.isWarnings = false
+            options.compilerArgs.addAll(OPTIONS)
+            options.sourcepath = from
+            // Gradle would compile only the files it was given again and lose the classes that the compiler took by itself
+            options.isIncremental = false
+        }
     }
 
     /** [part]: `check` asks it too. */

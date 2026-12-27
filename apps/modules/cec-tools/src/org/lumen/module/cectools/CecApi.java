@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.module.cectools;
 
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.lumen.json.Json;
 import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleweb.WebAccess;
@@ -34,9 +32,7 @@ public final class CecApi implements WebAccess.Api {
                 if (!"POST".equals(r.method)) return WebAccess.error(405, "method_not_allowed", "POST {\"frame\":[...]}");
                 int[] frame = frame(WebAccess.object(r.body));
                 if (frame == null) return WebAccess.error(400, "bad_frame", "{\"frame\":[1 to 16 bytes, 0..255]}");
-                Map<String, Object> a = new LinkedHashMap<>();
-                a.put(CoreProtocol.KEY_FRAME, frame);
-                return WebAccess.core(core.call(CEC + CoreProtocol.CEC_SEND, a));
+                return WebAccess.core(core.call(CEC + CoreProtocol.CEC_SEND, Http.fields(CoreProtocol.KEY_FRAME, frame)));
             }
             default:
                 return null;
@@ -45,19 +41,11 @@ public final class CecApi implements WebAccess.Api {
 
     /** The frame of HDMI-CEC Inspector's send body: 1 to 16 whole numbers 0..255, else null. */
     static int[] frame(Map<String, Object> body) {
-        Object f = body == null ? null : body.get("frame");
-        if (!(f instanceof List)) return null;
-        List<?> l = (List<?>) f;
-        if (l.isEmpty() || l.size() > 16) return null;
+        if (body == null || !(body.get("frame") instanceof List<?> l) || l.isEmpty() || l.size() > 16) return null;
         int[] out = new int[l.size()];
         for (int k = 0; k < out.length; k++) {
-            Object v = l.get(k);
-            if (!(v instanceof Json.Num)) return null;                       // a number, not "5" or null
-            String s = v.toString();
-            if (!s.matches("[0-9]{1,3}")) return null;
-            int b = Integer.parseInt(s);
-            if (b > 255) return null;
-            out[k] = b;
+            if (!(l.get(k) instanceof Long b) || b < 0 || b > 255) return null;     // a whole number, not "5" or null
+            out[k] = b.intValue();
         }
         return out;
     }

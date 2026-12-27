@@ -13,6 +13,14 @@ in its first lines, or its folder has the text.
 - What: the Lumen icon set, vector drawables
 - Files: `apps/core/lumen-icons/` of lumen-os, in the packages that take it
 
+## Gson
+
+- Licence: Apache-2.0 (LICENSES/Apache-2.0.txt)
+- Copyright: Copyright 2008 Google LLC
+- Source: https://github.com/google/gson
+- What: reads and writes JSON, unchanged from Maven Central
+- Files: none here. It is inside the packages whose recipe has `library gson`, or a shared module that needs it (cec-tools, edid-info, netapi, soundinfo)
+
 ## Inter typeface
 
 - Licence: OFL-1.1 (https://github.com/Project-Lumen-OS/lumen-os/blob/main/apps/core/lumen-ui/assets/fonts/OFL-Inter.txt, in each such package as well)

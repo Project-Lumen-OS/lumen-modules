@@ -5,7 +5,6 @@
 # QR code (lumen-qr).
 app       LumenModuleEdidInfo
 module    lumen-module-api
-module    lumen-json
 module    lumen-qr
 module    lumen-ui
 module    lumen-module-web

@@ -3,7 +3,7 @@
 # overlay host (Core API level 9). It talks to Lumen Core over the provider protocol of org.lumen.core. Free; ported parts keep their licences (NOTICE), signed by the Lumen module key.
 app       LumenModuleSoundInfo
 module    lumen-module-api
-module    lumen-json
+library   gson
 take      lumen-scopes src/org/lumen/scopes/Card.java src/org/lumen/scopes/Fmt.java src/org/lumen/scopes/Plot.java
 take      lumen-audio src/org/lumen/audio/CodecNames.java
 top       apps/modules/soundinfo

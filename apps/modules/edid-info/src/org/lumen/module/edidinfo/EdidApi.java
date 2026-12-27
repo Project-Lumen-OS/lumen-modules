@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.module.edidinfo;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
-import org.lumen.json.Json;
 import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleweb.WebAccess;
@@ -34,12 +35,9 @@ public final class EdidApi implements WebAccess.Api {
                 if (!ok(a)) return WebAccess.core(a);
                 String[] names = (String[]) a.get(CoreProtocol.KEY_NAMES);
                 int[] sizes = (int[]) a.get(CoreProtocol.KEY_SIZES), ports = (int[]) a.get(CoreProtocol.KEY_PORTS);
-                StringBuilder b = new StringBuilder("[");
-                for (int k = 0; k < names.length; k++) {
-                    if (k > 0) b.append(',');
-                    b.append(new Json.Obj().put("name", names[k]).put("size", sizes[k]).put("mtime", 0).put("port", ports[k]));
-                }
-                return new Http.Response(200, b.append(']').toString());
+                List<Object> files = new ArrayList<>();
+                for (int k = 0; k < names.length; k++) files.add(Http.fields("name", names[k], "size", sizes[k], "mtime", 0, "port", ports[k]));
+                return Http.json(200, files);
             }
             case "file": {
                 String name = r.param("name");
@@ -52,10 +50,7 @@ public final class EdidApi implements WebAccess.Api {
                 String[] data = (String[]) hex;
                 int[] ports = (int[]) a.get(CoreProtocol.KEY_PORTS);
                 for (int k = 0; k < names.length; k++) {
-                    if (names[k].equals(name)) {
-                        return new Http.Response(200, new Json.Obj().put("name", name).put("port", ports[k]).put("hex", data[k])
-                                .toString());
-                    }
+                    if (names[k].equals(name)) return Http.json(200, Http.fields("name", name, "port", ports[k], "hex", data[k]));
                 }
                 return WebAccess.error(404, "not_found", "no such EDID on this projector");
             }
