@@ -12,6 +12,6 @@ internal fun command(words: List<String>, where: File? = null, java: File = File
     }.start()
     process.outputStream.close()
     val said = process.inputStream.bufferedReader().lineSequence().onEach(hear).joinToString("\n")
-    if (process.waitFor() != 0) throw GradleException("${File(words[0]).name} ${words.getOrElse(1) { "" }} failed:\n$said")
+    if (process.waitFor() != 0) throw GradleException("${File(words[0]).name} failed:\n$said")
     return said
 }

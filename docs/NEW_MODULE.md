@@ -121,7 +121,7 @@ Open a pull request and fill in its form. GitHub then builds all modules, runs t
 
 | it says | then |
 |---|---|
-| `fetching lumen-os` and then `git fetch ... failed` | the network, or the commit in `gradle.properties` is not in lumen-os. `-PlumenOs=<checkout>` takes a clone that you have |
+| `fetching lumen-os` and then `git failed` | the network, or the commit in `gradle.properties` is not in lumen-os. `-PlumenOs=<checkout>` takes a clone that you have |
 | `set ANDROID_HOME to an Android SDK`, `missing .../android.jar` | step 1: the SDK or one of its two parts is not there |
 | `The modules are built with JDK 21` | `JAVA_HOME` names another one |
 | `rows.tsv or places.tsv: ...` | the row that it names breaks the grammar. Mostly a space stands where a tab belongs |

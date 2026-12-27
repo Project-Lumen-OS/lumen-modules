@@ -22,7 +22,7 @@ public final class Modes3d {
     /** What the user sees: the reason of a refusal, as a string resource name of this module. */
     private final Consumer<String> notice;
     private final String pkg;
-    /** Core has said which mode the row has */
+    /** Core has said which mode the row has, or the user has picked one since */
     private boolean begun;
     /** the mode this module asked for and Core took, null when none */
     private String shown;
@@ -47,6 +47,7 @@ public final class Modes3d {
     public synchronized void event(String name, String value) {
         String chosen = ModuleRows.Row.chosen(pkg, ROW, name, value);
         if (chosen != null) {
+            begun = true;
             apply(chosen);
         } else if (CoreProtocol.EV_STEREO.equals(name) && shown != null && !shown.equals(value)) {
             shown = null;                                       // 3D ended or changed without this row: the row follows
