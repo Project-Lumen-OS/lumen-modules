@@ -13,6 +13,7 @@ import org.gradle.api.artifacts.transform.TransformAction
 import org.gradle.api.artifacts.transform.TransformOutputs
 import org.gradle.api.artifacts.transform.TransformParameters
 import org.gradle.api.attributes.Attribute
+import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.FileCollection
 import org.gradle.api.file.FileSystemLocation
@@ -21,8 +22,11 @@ import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Provider
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
+import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.SourceSet
 import org.gradle.api.tasks.SourceSetContainer
@@ -85,7 +89,12 @@ private class Tests(private val project: Project) {
 
     private fun lumenOsTests(folder: File) {
         val menus = File(lumenOs, LumenOsMenus.PLACE)
-        plainTests("lumenOsTest", "the rows and pictures of the modules in the menus and the Store of Lumen OS (test/lumen-os)", folder, part = false, project.files(File(lumenOs, "apps/store/src"))).task.configure {
+        val names = project.tasks.register("menuNames", MenuNames::class.java) {
+            sources.from(project.fileTree(File(lumenOs, "apps/core")) { include("*/src/**/*.java") })
+            output.set(File(work, "menuNames"))
+        }
+        val more = project.files(File(lumenOs, "apps/store/src"), names)
+        plainTests("lumenOsTest", "the rows and pictures of the modules in the menus and the Store of Lumen OS (test/lumen-os)", folder, part = false, more).task.configure {
             dependsOn(":lumenOsMenus")
             val update = StorePlugin.updates(project)
             systemProperty("lumen.menus", menus.path)
@@ -276,5 +285,31 @@ abstract class AarClasses : TransformAction<TransformParameters.None> {
         val aar = inputArtifact.get().asFile
         val jar = outputs.file(aar.name.removeSuffix(".aar") + ".jar")
         ZipFile(aar).use { zip -> zip.getInputStream(zip.getEntry("classes.jar")).use { Files.copy(it, jar.toPath()) } }
+    }
+}
+
+/** The R of the projector app with the names that the shared modules say, and no resource behind them: the lists of the menu name their words and pictures by it. */
+@CacheableTask
+abstract class MenuNames : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @TaskAction
+    fun write() {
+        val names = sources.files.map(File::readText).filter { "import $PACKAGE.R;" in it }.flatMap { NAME.findAll(it) }.groupBy({ it.groupValues[1] }) { it.groupValues[2] }.toSortedMap()
+        var id = 0
+        val types = names.map { (type, all) -> "    public static final class $type {\n" + all.toSortedSet().joinToString("") { "        public static final int $it = ${++id};\n" } + "    }\n" }
+        val file = output.file("${PACKAGE.replace('.', '/')}/R.java").get().asFile
+        file.parentFile.mkdirs()
+        file.writeText("package $PACKAGE;\n\npublic final class R {\n${types.joinToString("")}}\n")
+    }
+
+    private companion object {
+        const val PACKAGE = "org.lumen.projector"
+        val NAME = Regex("""(?<![\w.])R\.([a-z]+)\.(\w+)""")
     }
 }
