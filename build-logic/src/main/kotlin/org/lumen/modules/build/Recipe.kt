@@ -41,8 +41,8 @@ class Recipe(private val root: File, private val os: File, private val file: Fil
     /** The libraries of others that the package gets, those of its shared modules too. */
     fun libraries(): List<String> = (all("library").map { it.args[0] } + all("module").flatMap { words(conf(folder(it.args[0])), "libraries") }).distinct()
 
-    /** The libraries that the sources of [folders], shared modules of Lumen OS, may call. */
-    private fun needed(folders: List<File>) = folders.filter { File(it, "module.conf").isFile }.flatMap { words(conf(it), "libraries") }
+    /** The libraries that the sources of [folders], shared modules of Lumen OS, may call. Only this word of their module.conf counts here. */
+    private fun needed(folders: List<File>) = folders.map { File(it, "module.conf") }.filter { it.isFile }.flatMap { file -> words(Properties().apply { file.reader().use { load(it) } }, "libraries") }
 
     /** {path in the APK tree: source file}. */
     fun assemble(): Map<String, File> {
