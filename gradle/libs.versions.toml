@@ -1,6 +1,7 @@
-# The one place for the versions of the libraries: gson for the packages (`library gson` in a recipe), the others for the tests (docs/TESTING.md). They are those of Lumen OS.
+# The one place for the versions of the libraries: gson (`library gson` in a recipe) and qrcodegen (it comes with lumen-qr) for the packages, the others for the tests (docs/TESTING.md). They are those of Lumen OS.
 [versions]
 gson = "2.15.0"
+qrcodegen = "1.8.0"
 junit = "5.14.5"
 junit4 = "4.13.2"
 truth = "1.4.5"
@@ -13,6 +14,7 @@ android-all-34 = "14-robolectric-10818077"
 
 [libraries]
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+qrcodegen = { module = "io.nayuki:qrcodegen", version.ref = "qrcodegen" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit4 = { module = "junit:junit", version.ref = "junit4" }
 truth = { module = "com.google.truth:truth", version.ref = "truth" }
