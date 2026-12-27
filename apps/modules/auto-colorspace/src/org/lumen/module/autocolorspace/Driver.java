@@ -60,6 +60,8 @@ public final class Driver {
     /** The switch as the driver last saw it, and when it looked. */
     private boolean on;
     private long lookedAt;
+    /** The module has stopped. {@link #tick} and {@link #stop} come from two threads, one at a time. */
+    private boolean ended;
 
     public Driver(Reads reads, Out out, Memory.Store store) {
         this.r = reads;
@@ -70,7 +72,8 @@ public final class Driver {
     public AutoColorSpace machine() { return auto; }
 
     /** The module started (Android awake): checks come after a signal event, one is planned for now. */
-    public void begin() {
+    public synchronized void begin() {
+        ended = false;
         on = r.enabled();
         lookedAt = r.nowMs();
         boolean fresh = on && auto.memory().switchedOff();  // the switch was off since the last run: Auto starts for every mode
@@ -145,7 +148,8 @@ public final class Driver {
     private volatile String pickInput;
 
     /** The loop (every few hundred ms, the driver's own thread): the user's picks, then a check when one is due. */
-    public void tick() {
+    public synchronized void tick() {
+        if (ended) return;
         long now = r.nowMs();
         if (on || now - lookedAt >= OFF_LOOK_MS) {
             lookedAt = now;
@@ -226,9 +230,10 @@ public final class Driver {
     /**
      * The module stops: the switch went off a moment ago (the slot on screen gets the user's value back), or Android sleeps
      * with the switch on, and nothing is given back (it would flash the old colour at the wake, and the checks put Auto's
-     * value in again).
+     * value in again). A check that is at work ends first, and none comes after it: what it says of Auto would stay under the row.
      */
-    public void stop() {
+    public synchronized void stop() {
+        ended = true;
         try {
             if (on && !r.enabled()) turn(false);
         } finally {

@@ -17,7 +17,10 @@ class SignalLineTest {
     /** The signal that Core sees, and what the module has told it. */
     private final Map<String, Object> signal = new HashMap<>(Map.of(CoreProtocol.KEY_OK, true));
     private final List<String> lines = new ArrayList<>();
+    private boolean refuses;
     private final CorePort core = (op, args) -> {
+        if (refuses && op.startsWith("settings.")) return Map.of(CoreProtocol.KEY_OK, false);
+        if (op.equals("settings.remove")) lines.add(args.get(CoreProtocol.KEY_KEY) + " away");
         if (op.equals("settings.put")) lines.add(args.get(CoreProtocol.KEY_KEY) + "=" + args.get(CoreProtocol.KEY_VALUE));
         return op.equals("signal.info") ? signal : Map.of(CoreProtocol.KEY_OK, true);
     };
@@ -36,6 +39,26 @@ class SignalLineTest {
         hdmi(1, 1920, 1080);
         rule.step();
         assertThat(lines).containsExactly("note.example_signal=HDMI 2, 3840 x 2160", "note.example_signal=HDMI 1, 1920 x 1080").inOrder();
+    }
+
+    @Test void aLineThatCoreDidNotTakeIsSaidAgain() {
+        SignalLine rule = new SignalLine(core);
+        hdmi(3, 0, 0);
+        refuses = true;
+        rule.step();
+        refuses = false;
+        rule.step();
+        rule.step();
+        assertThat(lines).containsExactly("note.example_signal=HDMI 3");
+    }
+
+    /** The row goes off while a step is at work: its line does not come back. */
+    @Test void nothingIsSaidAfterTheEnd() {
+        SignalLine rule = new SignalLine(core);
+        rule.end();
+        hdmi(3, 0, 0);
+        rule.step();
+        assertThat(lines).containsExactly("note.example_signal away");
     }
 
     @Test void whatNobodyKnowsIsNotSaid() {

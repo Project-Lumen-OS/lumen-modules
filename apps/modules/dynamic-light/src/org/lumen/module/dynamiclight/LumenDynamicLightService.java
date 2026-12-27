@@ -76,8 +76,8 @@ public final class LumenDynamicLightService extends ModuleService {
         hold.tick(r.active(), now);
         Status.Why why = status.look(now);
         if (why == told) return;
-        told = why;
-        link.note(ROW, why.note == null ? null : text(why.note));
+        // a line that Core did not take is written again at the next look
+        if (link.setting(CoreProtocol.noteKey(ROW), why.note == null ? null : text(why.note))) told = why;
     }
 
     @Override protected void onEvent(String name, String value) {

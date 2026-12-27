@@ -5,19 +5,24 @@ import org.lumen.moduleapi.ModuleService;
 
 /**
  * Runs {@link SignalLine} while its row is on and Android is awake: Lumen Core binds this service then and unbinds it otherwise. ModuleService has
- * the thread, the session with Core and the end of both, so there is nothing to clean up here.
+ * the thread, the session with Core and the end of both. Only the line under the row is taken away here.
  */
 public final class ExampleService extends ModuleService {
+    private volatile SignalLine rule;
+
     @Override protected String tag() { return "LumenExample"; }
 
     @Override protected void begin() {
-        SignalLine rule = new SignalLine(link);
+        SignalLine r = new SignalLine(link);
+        rule = r;
         work(() -> {
-            rule.step();
+            r.step();
             return SignalLine.STEP_MS;
         });
     }
 
-    /** The row has its own text again. */
-    @Override protected void end() { link.note(SignalLine.ROW, null); }
+    @Override protected void end() {
+        SignalLine r = rule;
+        if (r != null) r.end();
+    }
 }

@@ -57,7 +57,8 @@ core layer ignored
 -e = EdidDolby.compose(f.getValue(), ch, off.contains(port), fl);
 +e = EdidDolby.compose(f.getValue(), ch, false, fl);
 core no kill switch
--worker.execute(() -> dvRelease("client gone", client));
+-dvRelease("client gone", client)
++{}
 
 == src/org/lumen/module/dvinput/DvBlackRow.java
 

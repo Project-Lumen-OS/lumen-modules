@@ -22,14 +22,21 @@ row target
 
 == src/org/lumen/module/example/SignalLine.java
 the same line again and again
--if (line.equals(said)) return;
+-if (ended || line.equals(said)) return;
++if (ended) return;
+a line after the end
+-if (ended || line.equals(said)) return;
++if (line.equals(said)) return;
+a line that Core did not take counts
+-said = core.setting(CoreProtocol.noteKey(ROW), line) ? line : null;
++{ core.setting(CoreProtocol.noteKey(ROW), line); said = line; }
 size without a signal
 -(width > 0 && height > 0 ? ", " + width + " x " + height : "")
 +", " + width + " x " + height
 
 == src/org/lumen/module/example/ExampleService.java
 line stays after the end
--link.note(SignalLine.ROW, null);
+-if (r != null) r.end();
 
 == AndroidManifest.xml
 screen unguarded

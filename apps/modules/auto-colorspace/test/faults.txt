@@ -199,6 +199,11 @@ switch on keeps off
 stop gives back on sleep
 -if (on && !r.enabled()) turn(false);
 +if (on) turn(false);
+a check goes on after the stop
+-public synchronized void stop() {
++public void stop() {
+a check begins after the stop
+-if (ended) return;
 stop right after off gives nothing
 -if (on && !r.enabled()) turn(false);
 stop not marked

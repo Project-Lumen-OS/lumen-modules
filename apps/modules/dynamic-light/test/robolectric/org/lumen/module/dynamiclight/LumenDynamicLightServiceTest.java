@@ -81,6 +81,14 @@ public final class LumenDynamicLightServiceTest {
         assertWithMessage("Core gives back whatever is still held").that(FakeCore.asked()).contains("session.close");
     }
 
+    /** Core is just starting and does not take the line under the row: it is written again, or an old reason would stay there. */
+    @Test public void aLineThatCoreDidNotTakeIsWrittenAgain() throws Exception {
+        service.destroy();
+        FakeCore.install();
+        service = Robolectric.buildService(LumenDynamicLightService.class).create();
+        Beside.until(() -> FakeCore.asked().stream().filter("settings.remove note.dynamic_light"::equals).count() >= 2, FakeCore::asked);
+    }
+
     @Test public void theFrameIsNeverAskedForOnlyItsNumbers() throws Exception {
         until("dble.off");
         for (String said : FakeCore.asked()) if (said.startsWith("frames.")) assertThat(said).isAnyOf("frames.info", "frames.stats", "frames.close");
