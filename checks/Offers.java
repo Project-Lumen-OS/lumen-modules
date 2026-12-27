@@ -36,7 +36,7 @@ public final class Offers {
     }
 
     private static void offers(String catalog, Catalog c, String[] image, String key, List<String> out) {
-        Access.Unit unit = new Access.Unit(image[0], Long.parseLong(image[2]), Integer.parseInt(image[3]), "", Set.of(), true);
+        Access.Unit unit = new Access.Unit(image[0], Long.parseLong(image[2]), Integer.parseInt(image[3]), Set.of(), true);
         List<Access.Offer> all = new ArrayList<>();
         for (Catalog.Module m : c.modules) {
             // the Core of the image itself is older than every one of the catalog, and has the key of the image
