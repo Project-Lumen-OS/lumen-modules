@@ -177,7 +177,7 @@ private class Tests(private val project: Project) {
 
     private fun compile(set: SourceSet, from: FileCollection) {
         // what a shared module may call
-        library(set, library("gson"))
+        for (name in listOf("gson", "qrcodegen")) library(set, library(name))
         project.tasks.named(set.compileJavaTaskName, JavaCompile::class.java).configure {
             options.encoding = "UTF-8"
             options.isWarnings = false
