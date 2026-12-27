@@ -18,10 +18,6 @@ import org.lumen.moduleapi.ModuleService;
  */
 public final class SoundInfoService extends ModuleService {
     private static final String TAG = "LumenSoundInfo";
-    private SoundInfo rule;
-    private KodiSocket kodi;
-    private ExecutorService files;
-
     /** The first Core API level with the overlay host (CoreProtocol level 9; level 8 is cec and edid). */
     static final int OVERLAY_API = 9;
     /** Core that does not answer yet is asked again after this long. */
@@ -30,14 +26,17 @@ public final class SoundInfoService extends ModuleService {
     @Override protected String tag() { return TAG; }
 
     @Override protected void begin() {
-        kodi = new KodiSocket();
-        files = Executors.newSingleThreadExecutor(r -> {
+        KodiSocket kodi = new KodiSocket();
+        ExecutorService files = Executors.newSingleThreadExecutor(r -> {
             Thread t = new Thread(r, "lumen-soundinfo-read");
             t.setDaemon(true);
             t.setPriority(Thread.MIN_PRIORITY);
             return t;
         });
-        rule = new SoundInfo(link::call, new Kodi(kodi), FileSource::new, this::text, files, System::currentTimeMillis);
+        SoundInfo rule = new SoundInfo(link, new Kodi(kodi), FileSource::new, this::text, files, System::currentTimeMillis);
+        onEnd(rule::end);
+        onEnd(kodi::close);
+        onEnd(files::shutdownNow);
         boolean[] known = {false};
         work(() -> {
             if (!known[0]) {
@@ -53,11 +52,5 @@ public final class SoundInfoService extends ModuleService {
             rule.tick();
             return SoundInfo.TICK_MS;
         });
-    }
-
-    @Override protected void end() {
-        if (rule != null) rule.end();
-        if (kodi != null) kodi.close();
-        if (files != null) files.shutdownNow();
     }
 }

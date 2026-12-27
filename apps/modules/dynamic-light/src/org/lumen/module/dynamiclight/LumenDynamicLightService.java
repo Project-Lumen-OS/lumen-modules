@@ -13,6 +13,7 @@ import org.lumen.aipq.DynamicLightRun;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.ModuleRows;
 import org.lumen.moduleapi.ModuleService;
+import org.lumen.moduleapi.RowNote;
 
 /**
  * Dynamic laser (org.lumen.module.dynamiclight): Lumen Core binds this service while a preset is chosen on the module's
@@ -32,12 +33,11 @@ public final class LumenDynamicLightService extends ModuleService {
     private static final long LOOK_MS = 250L;
     private DynamicLightRun run;
     private DynamicLight.Tuning tuning;
-    /** Null once the module stops: then nothing is held or said any more. */
+    /** Null once the module stops: then nothing is held any more. */
     private CoreDynamicLight.DbleHold hold;
-    private volatile CoreDynamicLight.Light light;
-    private volatile Status status;
-    /** What the line under the row says now, null: not said yet. */
-    private Status.Why told;
+    private CoreDynamicLight.Light light;
+    private Status status;
+    private RowNote note;
 
     @Override protected String tag() { return TAG; }
 
@@ -57,8 +57,12 @@ public final class LumenDynamicLightService extends ModuleService {
         light = new CoreDynamicLight.Light(link, status, clock);
         run = new DynamicLightRun(rule, new CoreDynamicLight.Frames(link, tuning, status), light,
                 new CoreDynamicLight.Journal(), clock, line -> Log.i(TAG, line));
-        if (p != null) run.start();
         hold = new CoreDynamicLight.DbleHold(link);
+        note = new RowNote(link, ROW);
+        onEvent(this::hear);
+        hud(this::fields);
+        onEnd(this::end);
+        if (p != null) run.start();
         work(() -> {
             look();                                            // one that fails: the next tries again, the lease of the DBLE runs on
             return LOOK_MS;
@@ -70,51 +74,42 @@ public final class LumenDynamicLightService extends ModuleService {
      * line under the row while the rule cannot move the light.
      */
     private synchronized void look() {
-        DynamicLightRun r = run;
-        if (hold == null || r == null) return;
+        if (hold == null) return;
         long now = android.os.SystemClock.uptimeMillis();
-        hold.tick(r.active(), now);
+        hold.tick(run.active(), now);
         Status.Why why = status.look(now);
-        if (why == told) return;
-        // a line that Core did not take is written again at the next look
-        if (link.setting(CoreProtocol.noteKey(ROW), why.note == null ? null : text(why.note))) told = why;
+        note.say(why.note == null ? null : text(why.note));
     }
 
-    @Override protected void onEvent(String name, String value) {
-        DynamicLightRun r = run;
-        if (r == null) return;
+    private void hear(String name, String value) {
         String chosen = ModuleRows.Row.chosen(getPackageName(), ROW, name, value);
         if (chosen != null) {
             DynamicLight.Preset p = CoreDynamicLight.byName(tuning, chosen);
             if (p == null) {
-                r.stop(true);
+                run.stop(true);
             } else {
-                r.rule().preset(p);
-                r.start();
+                run.rule().preset(p);
+                run.start();
             }
-        } else if (CoreProtocol.EV_SOURCE.equals(name) && r.running()) {
-            r.stop(true);                                      // the rule anew from the user's light
-            r.start();
+        } else if (CoreProtocol.EV_SOURCE.equals(name) && run.running()) {
+            run.stop(true);                                    // the rule anew from the user's light
+            run.start();
         }
     }
 
     /** The picture HUD's field: the dim the rule holds (DL 420/1000), DL USER, or why it holds none (DL PAUSE HDR). */
-    @Override protected String[] hudFields() {
-        DynamicLightRun r = run;
-        CoreDynamicLight.Light l = light;
-        if (r == null || l == null || !r.running()) return null;
+    private String[] fields() {
+        if (!run.running()) return null;
         String why = status.now().hud;
-        return new String[] {"dl=" + (why != null ? "DL " + why : r.active() ? l.hud() : "DL PAUSE")};
+        return new String[] {"dl=" + (why != null ? "DL " + why : run.active() ? light.hud() : "DL PAUSE")};
     }
 
-    @Override protected void end() {
-        DynamicLightRun r = run;
-        if (r != null) r.stop(true);
+    private void end() {
+        run.stop(true);
         synchronized (this) {
-            if (hold == null) return;
             hold.release();
             hold = null;
-            link.note(ROW, null);
         }
+        note.end();
     }
 }

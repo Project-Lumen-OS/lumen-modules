@@ -103,9 +103,8 @@ public final class Status {
     /** This unit's Core gives modules the light and the numbers of the frames; null: it does not answer yet. */
     private Boolean able() {
         Map<String, Object> r = link.call(CoreProtocol.OP_CAPS);
-        Object n = r.get(CoreProtocol.KEY_NAMES);
-        if (!CorePort.ok(r) || !(n instanceof String[])) return null;
-        List<String> names = Arrays.asList((String[]) n);
+        if (!CorePort.ok(r)) return null;
+        List<String> names = Arrays.asList(CorePort.texts(r, CoreProtocol.KEY_NAMES));
         return names.contains(CoreProtocol.CAP_LIGHT) && names.contains(CoreProtocol.CAP_FRAMES);
     }
 
@@ -117,7 +116,7 @@ public final class Status {
         Map<String, Object> s = link.call(CoreProtocol.CAP_SIGNAL + ".info");
         if (CorePort.i(s, CoreProtocol.KEY_HDR_TYPE, 0) > 0) return Why.HDR;
         if (CorePort.b(s, CoreProtocol.KEY_GAME)) return Why.GAME;
-        Object mode = link.call(CoreProtocol.CAP_STEREO + "." + CoreProtocol.STEREO_INFO).get(CoreProtocol.KEY_VALUE);
-        return mode instanceof String && !CoreProtocol.STEREO_OFF.equals(mode) ? Why.STEREO : Why.DBLE;
+        String mode = CorePort.s(link.call(CoreProtocol.CAP_STEREO + "." + CoreProtocol.STEREO_INFO), CoreProtocol.KEY_VALUE);
+        return mode != null && !CoreProtocol.STEREO_OFF.equals(mode) ? Why.STEREO : Why.DBLE;
     }
 }

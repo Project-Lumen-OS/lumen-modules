@@ -99,8 +99,8 @@ the end keeps 3D
 
 == src/org/lumen/module/auto3d/CoreReads.java
 a refusal is taken for a yes
--if (CorePort.ok(r) && !CorePort.b(r, CoreProtocol.KEY_REFUSED)) return null;
-+if (CorePort.ok(r)) return null;
+-return CorePort.done(r) ? null :
++return CorePort.ok(r) ? null :
 a Core that is starting has no 3D
 -if (!CorePort.ok(r)) return null;                   // not an answer to keep: the next step asks again
 

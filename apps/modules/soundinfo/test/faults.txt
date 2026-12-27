@@ -127,7 +127,7 @@ rule reads shares
 -        if (!Kodi.localFile(p.file)) {
 +        if (false) {
 rule end keeps card
--        core.call(CoreProtocol.CAP_OVERLAY + "." + CoreProtocol.OVERLAY_HIDE, null);
+-        core.call(CoreProtocol.CAP_OVERLAY + "." + CoreProtocol.OVERLAY_HIDE);
 
 rule keeps a late film
 -if (!file.equals(openFile) || source != null) return false;

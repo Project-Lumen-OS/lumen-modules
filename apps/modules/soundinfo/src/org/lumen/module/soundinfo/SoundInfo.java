@@ -5,9 +5,11 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.Executor;
 import java.util.function.LongSupplier;
 
+import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
@@ -20,17 +22,12 @@ import org.lumen.moduleapi.CoreProtocol;
 final class SoundInfo {
     static final long TICK_MS = CoreProtocol.CARD_RATE_MS, KODI_MS = 1000, STATUS_MS = 8000;
 
-    /** Lumen Core (the module's ModuleLink). */
-    interface Core {
-        Map<String, Object> call(String op, Map<String, Object> args);
-    }
-
     /** Opens a file for reading. */
     interface Files {
         Mkv.Source open(String path) throws IOException;
     }
 
-    private final Core core;
+    private final CorePort core;
     private final Kodi kodi;
     private final Files files;
     private final SoundCard.Texts texts;
@@ -55,7 +52,7 @@ final class SoundInfo {
     private long statusSince;
     private boolean hidden = true;
 
-    SoundInfo(Core core, Kodi kodi, Files files, SoundCard.Texts texts, Executor reader, LongSupplier clock) {
+    SoundInfo(CorePort core, Kodi kodi, Files files, SoundCard.Texts texts, Executor reader, LongSupplier clock) {
         this.core = core;
         this.kodi = kodi;
         this.files = files;
@@ -99,7 +96,7 @@ final class SoundInfo {
 
     /** The card goes (the row went off, the service stops). */
     void stop() {
-        core.call(CoreProtocol.CAP_OVERLAY + "." + CoreProtocol.OVERLAY_HIDE, null);
+        core.call(CoreProtocol.CAP_OVERLAY + "." + CoreProtocol.OVERLAY_HIDE);
         lastCard = null;
         hidden = true;
     }
@@ -221,8 +218,7 @@ final class SoundInfo {
         if (card.get(CoreProtocol.KEY_IMG) != null || card.get(CoreProtocol.KEY_BARS) != null) status = null;
         Map<String, Object> r = core.call(CoreProtocol.CAP_OVERLAY + "." + CoreProtocol.OVERLAY_SHOW, new HashMap<>(card));
         lastShow = now;
-        if (r != null && Boolean.TRUE.equals(r.get(CoreProtocol.KEY_REFUSED))
-                && CoreProtocol.WHY_RATE.equals(r.get(CoreProtocol.KEY_REASON))) return;
+        if (CoreProtocol.WHY_RATE.equals(CorePort.s(r, CoreProtocol.KEY_REASON))) return;
         lastCard = card;
         hidden = false;
     }
@@ -231,16 +227,7 @@ final class SoundInfo {
     static boolean same(Map<String, Object> a, Map<String, Object> b) {
         if (a == null || b == null) return a == b;
         if (!a.keySet().equals(b.keySet())) return false;
-        for (Map.Entry<String, Object> e : a.entrySet()) {
-            Object x = e.getValue(), y = b.get(e.getKey());
-            if (x instanceof byte[] && y instanceof byte[]) {
-                if (!Arrays.equals((byte[]) x, (byte[]) y)) return false;
-            } else if (x instanceof int[] && y instanceof int[]) {
-                if (!Arrays.equals((int[]) x, (int[]) y)) return false;
-            } else if (x instanceof String[] && y instanceof String[]) {
-                if (!Arrays.equals((String[]) x, (String[]) y)) return false;
-            } else if (x == null ? y != null : !x.equals(y)) return false;
-        }
+        for (String key : a.keySet()) if (!Objects.deepEquals(a.get(key), b.get(key))) return false;
         return true;
     }
 }

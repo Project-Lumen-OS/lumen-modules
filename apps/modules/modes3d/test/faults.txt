@@ -18,12 +18,12 @@ the end gives nothing back
 -if (shown != null) core.call(CoreProtocol.CAP_STEREO
 +if (false) core.call(CoreProtocol.CAP_STEREO
 3D that ends by itself is not noticed
--if (shown != null && CorePort.ok(r) && v instanceof String && !shown.equals(v)) {
+-if (shown != null && CorePort.ok(r) && now != null && !shown.equals(now)) {
 +if (false) {
 -CoreProtocol.EV_STEREO.equals(name) && shown != null && !shown.equals(value)
 +false
 HDR has the text for no video
--case CoreProtocol.STEREO_HDR: return "lumen_m_3d_hdr";
+-case CoreProtocol.STEREO_HDR -> "lumen_m_3d_hdr";
 the text of the menu is lost
 -reason.startsWith("lumen_m_3d_") ? reason : "lumen_m_3d_no_video"
 +"lumen_m_3d_no_video"

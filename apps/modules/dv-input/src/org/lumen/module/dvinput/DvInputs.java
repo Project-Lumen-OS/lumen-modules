@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.module.dvinput;
 
+import java.util.Arrays;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
@@ -35,13 +38,9 @@ public final class DvInputs {
     /** Notices: no HDMI input with Dolby Vision on screen; Core refused or failed. */
     public static final String NOTICE_NONE = "dvin_none", NOTICE_FAILED = "dvin_failed";
 
-    /** What the user sees: a short notice, as a string resource name of this module. */
-    public interface Notice {
-        void show(String stringName);
-    }
-
     private final CorePort core;
-    private final Notice notice;
+    /** What the user sees: a short notice, as a string resource name of this module. */
+    private final Consumer<String> notice;
     private final String pkg;
     /** the user's choice: the inputs whose Dolby Vision is off */
     private final Set<Integer> off = new TreeSet<>();
@@ -50,7 +49,7 @@ public final class DvInputs {
     /** the row value this module wrote itself (its own event comes back once and is not a user's choice) */
     private String wrote;
 
-    public DvInputs(CorePort core, Notice notice, String pkg) {
+    public DvInputs(CorePort core, Consumer<String> notice, String pkg) {
         this.core = core;
         this.notice = notice;
         this.pkg = pkg;
@@ -61,7 +60,7 @@ public final class DvInputs {
         String kept = core.setting(KEY);
         off.clear();
         off.addAll(parse(kept == null ? "" : kept));
-        Set<Integer> ports = ints(info().get(CoreProtocol.KEY_PORTS));
+        Set<Integer> ports = ports(info());
         if (!ports.isEmpty() && off.retainAll(ports)) keep();
         if (!off.isEmpty()) {
             send();
@@ -124,10 +123,10 @@ public final class DvInputs {
     private void pick(String value) {
         Map<String, Object> r = info();
         int port = CorePort.i(r, CoreProtocol.KEY_PORT, 0);
-        Set<Integer> ports = ints(r.get(CoreProtocol.KEY_PORTS));
+        Set<Integer> ports = ports(r);
         shown = port;
         if (!CorePort.ok(r) || port <= 0 || !ports.contains(port)) {
-            notice.show(NOTICE_NONE);
+            notice.accept(NOTICE_NONE);
             row(port > 0 && off.contains(port) ? OFF : ON);
             return;
         }
@@ -139,7 +138,7 @@ public final class DvInputs {
             if (wantOff) off.remove(port);                      // as it was: Core did not take it
             else off.add(port);
             retry = RETRY_POLLS;                                // a failing bridge is not asked again at the next poll
-            notice.show(NOTICE_FAILED);
+            notice.accept(NOTICE_FAILED);
             row(off.contains(port) ? OFF : ON);
             return;
         }
@@ -148,11 +147,8 @@ public final class DvInputs {
 
     /** The whole list to Core; true when Core took it. */
     private boolean send() {
-        int[] p = new int[off.size()];
-        int k = 0;
-        for (int x : off) p[k++] = x;
-        Map<String, Object> r = core.call(CoreProtocol.CAP_HDMI_DV + "." + CoreProtocol.HDMI_DV_SET, CoreProtocol.KEY_OFF, p);
-        return CorePort.ok(r) && !CorePort.b(r, CoreProtocol.KEY_REFUSED);
+        int[] inputs = off.stream().mapToInt(Integer::intValue).toArray();
+        return CorePort.done(core.call(CoreProtocol.CAP_HDMI_DV + "." + CoreProtocol.HDMI_DV_SET, CoreProtocol.KEY_OFF, inputs));
     }
 
     private Map<String, Object> info() {
@@ -160,11 +156,7 @@ public final class DvInputs {
     }
 
     /** Keeps the user's list for the next start. */
-    private void keep() {
-        StringBuilder s = new StringBuilder();
-        for (int x : off) s.append(s.length() == 0 ? "" : ",").append(x);
-        core.setting(KEY, s.toString());
-    }
+    private void keep() { core.setting(KEY, off.stream().map(String::valueOf).collect(Collectors.joining(","))); }
 
     /** The row shows {@code value} (a write of the module's own: its event is not taken as the user's). */
     private void row(String value) {
@@ -183,9 +175,8 @@ public final class DvInputs {
         return out;
     }
 
-    private static Set<Integer> ints(Object o) {
-        Set<Integer> s = new TreeSet<>();
-        if (o instanceof int[]) for (int x : (int[]) o) s.add(x);
-        return s;
+    /** The inputs with Dolby Vision in an answer of hdmi_dv. */
+    private static Set<Integer> ports(Map<String, Object> r) {
+        return Arrays.stream(CorePort.numbers(r, CoreProtocol.KEY_PORTS)).boxed().collect(Collectors.toSet());
     }
 }

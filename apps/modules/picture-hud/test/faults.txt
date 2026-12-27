@@ -34,11 +34,11 @@ unread signal is sdr
 == src/org/lumen/module/picturehud/HudLoop.java
 # the pace and what is read
 every frame twice
--a.put(CoreProtocol.KEY_AFTER, seq);
-+a.put(CoreProtocol.KEY_AFTER, seq - 1);
+-CoreProtocol.KEY_AFTER, seq,
++CoreProtocol.KEY_AFTER, seq - 1,
 no wait for the frame
--a.put(CoreProtocol.KEY_WAIT_MS, CoreProtocol.FEED_WAIT_MS);
-+a.put(CoreProtocol.KEY_WAIT_MS, 0);
+-CoreProtocol.KEY_WAIT_MS, CoreProtocol.FEED_WAIT_MS);
++CoreProtocol.KEY_WAIT_MS, 0);
 planes asked for
 -new String[] {CoreProtocol.FEED_STATS}
 +new String[] {CoreProtocol.FEED_STATS, CoreProtocol.FEED_LUMA}

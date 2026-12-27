@@ -10,7 +10,7 @@ module    lumen-ui
 module    lumen-module-web
 take      lumen-privacy src/org/lumen/privacy/LumenServers.java src/org/lumen/privacy/NoContact.java
 module    lumen-hdmi-report
-take      lumen-netapi src/org/lumen/netapi/Http.java src/org/lumen/netapi/HttpServer.java src/org/lumen/netapi/Pairing.java
+take      lumen-netapi src/org/lumen/netapi/Http.java src/org/lumen/netapi/HttpServer.java src/org/lumen/netapi/Pairing.java src/org/lumen/netapi/PairingLine.java
 take      lumen-control src/org/lumen/control/utils/LanAddress.java
 file      apps/core/lumen-module-web/share/lumen-pair.js assets/web/js/lumen-pair.js
 file      apps/core/lumen-hdmi-report/share/lumen-report.js assets/web/js/lumen-report.js

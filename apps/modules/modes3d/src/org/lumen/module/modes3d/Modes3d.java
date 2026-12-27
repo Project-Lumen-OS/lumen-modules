@@ -2,6 +2,7 @@
 package org.lumen.module.modes3d;
 
 import java.util.Map;
+import java.util.function.Consumer;
 
 import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
@@ -17,20 +18,18 @@ public final class Modes3d {
     /** The row this module declares (assets/lumen_module/rows.tsv). */
     public static final String ROW = "mode_3d";
 
-    /** What the user sees: the reason of a refusal, as a string resource name of this module. */
-    public interface Notice {
-        void show(String stringName);
-    }
-
     private final CorePort core;
-    private final Notice notice;
+    /** What the user sees: the reason of a refusal, as a string resource name of this module. */
+    private final Consumer<String> notice;
     private final String pkg;
+    /** Core has said which mode the row has */
+    private boolean begun;
     /** the mode this module asked for and Core took, null when none */
     private String shown;
     /** the mode of the row that Core has not answered for yet, null when none */
     private String owed;
 
-    public Modes3d(CorePort core, Notice notice, String pkg) {
+    public Modes3d(CorePort core, Consumer<String> notice, String pkg) {
         this.core = core;
         this.notice = notice;
         this.pkg = pkg;
@@ -39,8 +38,9 @@ public final class Modes3d {
     /** The service started: the row's mode now. False while Core does not say which one: asked again. */
     public synchronized boolean begin() {
         String v = core.row(ROW);
-        if (v != null) apply(v);
-        return v != null;
+        begun = v != null;
+        if (begun) apply(v);
+        return begun;
     }
 
     /** A Core event (the module service's watcher thread). */
@@ -66,10 +66,14 @@ public final class Modes3d {
      * the service's watcher sees the row's changes.
      */
     public synchronized void poll() {
+        if (!begun) {
+            begin();
+            return;
+        }
         if (owed != null) apply(owed);
         Map<String, Object> r = core.call(CoreProtocol.CAP_STEREO + "." + CoreProtocol.STEREO_INFO);
-        Object v = r.get(CoreProtocol.KEY_VALUE);
-        if (shown != null && CorePort.ok(r) && v instanceof String && !shown.equals(v)) {
+        String now = CorePort.s(r, CoreProtocol.KEY_VALUE);
+        if (shown != null && CorePort.ok(r) && now != null && !shown.equals(now)) {
             shown = null;
             core.row(ROW, CoreProtocol.STEREO_OFF);
         }
@@ -95,16 +99,16 @@ public final class Modes3d {
         }
         shown = null;
         String why = CorePort.s(r, CoreProtocol.KEY_REASON);
-        notice.show(text(why != null ? why : CoreProtocol.STEREO_VENDOR));
+        notice.accept(text(why != null ? why : CoreProtocol.STEREO_VENDOR));
         core.row(ROW, CoreProtocol.STEREO_OFF);
     }
 
     /** The menu's stock 3D texts (lumen_strings_3d.xml) for Core's reasons; a menu refusal names its own text. */
     static String text(String reason) {
-        switch (reason) {
-            case CoreProtocol.STEREO_HDR: return "lumen_m_3d_hdr";
-            case CoreProtocol.STEREO_UHD: return "lumen_m_3d_4k";
-            default: return reason.startsWith("lumen_m_3d_") ? reason : "lumen_m_3d_no_video";
-        }
+        return switch (reason) {
+            case CoreProtocol.STEREO_HDR -> "lumen_m_3d_hdr";
+            case CoreProtocol.STEREO_UHD -> "lumen_m_3d_4k";
+            default -> reason.startsWith("lumen_m_3d_") ? reason : "lumen_m_3d_no_video";
+        };
     }
 }

@@ -54,11 +54,10 @@ list not cleaned
 
 # Core: the Dolby Vision layer goes into the copies; its holder's death gives the stock block back
 core layer ignored
--e = EdidDolby.compose(f.getValue(), ch, off.contains(port), fl);
-+e = EdidDolby.compose(f.getValue(), ch, false, fl);
+-next.channels(), next.dvOff().contains(port), next.floor()
++next.channels(), false, next.floor()
 core no kill switch
--dvRelease("client gone", client)
-+{}
+-worker.post(() -> release(lease, "client gone", client), 0);
 
 == src/org/lumen/module/dvinput/DvBlackRow.java
 
@@ -74,8 +73,8 @@ black pick not sent
 +        Map<String, Object> r = null;
 +        if (r == null) {
 black no notice
--notice.show(CoreProtocol.DV_BLACK_NO_FILES
-+if (false) notice.show(CoreProtocol.DV_BLACK_NO_FILES
+-notice.accept(CoreProtocol.DV_BLACK_NO_FILES
++if (false) notice.accept(CoreProtocol.DV_BLACK_NO_FILES
 black row not back
 -row(CorePort.ok(now) && CORRECTED.equals(now.get(CoreProtocol.KEY_VALUE)) ? CORRECTED : STOCK);
 +want = v;
@@ -93,5 +92,5 @@ black held ignored
 black core no kill switch
 -worker.post(() -> release("client gone", client), 0);
 black core floor ignored
--c = corrected ? DvTarget.withTmin(f.getValue(), DvTarget.CORRECTED)
-+c = corrected ? f.getValue().clone()
+-copy = corrected ? DvTarget.withTmin(now, DvTarget.CORRECTED)
++copy = corrected ? now.clone()

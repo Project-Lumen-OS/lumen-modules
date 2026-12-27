@@ -5,8 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
-import org.lumen.moduleapi.ModuleLink;
 import org.lumen.moduleweb.android.WebScreen;
 
 /**
@@ -17,20 +17,14 @@ import org.lumen.moduleweb.android.WebScreen;
 public final class EdidScreen extends WebScreen {
     @Override protected String title() { return getString(R.string.edid_info_name); }
 
-    @Override protected List<String> status(ModuleLink core) {
-        List<String> out = new ArrayList<>();
+    @Override protected List<String> status(CorePort core) {
         Map<String, Object> info = core.call(EdidApi.EDID + CoreProtocol.EDID_INFO);
-        Object names = info.get(CoreProtocol.KEY_NAMES), ports = info.get(CoreProtocol.KEY_PORTS), sizes = info.get(CoreProtocol.KEY_SIZES);
-        if (!Boolean.TRUE.equals(info.get(CoreProtocol.KEY_OK)) || !(names instanceof String[]) || !(ports instanceof int[])
-                || !(sizes instanceof int[])) {
-            out.add(getString(R.string.edid_info_no_core));
-            return out;
-        }
-        String[] n = (String[]) names;
-        out.add(getString(R.string.edid_info_files, n.length));
-        for (int k = 0; k < n.length; k++) {
-            out.add(getString(R.string.edid_info_file, ((int[]) ports)[k], n[k], ((int[]) sizes)[k]));
-        }
+        if (!EdidApi.ok(info)) return List.of(getString(R.string.edid_info_no_core));
+        String[] names = CorePort.texts(info, CoreProtocol.KEY_NAMES);
+        int[] ports = CorePort.numbers(info, CoreProtocol.KEY_PORTS), sizes = CorePort.numbers(info, CoreProtocol.KEY_SIZES);
+        List<String> out = new ArrayList<>();
+        out.add(getString(R.string.edid_info_files, names.length));
+        for (int k = 0; k < names.length; k++) out.add(getString(R.string.edid_info_file, ports[k], names[k], sizes[k]));
         return out;
     }
 

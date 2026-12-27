@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.module.dynamiclight;
 
-import java.util.HashMap;
 import java.util.Map;
 
 import org.lumen.aipq.BlackFrameRun;
@@ -38,10 +37,7 @@ public final class CoreDynamicLight {
         @Override public boolean open() { return CorePort.ok(link.call(CoreProtocol.CAP_FRAMES + ".info")); }
 
         @Override public FrameStats next() {
-            Map<String, Object> a = new HashMap<>();
-            a.put(CoreProtocol.KEY_BAR, t.barLuma);
-            a.put(CoreProtocol.KEY_SUBTITLE, t.subtitle);
-            Map<String, Object> r = link.call(CoreProtocol.CAP_FRAMES + ".stats", a);
+            Map<String, Object> r = link.call(CoreProtocol.CAP_FRAMES + ".stats", CoreProtocol.KEY_BAR, t.barLuma, CoreProtocol.KEY_SUBTITLE, t.subtitle);
             boolean came = CorePort.ok(r) && r.get(CoreProtocol.KEY_HIST) instanceof int[];
             status.frame(came);
             if (!came) return null;
@@ -87,8 +83,8 @@ public final class CoreDynamicLight {
                 clock.sleep(TURN_MS);
                 r = dim(permille);
             }
-            boolean busy = CorePort.b(r, CoreProtocol.KEY_BUSY), done = CorePort.ok(r) && !busy && !CorePort.b(r, CoreProtocol.KEY_LIMITED);
-            status.write(done ? Status.Why.WORKS : busy ? Status.Why.BUSY : Status.Why.REFUSED);
+            boolean done = CorePort.done(r);
+            status.write(done ? Status.Why.WORKS : CorePort.b(r, CoreProtocol.KEY_BUSY) ? Status.Why.BUSY : Status.Why.REFUSED);
             if (!done) throw new IllegalStateException("Core did not dim to " + permille + ": " + r);
             level = CorePort.i(r, CoreProtocol.KEY_PERMILLE, permille);
         }
@@ -138,7 +134,7 @@ public final class CoreDynamicLight {
             if (active) {
                 if (!held || now - renewAt >= RENEW_MS) {
                     Map<String, Object> r = link.call(CoreProtocol.CAP_DBLE + ".off", CoreProtocol.KEY_OWNER, 1);
-                    held = CorePort.ok(r) && !CorePort.b(r, CoreProtocol.KEY_BUSY);
+                    held = CorePort.done(r);
                     renewAt = now;
                 }
             } else if (held) {

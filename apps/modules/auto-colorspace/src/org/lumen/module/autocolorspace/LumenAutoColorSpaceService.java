@@ -15,7 +15,6 @@ import org.lumen.moduleapi.ModuleService;
  */
 public final class LumenAutoColorSpaceService extends ModuleService {
     static final long STEP_MS = 250;
-    private volatile Driver driver;
 
     @Override protected String tag() { return "LumenAutoColorSpace"; }
 
@@ -34,8 +33,9 @@ public final class LumenAutoColorSpaceService extends ModuleService {
 
             @Override public void line(String s) { Log.i(tag(), s); }
         }, reads);
-        driver = d;
         d.begin();
+        onEvent(d::event);
+        onEnd(() -> stop(d));
         work(() -> {
             d.tick();
             return STEP_MS;
@@ -44,22 +44,15 @@ public final class LumenAutoColorSpaceService extends ModuleService {
 
     /** The standards' own names, the same in every language. */
     static String name(String token) {
-        switch (token) {
-            case "bt2020": return "BT.2020";
-            case "bt709": return "BT.709";
-            case "p3": return "DCI-P3";
-            default: return token;
-        }
+        return switch (token) {
+            case "bt2020" -> "BT.2020";
+            case "bt709" -> "BT.709";
+            case "p3" -> "DCI-P3";
+            default -> token;
+        };
     }
 
-    @Override protected void onEvent(String name, String value) {
-        Driver d = driver;
-        if (d != null) d.event(name, value);
-    }
-
-    @Override protected void end() {
-        Driver d = driver;
-        if (d == null) return;
+    private static void stop(Driver d) {
         // the colour space on screen goes back to the user's value; never on the main thread (a Core call waits)
         Thread back = new Thread(d::stop, "lumen-auto-colorspace-stop");
         back.setDaemon(true);

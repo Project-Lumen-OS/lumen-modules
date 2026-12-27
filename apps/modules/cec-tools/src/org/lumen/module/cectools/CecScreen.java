@@ -5,8 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
-import org.lumen.moduleapi.ModuleLink;
 import org.lumen.moduleweb.android.WebScreen;
 
 /**
@@ -17,24 +17,17 @@ import org.lumen.moduleweb.android.WebScreen;
 public final class CecScreen extends WebScreen {
     @Override protected String title() { return getString(R.string.cec_tools_name); }
 
-    @Override protected List<String> status(ModuleLink core) {
-        List<String> out = new ArrayList<>();
+    @Override protected List<String> status(CorePort core) {
         Map<String, Object> info = core.call(CecApi.CEC + CoreProtocol.CEC_INFO);
-        if (!Boolean.TRUE.equals(info.get(CoreProtocol.KEY_OK))) {
-            out.add(getString(R.string.cec_tools_no_core));
-            return out;
-        }
-        out.add(getString(Boolean.TRUE.equals(info.get(CoreProtocol.KEY_ON)) ? R.string.cec_tools_on : R.string.cec_tools_off));
+        if (!CorePort.ok(info)) return List.of(getString(R.string.cec_tools_no_core));
+        List<String> out = new ArrayList<>();
+        out.add(getString(CorePort.b(info, CoreProtocol.KEY_ON) ? R.string.cec_tools_on : R.string.cec_tools_off));
         Map<String, Object> d = core.call(CecApi.CEC + CoreProtocol.CEC_DEVICES);
-        Object names = d.get(CoreProtocol.KEY_NAMES);
-        Object logical = d.get(CoreProtocol.KEY_LOGICAL);
-        if (names instanceof String[] && logical instanceof int[] && ((String[]) names).length == ((int[]) logical).length) {
-            String[] n = (String[]) names;
-            out.add(getString(R.string.cec_tools_devices, n.length));
-            for (int k = 0; k < n.length; k++) {
-                out.add("  " + ((int[]) logical)[k] + "  " + (n[k].isEmpty() ? "-" : n[k]));
-            }
-        }
+        String[] names = CorePort.texts(d, CoreProtocol.KEY_NAMES);
+        int[] logical = CorePort.numbers(d, CoreProtocol.KEY_LOGICAL);
+        if (!CorePort.ok(d) || names.length != logical.length) return out;
+        out.add(getString(R.string.cec_tools_devices, names.length));
+        for (int k = 0; k < names.length; k++) out.add("  " + logical[k] + "  " + (names[k].isEmpty() ? "-" : names[k]));
         return out;
     }
 

@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
+import org.lumen.moduleapi.RowNote;
 
 /**
  * The rule of a module that runs: once a second it asks Lumen Core which signal is on the screen, and says it under its row in the menu. Plain
@@ -16,25 +17,18 @@ final class SignalLine {
     static final long STEP_MS = 1_000;
 
     private final CorePort core;
-    /** What stands under the row, null when Core has not taken it. */
-    private String said;
-    private boolean ended;
+    private final RowNote note;
 
-    SignalLine(CorePort core) { this.core = core; }
+    SignalLine(CorePort core) {
+        this.core = core;
+        note = new RowNote(core, ROW);
+    }
 
     /** One step. Core hears of the line only when it is another one, or when it did not take the last. */
-    void step() { say(line(core.call(CoreProtocol.CAP_SIGNAL + ".info"))); }
-
-    private synchronized void say(String line) {
-        if (ended || line.equals(said)) return;
-        said = core.setting(CoreProtocol.noteKey(ROW), line) ? line : null;
-    }
+    void step() { note.say(line(core.call(CoreProtocol.CAP_SIGNAL + ".info"))); }
 
     /** The row has its own text again. A step that is still at work says nothing after that. */
-    synchronized void end() {
-        ended = true;
-        core.note(ROW, null);
-    }
+    void end() { note.end(); }
 
     /** "HDMI 2, 3840 x 2160", or a dash over the apps of the projector and without an answer. What Core does not know is left out, never guessed. */
     static String line(Map<String, Object> signal) {

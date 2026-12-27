@@ -60,9 +60,9 @@ public final class EdidApi implements WebAccess.Api {
     }
 
     /** A whole answer of Core's edid: ok and its parallel arrays. */
-    private static boolean ok(Map<String, Object> a) {
-        return a != null && Boolean.TRUE.equals(a.get(CoreProtocol.KEY_OK)) && !Boolean.TRUE.equals(a.get(CoreProtocol.KEY_REFUSED))
-                && a.get(CoreProtocol.KEY_NAMES) instanceof String[] && a.get(CoreProtocol.KEY_PORTS) instanceof int[]
-                && a.get(CoreProtocol.KEY_SIZES) instanceof int[];
+    static boolean ok(Map<String, Object> a) {
+        int files = CorePort.texts(a, CoreProtocol.KEY_NAMES).length;
+        return CorePort.done(a) && a.get(CoreProtocol.KEY_NAMES) instanceof String[] && CorePort.numbers(a, CoreProtocol.KEY_PORTS).length == files
+                && CorePort.numbers(a, CoreProtocol.KEY_SIZES).length == files;
     }
 }

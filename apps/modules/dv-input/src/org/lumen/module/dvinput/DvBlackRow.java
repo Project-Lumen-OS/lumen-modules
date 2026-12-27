@@ -2,6 +2,7 @@
 package org.lumen.module.dvinput;
 
 import java.util.Map;
+import java.util.function.Consumer;
 
 import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
@@ -32,13 +33,13 @@ public final class DvBlackRow {
     static final int RETRY_POLLS = 30;
 
     private final CorePort core;
-    private final DvInputs.Notice notice;
+    private final Consumer<String> notice;
     private final String pkg;
     /** the user's pick, or what Core has in effect after a refusal (the row shows it) */
     private String want = STOCK;
     private int retry;
 
-    public DvBlackRow(CorePort core, DvInputs.Notice notice, String pkg) {
+    public DvBlackRow(CorePort core, Consumer<String> notice, String pkg) {
         this.core = core;
         this.notice = notice;
         this.pkg = pkg;
@@ -64,7 +65,7 @@ public final class DvBlackRow {
             return;
         }
         retry = RETRY_POLLS;
-        notice.show(CoreProtocol.DV_BLACK_NO_FILES.equals(r.get(CoreProtocol.KEY_REASON)) || !CorePort.ok(r)
+        notice.accept(CoreProtocol.DV_BLACK_NO_FILES.equals(r.get(CoreProtocol.KEY_REASON)) || !CorePort.ok(r)
                 ? NOTICE_NONE : NOTICE_FAILED);
         Map<String, Object> now = info();
         row(CorePort.ok(now) && CORRECTED.equals(now.get(CoreProtocol.KEY_VALUE)) ? CORRECTED : STOCK);
@@ -88,7 +89,7 @@ public final class DvBlackRow {
     /** The pick to Core; null when Core took it, else Core's answer (a refusal, or not ok). */
     private Map<String, Object> send(String v) {
         Map<String, Object> r = core.call(CoreProtocol.CAP_DV_BLACK + "." + CoreProtocol.DV_BLACK_SET, CoreProtocol.KEY_VALUE, v);
-        return CorePort.ok(r) && !CorePort.b(r, CoreProtocol.KEY_REFUSED) ? null : r;
+        return CorePort.done(r) ? null : r;
     }
 
     private Map<String, Object> info() {

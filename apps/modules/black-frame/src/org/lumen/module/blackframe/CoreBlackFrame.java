@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.module.blackframe;
 
-import java.util.HashMap;
 import java.util.Map;
 
 import org.lumen.aipq.BlackFrame;
@@ -38,11 +37,8 @@ public final class CoreBlackFrame {
         @Override public boolean open() { return CorePort.ok(link.call(CoreProtocol.CAP_FRAMES + ".info")); }
 
         @Override public int next() {
-            Map<String, Object> a = new HashMap<>();
-            a.put(CoreProtocol.KEY_BLACK, t.level.black);
-            a.put(CoreProtocol.KEY_NOISE_MAX, t.level.noiseMax);
-            a.put(CoreProtocol.KEY_ALLOWANCE, t.allowance());
-            Map<String, Object> r = link.call(CoreProtocol.CAP_FRAMES + ".lit", a);
+            Map<String, Object> r = link.call(CoreProtocol.CAP_FRAMES + ".lit", CoreProtocol.KEY_BLACK, t.level.black,
+                    CoreProtocol.KEY_NOISE_MAX, t.level.noiseMax, CoreProtocol.KEY_ALLOWANCE, t.allowance());
             if (!CorePort.ok(r)) return -1;
             userOff = CorePort.b(r, CoreProtocol.KEY_USER_OFF);
             return CorePort.i(r, CoreProtocol.KEY_LIT, -1);
@@ -64,10 +60,7 @@ public final class CoreBlackFrame {
 
         @Override public void off() {
             Map<String, Object> r = link.call(CoreProtocol.CAP_LIGHT + ".off");
-            if (!CorePort.ok(r) || CorePort.b(r, CoreProtocol.KEY_BUSY) || CorePort.b(r, CoreProtocol.KEY_LIMITED)
-                    || CorePort.b(r, CoreProtocol.KEY_USER_OFF)) {
-                throw new IllegalStateException("Core did not switch the light off: " + r);
-            }
+            if (!CorePort.done(r) || CorePort.b(r, CoreProtocol.KEY_USER_OFF)) throw new IllegalStateException("Core did not switch the light off: " + r);
         }
 
         @Override public void on() { link.call(CoreProtocol.CAP_LIGHT + ".on"); }
@@ -84,10 +77,7 @@ public final class CoreBlackFrame {
 
         /** Core's "light.dim" under its limits: busy (another module's dim) or limited (its pace) = not taken. */
         @Override public boolean dim(int permille) {
-            Map<String, Object> a = new HashMap<>();
-            a.put(CoreProtocol.KEY_PERMILLE, permille);
-            Map<String, Object> r = link.call(CoreProtocol.CAP_LIGHT + ".dim", a);
-            return CorePort.ok(r) && !CorePort.b(r, CoreProtocol.KEY_BUSY) && !CorePort.b(r, CoreProtocol.KEY_LIMITED);
+            return CorePort.done(link.call(CoreProtocol.CAP_LIGHT + ".dim", CoreProtocol.KEY_PERMILLE, permille));
         }
 
         @Override public void back() { link.call(CoreProtocol.CAP_LIGHT + ".back"); }
