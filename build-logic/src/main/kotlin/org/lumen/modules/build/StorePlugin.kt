@@ -57,7 +57,8 @@ class StorePlugin : Plugin<Project> {
             this.modules.set(modules)
             root.set(project.rootDir)
             lumenOs.set(LumenOs.of(project))
-            libraries.from(project.configurations.detachedConfiguration(project.dependencies.create(project.library("gson"))))
+            val store = project.provider { Recipe(project.rootDir, LumenOs.of(project), File(LumenOs.of(project), "apps/store/app.layers")).libraries() }
+            libraries.from(store.map { names -> project.configurations.detachedConfiguration(*names.map { project.dependencies.create(project.library(it)) }.toTypedArray()) })
             for ((property, name) in listOf(images to "images", live to "live", only to "modules", packages to "packages", serial to "serial")) property.set(word(name))
             val sdk = word("lumen.sdk").orElse(project.providers.environmentVariable("ANDROID_HOME")).orElse(project.providers.environmentVariable("ANDROID_SDK_ROOT")).orElse("")
             apksigner.set(sdk.map { File(it, "build-tools/36.0.0/apksigner") })
