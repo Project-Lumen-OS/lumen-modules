@@ -13,7 +13,6 @@ import org.lumen.moduleapi.ModuleService;
  */
 public final class LumenAuto3dService extends ModuleService {
     static final long STEP_MS = 1_000;
-    private volatile Driver driver;
 
     @Override protected String tag() { return "LumenAuto3d"; }
 
@@ -23,15 +22,10 @@ public final class LumenAuto3dService extends ModuleService {
 
             @Override public void line(String s) { Log.i(tag(), s); }
         });
-        driver = d;
+        onEnd(d::stop);
         work(() -> {
             d.tick(true);
             return STEP_MS;
         });
-    }
-
-    @Override protected void end() {
-        Driver d = driver;
-        if (d != null) d.stop();
     }
 }

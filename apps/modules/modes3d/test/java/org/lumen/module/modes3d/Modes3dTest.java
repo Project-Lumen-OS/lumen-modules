@@ -33,7 +33,7 @@ class Modes3dTest {
     private static final class Unit implements StereoCap.Unit {
         final List<String> sent = new ArrayList<>();
         String mode = "off";
-        boolean video = true;
+        boolean video = true, stuck;
 
         @Override public List<String> modes() { return List.of("sbs", "tb"); }
 
@@ -41,6 +41,7 @@ class Modes3dTest {
 
         @Override public String write(String m) {
             if (!"off".equals(m) && !video) return CoreProtocol.STEREO_NO_VIDEO;
+            if ("off".equals(m) && stuck) return CoreProtocol.STEREO_VENDOR;
             sent.add(m);
             mode = m;
             return null;
@@ -132,6 +133,41 @@ class Modes3dTest {
         assertThat(notices).containsExactly("lumen_m_3d_no_video");
         assertThat(shownInTheMenu()).isEqualTo("off");
         assertThat(unit.sent).isEmpty();
+    }
+
+    /** Core starts anew under the module: no answer is no refusal, so the choice of the user stays and is set later. */
+    @Test void aCoreThatDoesNotAnswerIsAskedAgain() {
+        boolean[] there = {false};
+        rule = new Modes3d((op, args) -> there[0] ? core.call(module, op, args) : Map.of(CoreProtocol.KEY_OK, false), notices::add, PKG);
+        picks("tb");
+        assertThat(rule.begin()).isFalse();
+        rule.event(CoreProtocol.EV_FEATURE, PKG + "/mode_3d=sbs");
+        rule.poll();
+        assertThat(unit.sent).isEmpty();
+        there[0] = true;
+        rule.poll();
+        rule.poll();
+        assertThat(unit.sent).containsExactly("sbs");
+        assertThat(notices).isEmpty();
+        assertThat(shownInTheMenu()).isEqualTo("tb");                  // nobody has written it
+    }
+
+    /** The projector refuses the off, which Core owes from then on: the row says what the user chose, and his next pick is set and stays. */
+    @Test void aRefusedOffIsCoresAndTheNextPickCounts() {
+        startsWith("tb");
+        unit.stuck = true;
+        picks("off");
+        goesOn();
+        assertThat(shownInTheMenu()).isEqualTo("off");
+        assertThat(unit.mode).isEqualTo("tb");
+        picks("tb");
+        goesOn();
+        goesOn();
+        assertThat(shownInTheMenu()).isEqualTo("tb");
+        assertThat(notices).isEmpty();
+        unit.stuck = false;
+        rule.end();
+        assertThat(unit.mode).isEqualTo("off");
     }
 
     /** The texts of the stock menu. */

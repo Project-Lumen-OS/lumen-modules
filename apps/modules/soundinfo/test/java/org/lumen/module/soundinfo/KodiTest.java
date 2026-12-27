@@ -48,7 +48,7 @@ class KodiTest {
     @Test void onlyWholeAndFlatJsonIsRead() {
         assertThat(Kodi.parse("\"\\u00e9\"")).isEqualTo("\u00e9");
         assertThat(Kodi.parse("{} x")).isNull();
-        assertThat(Kodi.parse("[".repeat(40) + "1" + "]".repeat(40))).isNull();
+        assertThat(Kodi.parse("[".repeat(300) + "1" + "]".repeat(300))).isNull();
         assertThat(Kodi.parse("[".repeat(30) + "1" + "]".repeat(30))).isNotNull();
     }
 }

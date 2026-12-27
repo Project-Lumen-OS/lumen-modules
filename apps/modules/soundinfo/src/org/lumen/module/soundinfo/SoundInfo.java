@@ -5,9 +5,11 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.Executor;
 import java.util.function.LongSupplier;
 
+import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
@@ -20,17 +22,12 @@ import org.lumen.moduleapi.CoreProtocol;
 final class SoundInfo {
     static final long TICK_MS = CoreProtocol.CARD_RATE_MS, KODI_MS = 1000, STATUS_MS = 8000;
 
-    /** Lumen Core (the module's ModuleLink). */
-    interface Core {
-        Map<String, Object> call(String op, Map<String, Object> args);
-    }
-
     /** Opens a file for reading. */
     interface Files {
         Mkv.Source open(String path) throws IOException;
     }
 
-    private final Core core;
+    private final CorePort core;
     private final Kodi kodi;
     private final Files files;
     private final SoundCard.Texts texts;
@@ -55,7 +52,7 @@ final class SoundInfo {
     private long statusSince;
     private boolean hidden = true;
 
-    SoundInfo(Core core, Kodi kodi, Files files, SoundCard.Texts texts, Executor reader, LongSupplier clock) {
+    SoundInfo(CorePort core, Kodi kodi, Files files, SoundCard.Texts texts, Executor reader, LongSupplier clock) {
         this.core = core;
         this.kodi = kodi;
         this.files = files;
@@ -99,16 +96,20 @@ final class SoundInfo {
 
     /** The card goes (the row went off, the service stops). */
     void stop() {
-        core.call(CoreProtocol.CAP_OVERLAY + "." + CoreProtocol.OVERLAY_HIDE, null);
+        core.call(CoreProtocol.CAP_OVERLAY + "." + CoreProtocol.OVERLAY_HIDE);
         lastCard = null;
         hidden = true;
     }
 
-    /** The service ends: the card goes and the file is let go. */
+    /** The service ends: the card goes and the file is let go, also one that is still being opened. */
     void end() {
         stop();
-        Mkv.Source s = source;
-        source = null;
+        Mkv.Source s;
+        synchronized (this) {
+            openFile = null;
+            s = source;
+            source = null;
+        }
         close(s);
     }
 
@@ -123,34 +124,49 @@ final class SoundInfo {
     }
 
     private void open(String file, int audioIndex) {
-        openFile = file;
-        mkv = null;
-        track = null;
-        window = null;
-        problem = null;
-        reading = true;
-        Mkv.Source old = source;
-        source = null;
+        Mkv.Source old;
+        synchronized (this) {
+            openFile = file;
+            mkv = null;
+            track = null;
+            window = null;
+            problem = null;
+            reading = true;
+            old = source;
+            source = null;
+        }
+        close(old);                                          // a read that is still at work with it ends, and its film is over
         reader.execute(() -> {
-            close(old);
+            Mkv.Source s = null;
+            Mkv m = null;
+            String why = null;
             try {
-                Mkv.Source s = files.open(file);
-                source = s;
-                Mkv m = Mkv.open(s);
-                if (m == null) problem = "si_st_format";
-                else if (m.audio.isEmpty()) problem = "si_st_track";
-                else {
-                    track = audioIndex >= 0 && audioIndex < m.audio.size() ? m.audio.get(audioIndex) : m.audio.get(0);
-                    mkv = m;
-                }
-            } catch (SecurityException e) {
-                problem = "si_st_access";
-            } catch (IOException e) {
-                problem = e instanceof java.io.FileNotFoundException ? "si_st_access" : "si_st_track";
-            } finally {
-                reading = false;
+                s = files.open(file);
+                m = Mkv.open(s);
+                if (m == null) why = "si_st_format";
+                else if (m.audio.isEmpty()) why = "si_st_track";
+            } catch (SecurityException | java.io.FileNotFoundException e) {
+                why = "si_st_access";
+            } catch (IOException | RuntimeException e) {     // a file that is cut off or damaged ends in the middle of a number
+                why = "si_st_track";
             }
+            if (why != null) {
+                close(s);
+                s = null;
+            }
+            if (!opened(file, s, why == null ? m : null, audioIndex, why)) close(s);
         });
+    }
+
+    /** {@code file} is open, or {@code why} not. False when another film has begun meanwhile, or the service has ended: nobody wants it any more. */
+    private synchronized boolean opened(String file, Mkv.Source s, Mkv m, int audioIndex, String why) {
+        if (!file.equals(openFile) || source != null) return false;
+        source = s;
+        if (m != null) track = audioIndex >= 0 && audioIndex < m.audio.size() ? m.audio.get(audioIndex) : m.audio.get(0);
+        mkv = m;
+        problem = why;
+        reading = false;
+        return true;
     }
 
     private void read(double t) {
@@ -202,8 +218,7 @@ final class SoundInfo {
         if (card.get(CoreProtocol.KEY_IMG) != null || card.get(CoreProtocol.KEY_BARS) != null) status = null;
         Map<String, Object> r = core.call(CoreProtocol.CAP_OVERLAY + "." + CoreProtocol.OVERLAY_SHOW, new HashMap<>(card));
         lastShow = now;
-        if (r != null && Boolean.TRUE.equals(r.get(CoreProtocol.KEY_REFUSED))
-                && CoreProtocol.WHY_RATE.equals(r.get(CoreProtocol.KEY_REASON))) return;
+        if (CoreProtocol.WHY_RATE.equals(CorePort.s(r, CoreProtocol.KEY_REASON))) return;
         lastCard = card;
         hidden = false;
     }
@@ -212,16 +227,7 @@ final class SoundInfo {
     static boolean same(Map<String, Object> a, Map<String, Object> b) {
         if (a == null || b == null) return a == b;
         if (!a.keySet().equals(b.keySet())) return false;
-        for (Map.Entry<String, Object> e : a.entrySet()) {
-            Object x = e.getValue(), y = b.get(e.getKey());
-            if (x instanceof byte[] && y instanceof byte[]) {
-                if (!Arrays.equals((byte[]) x, (byte[]) y)) return false;
-            } else if (x instanceof int[] && y instanceof int[]) {
-                if (!Arrays.equals((int[]) x, (int[]) y)) return false;
-            } else if (x instanceof String[] && y instanceof String[]) {
-                if (!Arrays.equals((String[]) x, (String[]) y)) return false;
-            } else if (x == null ? y != null : !x.equals(y)) return false;
-        }
+        for (String key : a.keySet()) if (!Objects.deepEquals(a.get(key), b.get(key))) return false;
         return true;
     }
 }

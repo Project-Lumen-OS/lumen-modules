@@ -14,7 +14,8 @@
 - 1.3: more levels, 150, 200, 225, 250, 275, 300, 340 and 400 nits, and a much shorter wait. Only what changes is set, so
   another level is there in a second or two, and turning Lumen HDR on again takes one step instead of nine. With each step
   less there is one less that could hang for 20 seconds, which is how "On" could take minutes. The curve starts with the
-  first HDR10 frame. Turn off is the first row now. A level chosen before stays.
+  first HDR10 frame. Turn off is the first row now. A level chosen before stays. The way of version 1.0, with root over the debugging of the projector, is gone, and so are the key and the files
+  that it kept: every image that gets this version loads it through Lumen Core.
 
 ## What the Store says about 1.3
 

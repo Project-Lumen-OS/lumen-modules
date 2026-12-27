@@ -6,6 +6,7 @@ import java.io.StringWriter
 import javax.tools.ToolProvider
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
+import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.TaskAction
@@ -16,6 +17,8 @@ import org.gradle.work.DisableCachingByDefault
 abstract class LumenOsTask : DefaultTask() {
     @get:Internal abstract val root: Property<File>
     @get:Internal abstract val lumenOs: Property<File>
+    /** What its classes call of others. */
+    @get:Internal abstract val libraries: ConfigurableFileCollection
 
     /** Compiles our [checks] (checks/NAME.java) with [sources] of Lumen OS, and runs [main] with [words]. */
     internal fun ask(checks: List<String>, sources: List<File>, main: String, vararg words: String) {
@@ -27,34 +30,24 @@ abstract class LumenOsTask : DefaultTask() {
         val faults = StringWriter()
         val good = ToolProvider.getSystemJavaCompiler().run {
             val files = getStandardFileManager(null, null, null)
-            getTask(faults, files, null, listOf("-nowarn", "-proc:none", "-d", classes.path, "-sourcepath", path), null,
+            getTask(faults, files, null, listOf("-nowarn", "-proc:none", "-d", classes.path, "-classpath", libraries.asPath, "-sourcepath", path), null,
                 files.getJavaFileObjectsFromFiles(checks.map { File(root.get(), "checks/$it.java") } + sources)).call()
         }
         if (!good) throw GradleException("the checks do not compile with this Lumen OS:\n$faults")
-        run(main.substringAfterLast('.'), root.get(), File(System.getProperty("java.home"), "bin/java").path, "-cp", classes.path, main, *words)
-    }
-
-    internal fun run(name: String, where: File, vararg words: String) {
-        val process = ProcessBuilder(*words).directory(where).redirectErrorStream(true).apply { environment()["JAVA_HOME"] = System.getProperty("java.home") }.start()
-        process.outputStream.close()
-        process.inputStream.bufferedReader().forEachLine { if (!it.startsWith("ok ")) logger.lifecycle(it) }
-        if (process.waitFor() != 0) throw GradleException("$name is red, see the lines above")
+        command(listOf(File(System.getProperty("java.home"), "bin/java").path, "-cp", classes.path + File.pathSeparator + libraries.asPath, main) + words, root.get(), hear = { logger.lifecycle(it) })
     }
 }
 
-/** `checkLumenOs`: the menus of every model and the Store's own rules, asked about these modules (checks/PlacesTest.java, checks/StoreArtTest.java). */
+/** The finished menus of every model, by the build of Lumen OS itself, for the tests of `checkLumenOs` (checks/test/lumen-os). */
 @DisableCachingByDefault(because = "it runs the build of another repository, which knows by itself what is new")
-abstract class CheckLumenOs : LumenOsTask() {
-    @get:Internal abstract val update: Property<Boolean>
-
+abstract class LumenOsMenus : LumenOsTask() {
     @TaskAction
-    fun check() {
-        val place = lumenOs.get()
-        run("appReports of lumen-os", place, "./gradlew", "--no-daemon", "--console=plain", "--quiet", "appReports")
-        val menu = "apps/core/lumen-menu/src/org/lumen/menu"
-        val modules = File(root.get(), "apps/modules").path
-        ask(listOf("PlacesTest"), listOf(menu, "$menu/utils").flatMap { File(place, it).listFiles { file -> file.extension == "java" }.orEmpty().toList() }, "org.lumen.menu.PlacesTest",
-            File(place, "build/gradle/app-reports/models").path, modules, File(root.get(), "checks/places.txt").path, *(if (update.get()) arrayOf("--update") else emptyArray()))
-        ask(listOf("StoreArtTest"), listOf(File(place, "apps/store/src/org/lumen/store/Catalog.java")), "org.lumen.store.StoreArtTest", modules)
+    fun write() {
+        command(listOf("./gradlew", "--no-daemon", "--console=plain", "--quiet", "appReports"), lumenOs.get(), hear = { logger.lifecycle(it) })
+    }
+
+    companion object {
+        /** Where they lie in Lumen OS: MODEL/menu.json. */
+        const val PLACE = "build/gradle/app-reports/models"
     }
 }

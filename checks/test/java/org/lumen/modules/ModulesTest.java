@@ -4,6 +4,7 @@ package org.lumen.modules;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.Gson;
 import java.io.File;
 import java.nio.ByteBuffer;
 import java.nio.file.Files;
@@ -22,7 +23,6 @@ import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.lumen.json.Json;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.ModuleRows;
 import org.lumen.modules.testkit.ModuleFiles;
@@ -183,7 +183,7 @@ public final class ModulesTest {
         File about = new File(m, "store/about.json");
         if (!about.isFile()) return;
         Faults f = new Faults();
-        Map<?, ?> all = (Map<?, ?>) Json.parse(read(about));
+        Map<?, ?> all = new Gson().fromJson(read(about), Map.class);
         f.unless(all.keySet().equals(Set.of("tagline", "features")), "about.json has not tagline and features and nothing else");
         f.none(m);
         Map<?, ?> line = (Map<?, ?>) all.get("tagline"), features = (Map<?, ?>) all.get("features");

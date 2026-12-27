@@ -11,16 +11,14 @@ import org.lumen.moduleapi.ModuleService;
  * given back here at the end: the session's close is Core's kill switch.
  */
 public final class DvInputService extends ModuleService {
-    private volatile DvInputs rule;
-    private volatile DvBlackRow black;
-
     @Override protected String tag() { return "LumenDvInput"; }
 
     @Override protected void begin() {
         DvInputs inputs = new DvInputs(link, this::notice, getPackageName());
         DvBlackRow floor = new DvBlackRow(link, this::notice, getPackageName());
-        rule = inputs;
-        black = floor;
+        onEvent(inputs::event);
+        onEvent(floor::event);
+        onEnd(inputs::end);
         boolean[] begun = {false};
         work(() -> {
             if (begun[0]) {
@@ -33,17 +31,5 @@ public final class DvInputService extends ModuleService {
             }
             return DvInputs.POLL_MS;
         });
-    }
-
-    @Override protected void onEvent(String name, String value) {
-        DvInputs r = rule;
-        if (r != null) r.event(name, value);
-        DvBlackRow b = black;
-        if (b != null) b.event(name, value);
-    }
-
-    @Override protected void end() {
-        DvInputs r = rule;
-        if (r != null) r.end();
     }
 }

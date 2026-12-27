@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.module.picturehud;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.function.LongSupplier;
 
@@ -79,22 +78,18 @@ final class HudLoop {
 
     private void signal(long now) {
         signalAt = now;
-        Object t = core.call(CoreProtocol.CAP_SIGNAL + ".info").get(CoreProtocol.KEY_HDR_TYPE);
-        hdrType = t instanceof Integer ? (Integer) t : null;
+        hdrType = core.call(CoreProtocol.CAP_SIGNAL + ".info").get(CoreProtocol.KEY_HDR_TYPE) instanceof Integer type ? type : null;
     }
 
     /** The next frame's numbers; Core waits for it, so the loop runs at the feed's own pace and misses none. */
     private void frame() {
-        Map<String, Object> a = new HashMap<>();
-        a.put(CoreProtocol.KEY_WANT, new String[] {CoreProtocol.FEED_STATS});
-        a.put(CoreProtocol.KEY_AFTER, seq);
-        a.put(CoreProtocol.KEY_WAIT_MS, CoreProtocol.FEED_WAIT_MS);
-        Map<String, Object> r = core.call(CoreProtocol.CAP_FRAMES + "." + CoreProtocol.FRAMES_FEED, a);
+        Map<String, Object> r = core.call(CoreProtocol.CAP_FRAMES + "." + CoreProtocol.FRAMES_FEED, CoreProtocol.KEY_WANT, new String[] {CoreProtocol.FEED_STATS},
+                CoreProtocol.KEY_AFTER, seq, CoreProtocol.KEY_WAIT_MS, CoreProtocol.FEED_WAIT_MS);
         feeding = true;
         long now = clock.getAsLong();
-        if (CorePort.ok(r) && r.get(CoreProtocol.KEY_APL) instanceof Integer && r.get(CoreProtocol.KEY_SEQ) instanceof Long) {
-            seq = (Long) r.get(CoreProtocol.KEY_SEQ);
-            apl = (Integer) r.get(CoreProtocol.KEY_APL);
+        if (CorePort.ok(r) && r.get(CoreProtocol.KEY_APL) instanceof Integer level && r.get(CoreProtocol.KEY_SEQ) instanceof Long number) {
+            seq = number;
+            apl = level;
             p995 = CorePort.i(r, CoreProtocol.KEY_P995, -1);
             feedAt = aliveAt = now;
             return;

@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.module.autocolorspace;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.LongConsumer;
 import java.util.function.LongSupplier;
 
@@ -34,28 +32,21 @@ public final class CoreReads implements Driver.Reads, Memory.Store {
     @Override public void pause(long ms) { sleeper.accept(ms); }
 
     @Override public AutoColorSpace.Seen read(boolean withValue) {
-        Map<String, Object> a = new HashMap<>();
-        if (withValue) a.put(CoreProtocol.KEY_ON, true);
-        Map<String, Object> r = core.call(CoreProtocol.CAP_COLOR_SPACE + "." + CoreProtocol.COLORSPACE_INFO, a);
-        if (!CorePort.ok(r) || CorePort.b(r, CoreProtocol.KEY_LIMITED)) return null;
-        Object o = r.get(CoreProtocol.KEY_OPTIONS);
-        List<String> options = o instanceof String[] ? Arrays.asList((String[]) o) : new ArrayList<>();
-        Object v = r.get(CoreProtocol.KEY_VALUE), m = r.get(CoreProtocol.KEY_MODE), sw = r.get(CoreProtocol.KEY_SWITCHABLE);
+        Map<String, Object> r = core.call(CoreProtocol.CAP_COLOR_SPACE + "." + CoreProtocol.COLORSPACE_INFO, CoreProtocol.KEY_ON, withValue);
+        if (!CorePort.done(r)) return null;
         return new AutoColorSpace.Seen(CorePort.i(r, CoreProtocol.KEY_PORT, 0), CorePort.b(r, CoreProtocol.KEY_PRESENT),
                 CorePort.b(r, CoreProtocol.KEY_GAME), CorePort.i(r, CoreProtocol.KEY_HDR_TYPE, -1),
-                CorePort.i(r, CoreProtocol.KEY_LABEL, Integer.MIN_VALUE), options, v instanceof String ? (String) v : null,
-                m instanceof String ? (String) m : null, sw instanceof Boolean ? (Boolean) sw : null);
+                CorePort.i(r, CoreProtocol.KEY_LABEL, Integer.MIN_VALUE), Arrays.asList(CorePort.texts(r, CoreProtocol.KEY_OPTIONS)),
+                CorePort.s(r, CoreProtocol.KEY_VALUE), CorePort.s(r, CoreProtocol.KEY_MODE),
+                r.get(CoreProtocol.KEY_SWITCHABLE) instanceof Boolean yes ? yes : null);
     }
 
     @Override public String[] set(String token) {
         Map<String, Object> r = core.call(CoreProtocol.CAP_COLOR_SPACE + "." + CoreProtocol.COLORSPACE_SET, CoreProtocol.KEY_VALUE, token);
         if (!CorePort.ok(r)) return null;
-        String back = CorePort.s(r, CoreProtocol.KEY_VALUE);
-        if (CorePort.b(r, CoreProtocol.KEY_REFUSED)) {
-            String why = CorePort.s(r, CoreProtocol.KEY_REASON);
-            return new String[] {why != null ? why : CoreProtocol.COLORSPACE_VENDOR, back};
-        }
-        return new String[] {null, back};
+        if (!CorePort.ok(r)) return null;
+        String why = CorePort.done(r) ? null : Objects.requireNonNullElse(CorePort.s(r, CoreProtocol.KEY_REASON), CoreProtocol.COLORSPACE_VENDOR);
+        return new String[] {why, CorePort.s(r, CoreProtocol.KEY_VALUE)};
     }
 
     @Override public boolean enabled() { return "on".equals(core.row(ROW_SWITCH)); }

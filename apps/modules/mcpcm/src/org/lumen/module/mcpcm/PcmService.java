@@ -13,6 +13,7 @@ import android.os.IBinder;
 import android.util.Log;
 
 import java.util.Map;
+import java.util.Objects;
 
 import org.lumen.moduleapi.CoreClient;
 import org.lumen.moduleapi.CorePort;
@@ -110,8 +111,7 @@ public final class PcmService extends Service {
         s.core = CorePort.ok(r);
         if (!s.core) return s;
         s.refused = CorePort.b(r, CoreProtocol.KEY_REFUSED);
-        String why = CorePort.s(r, CoreProtocol.KEY_REASON);
-        s.reason = why == null ? "" : why;
+        s.reason = Objects.requireNonNullElse(CorePort.s(r, CoreProtocol.KEY_REASON), "");
         if (s.refused) return s;                            // a refusal carries no state: the next info reads it
         s.earc = CorePort.b(r, CoreProtocol.KEY_EARC);
         s.held = CorePort.b(r, CoreProtocol.KEY_HELD);

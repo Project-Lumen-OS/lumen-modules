@@ -60,7 +60,7 @@ The Store reads the catalog strictly: one unknown key or one wrong value, and it
 
 Its build names the level in `min_core`. If the Core of a projector is older and the catalog has a newer one, the page of the module says so and offers the update of Core first. It takes effect with the next restart. If the new Core does not start well, the system takes the one of the image back by itself.
 
-If there is no such Core yet, the module waits: first Core gets the new level in lumen-os, then the Store brings that Core, and then the module can ask for it. A Core never loses a name that a published module uses.
+If there is no such Core yet, the module waits: first Core gets the new level in lumen-os, then the Store brings that Core, and then the module can ask for it. A Core never loses a name that a published module uses: `apps/core/lumen-module-api/published.tsv` of lumen-os has the words of every published package, and the tests of Core ask for each.
 
 ## From a merged change to the projectors
 
@@ -69,5 +69,6 @@ If there is no such Core yet, the module waits: first Core gets the new level in
 3. Sign the packages with the module key, on the computer for signing.
 4. `./gradlew assemble storeDraft -Pimages=/tmp/images.tsv -Ppackages=<the signed ones>`: the two catalogs with the real sums. It refuses a package that is not the one of this commit or has another signature.
 5. Sign the two catalogs and put them on the server of the Store with the new packages and pictures, the catalogs last.
+6. `build/store/published.tsv` goes into lumen-os as `apps/core/lumen-module-api/published.tsv`. From then on no change of Core there can take away what these packages ask for.
 
 The owner starts it, and steps 3 and 5 are his. No key is in this repository or on GitHub.

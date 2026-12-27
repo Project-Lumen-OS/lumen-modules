@@ -9,6 +9,8 @@ plugins {
 dependencies {
     // HiddenApi.kt: the stub methods of build-logic/hidden-api.txt
     implementation("org.ow2.asm:asm:9.8")
+    // StoreEntry.kt: the catalogs of the Store
+    implementation(libs.gson) { isTransitive = false }
     testImplementation(platform(libs.junit.bom))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

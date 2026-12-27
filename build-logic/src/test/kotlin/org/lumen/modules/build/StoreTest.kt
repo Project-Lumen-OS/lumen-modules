@@ -51,6 +51,18 @@ class StoreTest {
         java.util.zip.ZipOutputStream(file.outputStream()).use { zip -> for ((name, code) in types) { zip.putNextEntry(java.util.zip.ZipEntry("$name.class")); zip.write(code); zip.closeEntry() } }
     }
 
+    @Test fun `what a published version says to Core is written down once and stays`(@TempDir folder: Path) {
+        val protocol = "    public static final String KEY_PERMILLE = \"permille\", KEY_BUSY = \"busy\";\n    static final String CAP_LIGHT = \"light\";\n"
+        // the class of the protocol lies in most packages and has every word of it
+        val classes = jar(folder, type("org/lumen/moduleapi/CoreProtocol", word = "light"), type("a/One", word = "light.dim"), type("a/Two", word = "permille"), type("a/Three", word = "its own word"))
+        val row = Published.row("night", "1.1", classes, listOf("# a comment", "light.dim\t2", "light.off\t2"), protocol)
+        assertEquals("night\t1.1\tlight.dim\tpermille", row)
+        val now = listOf("# a comment", "night\t1.0\tlight.off\t", "sound\t2.0\t\t")
+        assertEquals(listOf(now[0], now[1], row, now[2]), Published.with(now, listOf(row)))
+        assertEquals(now, Published.with(now, listOf("night\t1.0\tlight.dim\tpermille")))
+        assertEquals(now + "new\t1.0\t\t", Published.with(now, listOf("new\t1.0\t\t")))
+    }
+
     /** Of the SDK only what the module calls: its service asks for the picture HUD whether the module has something for it or not. */
     @Test fun `what stands behind a call into the SDK counts, and what the SDK does by itself does not`(@TempDir folder: Path) {
         val sdk = arrayOf(type("org/lumen/moduleapi/Port", word = "settings.put", call = "org/lumen/moduleapi/Protocol"), type("org/lumen/moduleapi/Protocol", word = "note."),
@@ -144,6 +156,14 @@ class StoreTest {
         fun files(line: String) = Recipe(root, File(root, "os"), File(root, "app.layers").apply { writeText("app A\n$line\n") }).assemble().keys
         assertEquals(setOf("res/values/a.xml", "res/values-ru/a.xml"), files("take lumen-menu res/values*/a.xml"))
         assertThrows(IllegalArgumentException::class.java) { files("take lumen-menu res/values*/c.xml") }
+    }
+
+    @Test fun `a recipe names a library, and so does a shared module`(@TempDir folder: Path) {
+        val root = folder.toFile()
+        File(root, "os/apps/core/lumen-web/module.conf").apply { parentFile.mkdirs() }.writeText("name=lumen-web\nlibraries=two one\n")
+        fun libraries(lines: String) = Recipe(root, File(root, "os"), File(root, "app.layers").apply { writeText("app A\n$lines\n") }).libraries()
+        assertEquals(listOf("one", "two"), libraries("library one\nmodule lumen-web"))
+        assertEquals(emptyList<String>(), libraries("top A"))
     }
 
     @Test fun `a name that cannot be one is refused`() {

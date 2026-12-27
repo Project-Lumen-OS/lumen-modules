@@ -31,26 +31,16 @@ jobs:
           e81b90975868be2513ca00d6a5a01303a406a5cb01a306210b887e983e4b17ae  gradle/wrapper/gradle-wrapper.properties
           a5a5c199ba02189ae8c46a334223371a20599d9c298ef65e7540ede4a3f72d59  gradlew
           END
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        id: downloads
-        with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/wrapper/dists
-          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'build-logic/build.gradle.kts') }}
-          restore-keys: downloads-
-      - name: Parts of the Android SDK
-        run: |
-          if [ ! -d "$ANDROID_HOME/platforms/android-34" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
-            printf 'y\n%.0s' {1..20} | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;36.0.0" > /dev/null
-          fi
+      - uses: ./.github/actions/prepare
+        id: prepare
       - name: Build all modules and run their tests
-        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue assemble check
+        run: ./gradlew --no-daemon --console=plain --continue assemble check
       # The one documented way to a new module, docs/NEW_MODULE.md: made out of the template, built, tested, and ready for the catalog.
+      # The menus of all models are the matter of the next job.
       - name: A new module
         run: |
-          JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain newModule -Pid=ci-module "-Pname=New module"
-          JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain :ci-module:assemble :ci-module:check checkStore -Pupdate checkModules
+          ./gradlew --no-daemon --console=plain newModule -Pid=ci-module "-Pname=New module"
+          ./gradlew --no-daemon --console=plain :ci-module:ready -x :lumenOsMenus -x :checks:lumenOsTest
           grep '^| \[`ci-module`]' README.md
           rm -r apps/modules/ci-module build/apks/ci-module.apk
           git checkout -- README.md
@@ -68,12 +58,12 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        if: github.event_name == 'push' && steps.downloads.outputs.cache-hit != 'true'
+        if: github.event_name == 'push' && steps.prepare.outputs.hit != 'true'
         with:
           path: |
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper/dists
-          key: ${{ steps.downloads.outputs.cache-primary-key }}
+          key: ${{ steps.prepare.outputs.key }}
 
   lumen-os:
     # Every row of a module finds its place in the menu of every model of the Lumen OS that gradle.properties names, and the Store there takes the pictures.
@@ -83,15 +73,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/wrapper/dists
-          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'build-logic/build.gradle.kts') }}
-          restore-keys: downloads-
+      - uses: ./.github/actions/prepare
       - name: The menus and the rules of the Store
-        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain checkLumenOs
+        run: ./gradlew --no-daemon --console=plain checkLumenOs
 
   mutants:
     # Breaks a module on purpose and asks whether its tests see it: the modules that the change touches. All of them if it touches what they share, because a fault may lie in Lumen Core,
@@ -103,18 +87,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/wrapper/dists
-          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'build-logic/build.gradle.kts') }}
-          restore-keys: downloads-
-      - name: Parts of the Android SDK
-        run: |
-          if [ ! -d "$ANDROID_HOME/platforms/android-34" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
-            printf 'y\n%.0s' {1..20} | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;36.0.0" > /dev/null
-          fi
+      - uses: ./.github/actions/prepare
       - name: Mutants
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -128,4 +101,4 @@ jobs:
             done
             if [ ${#tasks[@]} -eq 0 ]; then echo "The change touches no module."; exit 0; fi
           fi
-          JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue "${tasks[@]}"
+          ./gradlew --no-daemon --console=plain --continue "${tasks[@]}"

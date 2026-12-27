@@ -41,9 +41,5 @@ internal object LumenOs {
         git(place, "checkout", "-q", "--detach", "--force", "FETCH_HEAD")
     }
 
-    private fun git(where: File, vararg words: String) {
-        val process = ProcessBuilder(listOf("git", "-C", where.path) + words).redirectErrorStream(true).start()
-        val text = process.inputStream.readBytes().decodeToString()
-        if (process.waitFor() != 0) throw GradleException("git ${words.joinToString(" ")} failed in $where:\n${text.trim()}")
-    }
+    private fun git(where: File, vararg words: String) = command(listOf("git", "-C", where.path) + words)
 }

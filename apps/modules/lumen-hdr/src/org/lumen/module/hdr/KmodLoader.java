@@ -8,16 +8,18 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
- * Lumen HDR through Lumen Core's capability kmod (Core API 7, {@link LoadPath#CORE_KMOD}): the kernel module is the hub
+ * Lumen HDR through Lumen Core's capability kmod (Core API 7): the kernel module is the hub
  * client the vendor module gives (assets/lumen_kmod/kmod.rows and its .ko). Core checks it against this unit's kernel,
  * the image's root loader loads it with the Lumen kernel hub first, sets the parameters this class asks for and loads it
  * again after every power-on until Off. No adb, no root of this app, no debugging setting. Before it asks Core, the unit
- * is checked against the proven sets ({@link Support}, the same table as the legacy path) with the probe in this app's
+ * is checked against the proven sets ({@link Support}) with the probe in this app's
  * own shell: model, kernel, the three vendor display drivers. Off = Core unloads it (the hub puts the vendor curve back
  * byte for byte); removing the module makes Core unload it too.
  *
@@ -33,7 +35,7 @@ final class KmodLoader {
     static final String PARAM = CoreProtocol.CAP_KMOD + CoreProtocol.CAPABILITY_SEPARATOR + CoreProtocol.KMOD_PARAM;
     static final String LOAD = CoreProtocol.CAP_KMOD + CoreProtocol.CAPABILITY_SEPARATOR + CoreProtocol.KMOD_LOAD;
     static final String UNLOAD = CoreProtocol.CAP_KMOD + CoreProtocol.CAPABILITY_SEPARATOR + CoreProtocol.KMOD_UNLOAD;
-    static final String INFO = LoadPath.KMOD_INFO;
+    static final String INFO = CoreProtocol.CAP_KMOD + CoreProtocol.CAPABILITY_SEPARATOR + CoreProtocol.KMOD_INFO;
     /** Core's state of a loaded module and of one the loader blocked after a crash (kmod.info). */
     static final String LOADED = "loaded", BLOCKED = "blocked";
     /** The module's status file (world-readable sysfs; first line "enable N mode N ... hdr10 N ... pq_active N"). */
@@ -154,21 +156,10 @@ final class KmodLoader {
 
     /** Core's kmod.info for this module. */
     State state() {
-        Map<String, Object> r = core.call(INFO, new HashMap<>());
+        Map<String, Object> r = core.call(INFO);
         String profile = str(r, CoreProtocol.KEY_PROFILE), reason = str(r, CoreProtocol.KEY_REASON);
-        String st = "", why = "";
-        Object names = r == null ? null : r.get(CoreProtocol.KEY_NAMES);
-        Object states = r == null ? null : r.get(CoreProtocol.KEY_STATES);
-        Object whys = r == null ? null : r.get(CoreProtocol.KEY_REASONS);
-        if (names instanceof String[] && states instanceof String[]) {
-            String[] n = (String[]) names, s = (String[]) states;
-            String[] w = whys instanceof String[] ? (String[]) whys : new String[0];
-            for (int k = 0; k < n.length && k < s.length; k++) {
-                if (!NAME.equals(n[k])) continue;
-                st = s[k] == null ? "" : s[k];
-                why = k < w.length && w[k] != null ? w[k] : "";
-            }
-        }
+        int k = Arrays.asList(CorePort.texts(r, CoreProtocol.KEY_NAMES)).indexOf(NAME);
+        String st = at(CorePort.texts(r, CoreProtocol.KEY_STATES), k), why = at(CorePort.texts(r, CoreProtocol.KEY_REASONS), k);
         if (!CorePort.ok(r)) reason = str(r, CoreProtocol.KEY_ERROR);
         return new State(profile, reason, st, why, CorePort.b(r, CoreProtocol.KEY_ON));
     }
@@ -189,7 +180,7 @@ final class KmodLoader {
         if (load) {
             hand(want, parse(before));
             handed.put(text(want));
-            refusal(core.call(LOAD, new HashMap<>()), null);
+            refusal(core.call(LOAD), null);
         }
         Map<String, String> now = live(want);
         if (!load || !now.isEmpty()) hand(want, now);      // unreadable right after a load: Core has set them with it
@@ -206,10 +197,8 @@ final class KmodLoader {
             values.add(e.getValue());
         }
         if (keys.isEmpty()) return;
-        Map<String, Object> a = CorePort.args(CoreProtocol.KEY_NAME, NAME);
-        a.put(CoreProtocol.KEY_KEYS, keys.toArray(new String[0]));
-        a.put(CoreProtocol.KEY_VALUES, values.toArray(new String[0]));
-        refusal(core.call(PARAM, a), CoreProtocol.KMOD_NOT_LOADED);
+        refusal(core.call(PARAM, CoreProtocol.KEY_NAME, NAME, CoreProtocol.KEY_KEYS, keys.toArray(new String[0]),
+                CoreProtocol.KEY_VALUES, values.toArray(new String[0])), CoreProtocol.KMOD_NOT_LOADED);
     }
 
     /** The loaded module's own values of the parameters in {@code want}, empty when one cannot be read. */
@@ -224,9 +213,7 @@ final class KmodLoader {
     }
 
     private static String text(Map<String, String> params) {
-        StringBuilder b = new StringBuilder();
-        for (Map.Entry<String, String> e : params.entrySet()) b.append(e.getKey()).append('=').append(e.getValue()).append(' ');
-        return b.toString().trim();
+        return params.entrySet().stream().map(e -> e.getKey() + "=" + e.getValue()).collect(Collectors.joining(" "));
     }
 
     private static Map<String, String> parse(String params) {
@@ -240,7 +227,7 @@ final class KmodLoader {
 
     /** Off: Core unloads it (and the hub when nothing else needs it) and no longer loads it after a power-on. */
     State off() throws Failure {
-        refusal(core.call(UNLOAD, new HashMap<>()), null);
+        refusal(core.call(UNLOAD), null);
         return state();
     }
 
@@ -259,16 +246,13 @@ final class KmodLoader {
      */
     static Support.Verdict verdictOf(String reason) {
         if (reason == null) return null;
-        switch (reason) {
-            case CoreProtocol.KMOD_MODULES_DISABLED:
-                return Support.Verdict.MODULES_DISABLED;
-            case CoreProtocol.KMOD_NO_PROFILE: case CoreProtocol.KMOD_NO_BUILD: case CoreProtocol.KMOD_ARCH:
-            case CoreProtocol.KMOD_STRUCT_MODULE: case CoreProtocol.KMOD_MODULE_LAYOUT: case CoreProtocol.KMOD_VERMAGIC:
-            case CoreProtocol.KMOD_NO_HUB: case CoreProtocol.KMOD_API: case CoreProtocol.KMOD_REFERENCE:
-                return Support.Verdict.KERNEL;
-            default:
-                return reason.startsWith("hub_") ? Support.Verdict.KERNEL : null;
-        }
+        return switch (reason) {
+            case CoreProtocol.KMOD_MODULES_DISABLED -> Support.Verdict.MODULES_DISABLED;
+            case CoreProtocol.KMOD_NO_PROFILE, CoreProtocol.KMOD_NO_BUILD, CoreProtocol.KMOD_ARCH, CoreProtocol.KMOD_STRUCT_MODULE,
+                    CoreProtocol.KMOD_MODULE_LAYOUT, CoreProtocol.KMOD_VERMAGIC, CoreProtocol.KMOD_NO_HUB, CoreProtocol.KMOD_API,
+                    CoreProtocol.KMOD_REFERENCE -> Support.Verdict.KERNEL;
+            default -> reason.startsWith("hub_") ? Support.Verdict.KERNEL : null;
+        };
     }
 
     /** The stats file's first line read, null when it is not the module's (absent, unreadable, another format). */
@@ -282,8 +266,10 @@ final class KmodLoader {
         return new Now(hdr10, hdr10 && "1".equals(v.get("enable")) && "1".equals(v.get("pq_active")));
     }
 
+    /** The entry of a list of Core at {@code k}, "" when it has none. */
+    private static String at(String[] list, int k) { return k >= 0 && k < list.length ? Objects.requireNonNullElse(list[k], "") : ""; }
+
     private static String str(Map<String, Object> r, String k) {
-        Object v = r == null ? null : r.get(k);
-        return v instanceof String ? (String) v : "";
+        return Objects.requireNonNullElse(CorePort.s(r, k), "");
     }
 }

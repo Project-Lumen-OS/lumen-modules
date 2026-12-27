@@ -20,54 +20,49 @@ import org.lumen.moduleapi.ModuleService;
  */
 public final class LumenBlackFrameService extends ModuleService {
     private static final String TAG = "LumenBlackFrame";
-    private volatile BlackFrameRun run;
-    private volatile BlackFrame rule;
+    private BlackFrame rule;
+    private BlackFrameRun run;
     private boolean ended;
 
     @Override protected String tag() { return TAG; }
 
-    @Override protected void begin() { start(); }
+    @Override protected void begin() {
+        onEvent(this::hear);
+        hud(this::fields);
+        onEnd(this::end);
+        start();
+    }
 
     /** The rule as the rows say now. One that runs ends first and gives its light back; the new one waits for a picture. */
     private synchronized void start() {
         if (ended) return;
-        BlackFrameRun before = run;
-        if (before != null) before.stop(true);
+        if (run != null) run.stop(true);
         List<String> bad = new ArrayList<>();
-        BlackFrame rule = new BlackFrame(Choice.tuning(table("lumen_aipq/black_frame.tsv"),
+        rule = new BlackFrame(Choice.tuning(table("lumen_aipq/black_frame.tsv"),
                 link.row(Choice.LEVEL), link.row(Choice.SPEED), bad));
-        this.rule = rule;
         for (String b : bad) Log.w(TAG, b);
         CoreBlackFrame.Frames frames = new CoreBlackFrame.Frames(link, rule.tuning());
-        BlackFrameRun run = new BlackFrameRun(rule, frames, new CoreBlackFrame.Light(link, frames), new CoreBlackFrame.Owed(),
+        run = new BlackFrameRun(rule, frames, new CoreBlackFrame.Light(link, frames), new CoreBlackFrame.Owed(),
                 new BlackFrameRun.Clock() {
                     @Override public long now() { return android.os.SystemClock.uptimeMillis(); }
 
                     @Override public void sleep(long ms) throws InterruptedException { Thread.sleep(ms); }
                 }, line -> Log.i(TAG, line));
-        this.run = run;
         run.start();
     }
 
-    @Override protected void onEvent(String name, String value) {
-        BlackFrameRun r = run;
-        if (Choice.made(getPackageName(), name, value)) {
-            start();
-        } else if (r != null && (CoreProtocol.EV_SOURCE.equals(name) || CoreProtocol.EV_LIGHT_BACK.equals(name))) {
-            r.release("source change");
-        }
+    private synchronized void hear(String name, String value) {
+        if (Choice.made(getPackageName(), name, value)) start();
+        else if (run != null && (CoreProtocol.EV_SOURCE.equals(name) || CoreProtocol.EV_LIGHT_BACK.equals(name))) run.release("source change");
     }
 
     /** The picture HUD's field: FFTB IDLE (no picture yet), ARM (black frames turn the light off), DARK (it is off). */
-    @Override protected String[] hudFields() {
-        BlackFrame r = rule;
-        BlackFrameRun run = this.run;
-        return r == null || run == null || !run.running() ? null : new String[] {"fftb=FFTB " + r.hudState()};
+    private synchronized String[] fields() {
+        return run == null || !run.running() ? null : new String[] {"fftb=FFTB " + rule.hudState()};
     }
 
-    @Override protected synchronized void end() {
+    private synchronized void end() {
         ended = true;
-        BlackFrameRun r = run;
-        if (r != null) r.stop(true);
+        if (run != null) run.stop(true);
     }
 }

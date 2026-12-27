@@ -199,6 +199,11 @@ switch on keeps off
 stop gives back on sleep
 -if (on && !r.enabled()) turn(false);
 +if (on) turn(false);
+a check goes on after the stop
+-public synchronized void stop() {
++public void stop() {
+a check begins after the stop
+-if (ended) return;
 stop right after off gives nothing
 -if (on && !r.enabled()) turn(false);
 stop not marked
@@ -254,8 +259,8 @@ choice change no check
 
 # Core's capability
 core any token
--if (want == null || !unit.options().contains(want)) return refused(CoreProtocol.COLORSPACE_NOT_A_VALUE);
-+if (want == null) return refused(CoreProtocol.COLORSPACE_NOT_A_VALUE);
+-if (want == null || !unit.options().contains(want)) return CoreCalls.refused(CoreProtocol.COLORSPACE_NOT_A_VALUE);
++if (want == null) return CoreCalls.refused(CoreProtocol.COLORSPACE_NOT_A_VALUE);
 core no read limit
 -now - lastAt < unit.minMs() && (!withValue || lastValue)
 +false
@@ -268,7 +273,7 @@ core write no readback
 core stale after write
 -last = null;                                          // what was read before a write is no longer true
 core refusal dropped
--if (why != null) return refused(why);
+-if (why != null) return CoreCalls.refused(why);
 core verbs without row
 -return unit.options().isEmpty() ? new String[0]
 +return false ? new String[0]
@@ -297,12 +302,13 @@ pick kept when refused
 
 == src/org/lumen/module/autocolorspace/CoreReads.java
 lens flag not read
--m instanceof String ? (String) m : null, sw instanceof Boolean ? (Boolean) sw : null);
-+m instanceof String ? (String) m : null, null);
+-r.get(CoreProtocol.KEY_SWITCHABLE) instanceof Boolean yes ? yes : null);
++null);
 
 == apps/core/lumen-core/src/org/lumen/core/ColorSpaceCap.java
 core lens flag dropped
--if (f.switchable != null) m.put(CoreProtocol.KEY_SWITCHABLE, f.switchable);
+-, CoreProtocol.KEY_SWITCHABLE, f.switchable);
++);
 
 == src/org/lumen/module/autocolorspace/CoreReads.java
 mark not sent
@@ -313,7 +319,7 @@ mark not cleared
 
 == apps/core/lumen-core/src/org/lumen/core/ColorSpaceCap.java
 core mark any token
--if (token != null && !unit.options().contains(token)) return refused(CoreProtocol.COLORSPACE_NOT_A_VALUE);
+-if (token != null && !unit.options().contains(token)) return CoreCalls.refused(CoreProtocol.COLORSPACE_NOT_A_VALUE);
 core mark stale shown
 -return t != null && unit.options().contains(t) ? t : null;
 +return t;

@@ -19,25 +19,25 @@ import org.lumen.modules.testkit.ModuleFiles;
 class KmodRowsTest {
     private List<KmodRows.Row> rows;
 
-    @BeforeEach void read() throws KmodRows.Bad { rows = KmodRows.parse(ModuleFiles.read(ModuleFiles.tree(VENDOR + "lumen_kmod/kmod.rows"))).all(); }
+    @BeforeEach void read() throws KmodRows.Bad { rows = KmodRows.parse(ModuleFiles.read(ModuleFiles.tree(VENDOR + "lumen_kmod/kmod.rows"))); }
 
     @Test void everyLevelSetsTheParametersOfTheRowInItsOrder() {
         List<String> set = List.copyOf(KmodLoader.params("200").keySet());
         assertThat(set.get(set.size() - 1)).isEqualTo("enable");
         for (String level : KmodLoader.LEVELS) assertWithMessage(level).that(KmodLoader.params(level).keySet()).containsExactlyElementsIn(set).inOrder();
         assertThat(rows).isNotEmpty();
-        for (KmodRows.Row row : rows) assertWithMessage(row.name).that(row.params).containsExactlyElementsIn(set).inOrder();
+        for (KmodRows.Row row : rows) assertWithMessage(row.name()).that(row.params()).containsExactlyElementsIn(set).inOrder();
     }
 
     @Test void everyRowIsThisModuleOnItsStageOfTheHub() {
         for (KmodRows.Row row : rows) {
-            assertThat(row.name).isEqualTo(KmodLoader.NAME);
-            assertThat(row.api).isEqualTo(1);
-            assertThat(row.stages).containsExactly("pq.tmo_lut:100");
+            assertThat(row.name()).isEqualTo(KmodLoader.NAME);
+            assertThat(row.api()).isEqualTo(1);
+            assertThat(row.stages()).containsExactly("pq.tmo_lut:100");
         }
     }
 
     @Test void aBuiltModuleHasTheHashOfItsRow() throws Exception {
-        for (KmodRows.Row row : rows) SupportRowsTest.hasTheHash(VENDOR + row.asset, row.sha256);
+        for (KmodRows.Row row : rows) SupportRowsTest.hasTheHash(VENDOR + row.asset(), row.sha256());
     }
 }

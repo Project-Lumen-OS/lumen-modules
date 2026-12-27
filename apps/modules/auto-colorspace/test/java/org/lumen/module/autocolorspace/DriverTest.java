@@ -325,6 +325,27 @@ public final class DriverTest {
         assertTrue(v.writes.isEmpty() && v.kv.getOrDefault("switch", "").isEmpty(), "stop while the switch is on (sleep): no write, the next start is no fresh one");
     }
 
+    /** The module stops in the middle of a check: what the check says of Auto does not stay under the row, and no other one comes. */
+    @Test void aStopWaitsForTheCheckAtWork() throws Exception {
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.value = "native";
+        Driver d = driver(v);
+        Thread[] stop = {null};
+        v.onRead = () -> {
+            v.onRead = null;
+            stop[0] = new Thread(d::stop);
+            stop[0].start();
+            while (stop[0].isAlive() && stop[0].getState() != Thread.State.BLOCKED) Thread.onSpinWait();
+        };
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        stop[0].join(60_000);
+        assertEquals("null", v.picks.get(v.picks.size() - 1), "the last word is that Auto stands for nothing");
+        int reads = v.reads;
+        d.event("signal", "13:Hdrtype:1");
+        run(d, v, 5_000);
+        assertEquals(reads, v.reads, "nothing is read after the stop");
+    }
+
     @Test void eachInputHasItsOwnChoice() {
         // per input: Auto, Native for an external LUT, a fixed colour space; each input its own
         Vendor v = new Vendor(); v.port = 2; v.hdr = 1; v.label = 1; v.value = "bt709";

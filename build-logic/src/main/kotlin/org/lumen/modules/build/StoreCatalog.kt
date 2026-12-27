@@ -74,7 +74,8 @@ internal class StorePlan(private val images: List<StoreImage>, private val cores
  *   -Pmodules=a,b     only these. Without it every module whose version is higher than the one of the catalog, or that is new there
  *   -Ppackages=DIR    the signed packages, <id>/<id>-<versionCode>.apk. Without it the packages of this build stand in for them, and the result is a draft
  *   -Pserial=V4,V3    the serials, else one more than the live ones
- * build/store then has v3/catalog.json and v4/catalog.json, the packages and pictures that are new, CHANGES.md with the difference, and OFFERS.tsv: what the Store shows on each image.
+ * build/store then has v3/catalog.json and v4/catalog.json, the packages and pictures that are new, CHANGES.md with the difference, OFFERS.tsv: what the Store shows on each image, and
+ * published.tsv, which goes into lumen-os when they are out ([Published]).
  */
 @DisableCachingByDefault(because = "it asks a server and another repository")
 abstract class StoreDraft : LumenOsTask() {
@@ -90,11 +91,10 @@ abstract class StoreDraft : LumenOsTask() {
     private inner class New(val id: String) {
         val folder = File(root.get(), "apps/modules/$id")
         val entry = requireNotNull(StoreEntry.of(folder)) { "$id has no ${StoreEntry.FILE}, so it is not for the Store" }
-        private val manifest = File(folder, "AndroidManifest.xml").readText()
-        private fun said(name: String) = requireNotNull(Regex("$name=\"([^\"]+)\"").find(manifest)) { "$id: the manifest has no $name" }.groupValues[1]
-        val pkg = said("package")
-        val code = said("android:versionCode").toInt()
-        val version = said("android:versionName")
+        private val manifest = ModuleManifest(folder)
+        val pkg = manifest.pkg
+        val code = manifest.code
+        val version = manifest.version
         val core = CoreLevelTask.read(root.get(), id)
         val changes by lazy { requireNotNull(StoreEntry.changes(folder, version)) { "$id: CHANGELOG.md has no \"## What the Store says about $version\"" } }
         private val unsigned = File(root.get(), "build/apks/$id.apk")
@@ -108,9 +108,8 @@ abstract class StoreDraft : LumenOsTask() {
             require(signed.isFile) { "no signed package $signed" }
             fun inside(apk: File) = ZipFile(apk).use { zip -> zip.entries().asSequence().filter { !it.name.startsWith("META-INF/") }.associate { it.name to it.crc } }
             require(inside(signed) == inside(unsigned)) { "$signed is not the package that this tree gives" }
-            val process = ProcessBuilder(apksigner.get().path, "verify", "--print-certs", signed.path).redirectErrorStream(true).start()
-            val text = process.inputStream.readBytes().decodeToString()
-            require(process.waitFor() == 0 && "certificate SHA-256 digest: $SIGNER" in text) { "$signed is not signed with the key of the modules:\n$text" }
+            val said = command(listOf(apksigner.get().path, "verify", "--print-certs", signed.path))
+            require("certificate SHA-256 digest: $SIGNER" in said) { "$signed is not signed with the key of the modules:\n$said" }
         }
     }
 
@@ -136,9 +135,12 @@ abstract class StoreDraft : LumenOsTask() {
         val head = if (packages.orNull != null) "The packages are signed. The two catalogs still need their signatures.\n"
             else "DRAFT. The packages are not signed: their sha256 and size change with the signature. Run it again with -Ppackages=<the signed ones>.\n"
         File(out, "CHANGES.md").writeText("# The next catalogs of Lumen Store\n\n$head\nv4: serial ${now.getValue("v4")["serial"]} to ${serials[0]}. v3: serial ${now.getValue("v3")["serial"]} to ${serials[1]}.\n$report")
+        val api = lumenOs.get()
+        val said = new.map { Published.row(it.id, it.version, File(root.get(), "build/modules/${it.id}/apk/classes.jar"), File(api, CoreLevelTask.LEVELS).readLines(), File(api, Published.PROTOCOL).readText()) }
+        File(out, "published.tsv").writeText(Published.with(File(api, Published.FILE).takeIf { it.isFile }?.readLines().orEmpty(), said).joinToString("") { "$it\n" })
         // the Store's own classes read it, and say what each projector sees
         val images = File(temporaryDir, "images.tsv").apply { writeText(table.joinToString("") { "${it.model}\t${it.os.version}\t${it.os.code}\t${it.coreApi}\n" }) }
-        ask(listOf("CatalogTest"), listOf(File(lumenOs.get(), "apps/store/src/org/lumen/store/Catalog.java")), "org.lumen.store.CatalogTest", SIGNER, images.path, File(out, "OFFERS.tsv").path,
+        ask(listOf("Offers"), listOf(File(lumenOs.get(), "apps/store/src/org/lumen/store/Catalog.java")), "org.lumen.store.Offers", SIGNER, images.path, File(out, "OFFERS.tsv").path,
             File(out, "v4/catalog.json").path, File(out, "v3/catalog.json").path)
         logger.lifecycle("$out: ${new.joinToString { "${it.id} ${it.version}" }}. Nothing is signed, nothing is sent.")
     }
@@ -198,16 +200,16 @@ abstract class StoreDraft : LumenOsTask() {
             taken += seen(build)
             if (models.isEmpty()) null else LinkedHashMap(build).apply { put("models", models) }
         }
-        if (report != null) tell(report, module, before, groups, first, kept)
         val head = linkedMapOf<String, Any?>("id" to id, "package" to module.pkg, "kind" to "module", "level" to said.level, "preinstalled" to false, "developer" to said.developer, "category" to said.category,
             "icon" to said.icon, "summary" to said.summary, "name" to said.name)
         if (before != null) require(before["package"] == module.pkg) { "$id is ${before["package"]} in the catalog" }
+        if (report != null) tell(report, module, before, head, groups, first, kept)
         return head + ("builds" to fresh + kept)
     }
 
     private fun seen(build: Map<String, Any?>) = StoreBuild(build["version_code"] as Int, build["min_os_code"] as Int, build["min_core"] as? Int ?: 1, models(build))
 
-    private fun tell(report: StringBuilder, module: New, before: Map<String, Any?>?, groups: List<Pair<Os, List<String>>>, first: Map<String, StoreImage>, kept: List<Map<String, Any?>>) {
+    private fun tell(report: StringBuilder, module: New, before: Map<String, Any?>?, head: Map<String, Any?>, groups: List<Pair<Os, List<String>>>, first: Map<String, StoreImage>, kept: List<Map<String, Any?>>) {
         val old = before?.let(::builds).orEmpty()
         report.append("\n## ${module.id} ${module.version} (${module.code})\n\n")
         report.append(if (before == null) "New in the Store.\n" else "Now: ${old.map { "${it["version_name"]} (${it["version_code"]})" }.distinct().joinToString()}.\n")
@@ -218,10 +220,7 @@ abstract class StoreDraft : LumenOsTask() {
         val come = groups.flatMap { it.second }.toSet() - old.flatMap(::models).toSet()
         if (before != null && come.isNotEmpty()) report.append("\nNew models: ${come.sorted().joinToString(" ")}.\n")
         if (gone.isNotEmpty()) report.append("\nThese models get no new version: ${gone.sorted().joinToString(" ")}.\n")
-        if (before != null) for (key in listOf("name", "summary", "category", "icon", "level", "developer")) {
-            val here: Any = when (key) { "name" -> module.entry.name; "summary" -> module.entry.summary; "category" -> module.entry.category; "icon" -> module.entry.icon; "level" -> module.entry.level; else -> module.entry.developer }
-            if (before[key] != here) report.append("\nThe $key is another one.\n")
-        }
+        if (before != null) for (key in listOf("name", "summary", "category", "icon", "level", "developer")) if (before[key] != head[key]) report.append("\nThe $key is another one.\n")
         report.append("\n| language | what is new |\n|---|---|\n")
         for (language in listOf("en", "ru")) report.append("| $language | ${module.changes[language]} |\n")
     }

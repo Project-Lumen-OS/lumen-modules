@@ -8,12 +8,12 @@ import javax.inject.Inject
 import org.gradle.api.DefaultTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.artifacts.transform.InputArtifact
 import org.gradle.api.artifacts.transform.TransformAction
 import org.gradle.api.artifacts.transform.TransformOutputs
 import org.gradle.api.artifacts.transform.TransformParameters
 import org.gradle.api.attributes.Attribute
+import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.FileCollection
 import org.gradle.api.file.FileSystemLocation
@@ -22,12 +22,16 @@ import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Provider
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
+import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.SourceSet
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.TaskAction
+import org.gradle.api.tasks.TaskProvider
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.api.tasks.testing.Test
 import org.gradle.api.tasks.testing.TestDescriptor
@@ -40,6 +44,7 @@ import org.gradle.work.DisableCachingByDefault
 /**
  * Plugin lumen.tests: the tests of a project, on a computer and without a projector (docs/TESTING.md). The plugin lumen.module brings it to every module.
  *   test/java         JUnit 5, for plain classes, and with Rhino for the JavaScript of a page: the task `test`
+ *   test/lumen-os     JUnit 5 as well, over the finished menus and the Store of Lumen OS: the task `lumenOsTest`, a part of `checkLumenOs` and not of `check`
  *   test/robolectric  JUnit 4 with Robolectric, for classes that need Android 14: the task `robolectricTest`, with the texts and pictures of the finished package
  *   test/faults.txt   what is broken on purpose, to ask whether the tests see it: the task `mutants` ([PlantedFaults])
  * A test names a class and has it: the compiler takes it out of the sources that the recipe of the module puts together, then out of the shared modules of Lumen OS, Lumen Core
@@ -56,7 +61,6 @@ private class Tests(private val project: Project) {
     private val kit = File(root, "tools/testkit/src")
     private val lumenOs = LumenOs.of(project)
     private val androidKit = File(lumenOs, "apps/core/lumen-testkit/robolectric")
-    private val libs = project.rootProject.extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
     private val sets: SourceSetContainer
 
     init {
@@ -64,9 +68,6 @@ private class Tests(private val project: Project) {
         project.pluginManager.apply(JavaBasePlugin::class.java)
         sets = project.extensions.getByType(SourceSetContainer::class.java)
     }
-
-    /** group:name:version of a library of gradle/libs.versions.toml. */
-    private fun library(alias: String): String = libs.findLibrary(alias).orElseThrow { IllegalStateException("gradle/libs.versions.toml has no library $alias") }.get().toString()
 
     /** Where the compiler looks for a class that a test names: the module as its package has it, then the shared modules. */
     private fun sources(): FileCollection {
@@ -79,19 +80,38 @@ private class Tests(private val project: Project) {
         val plain = project.file("test/java")
         val android = project.file("test/robolectric")
         val runs = ArrayList<FaultRun>()
-        if (plain.isDirectory) runs += plainTests(plain)
+        if (plain.isDirectory) runs += plainTests("test", "the JUnit tests of ${project.name} (test/java)", plain)
+        val asksLumenOs = project.file("test/lumen-os")
+        if (asksLumenOs.isDirectory) lumenOsTests(asksLumenOs)
         if (android.isDirectory) runs += androidTests(android)
         faults(runs)
     }
 
-    private fun plainTests(folder: File): FaultRun {
-        val set = sets.create("test") { java.setSrcDirs(listOf(folder)); resources.setSrcDirs(emptyList<Any>()) }
+    private fun lumenOsTests(folder: File) {
+        val menus = File(lumenOs, LumenOsMenus.PLACE)
+        val names = project.tasks.register("menuNames", MenuNames::class.java) {
+            sources.from(project.fileTree(File(lumenOs, "apps/core")) { include("*/src/**/*.java") })
+            output.set(File(work, "menuNames"))
+        }
+        val more = project.files(File(lumenOs, "apps/store/src"), names)
+        plainTests("lumenOsTest", "the rows and pictures of the modules in the menus and the Store of Lumen OS (test/lumen-os)", folder, part = false, more).task.configure {
+            dependsOn(":lumenOsMenus")
+            val update = StorePlugin.updates(project)
+            systemProperty("lumen.menus", menus.path)
+            inputs.dir(menus).withPropertyName("menus").withPathSensitivity(PathSensitivity.RELATIVE)
+            inputs.property("update", update)
+            jvmArgumentProviders.add { listOf("-Dlumen.update=${update.get()}") }
+        }
+    }
+
+    private fun plainTests(name: String, what: String, folder: File, part: Boolean = true, more: FileCollection = project.files()): FaultRun {
+        val set = sets.create(name) { java.setSrcDirs(listOf(folder)); resources.setSrcDirs(emptyList<Any>()) }
         library(set, "org.junit.jupiter:junit-jupiter")
         library(set, library("truth"))
         library(set, library("rhino"))
-        val from = sources()
+        val from = sources() + more
         compile(set, from)
-        val task = test("test", "the JUnit tests of ${project.name} (test/java)", set)
+        val task = test(name, what, set, part)
         return FaultRun(set, from, emptyMap(), task)
     }
 
@@ -140,6 +160,8 @@ private class Tests(private val project: Project) {
         return FaultRun(set, from, words, task, instrumented)
     }
 
+    private fun library(alias: String) = project.library(alias)
+
     private fun library(set: SourceSet, name: String) {
         project.dependencies.add(set.implementationConfigurationName, project.dependencies.platform(library("junit-bom")))
         project.dependencies.add(set.implementationConfigurationName, name)
@@ -153,16 +175,22 @@ private class Tests(private val project: Project) {
         return own
     }
 
-    private fun compile(set: SourceSet, from: FileCollection) = project.tasks.named(set.compileJavaTaskName, JavaCompile::class.java).configure {
-        options.encoding = "UTF-8"
-        options.isWarnings = false
-        options.compilerArgs.addAll(OPTIONS)
-        options.sourcepath = from
-        // Gradle would compile only the files it was given again and lose the classes that the compiler took by itself
-        options.isIncremental = false
+    private fun compile(set: SourceSet, from: FileCollection) {
+        // what a shared module may call, as the recipes say it
+        val recipes = listOfNotNull(project.file("app.layers").takeIf { module }, File(lumenOs, "apps/store/app.layers"))
+        for (name in Recipe.testLibraries(root, lumenOs, recipes)) library(set, library(name))
+        project.tasks.named(set.compileJavaTaskName, JavaCompile::class.java).configure {
+            options.encoding = "UTF-8"
+            options.isWarnings = false
+            options.compilerArgs.addAll(OPTIONS)
+            options.sourcepath = from
+            // Gradle would compile only the files it was given again and lose the classes that the compiler took by itself
+            options.isIncremental = false
+        }
     }
 
-    private fun test(name: String, what: String, set: SourceSet) = project.tasks.register(name, Test::class.java) {
+    /** [part]: `check` asks it too. */
+    private fun test(name: String, what: String, set: SourceSet, part: Boolean = true): TaskProvider<Test> = project.tasks.register(name, Test::class.java) {
         group = "verification"
         description = what
         testClassesDirs = set.output.classesDirs
@@ -179,7 +207,7 @@ private class Tests(private val project: Project) {
         testLogging.setEvents(setOf(TestLogEvent.FAILED))
         testLogging.exceptionFormat = TestExceptionFormat.SHORT
         addTestListener(Tally(path))
-    }.also { task -> project.tasks.named("check").configure { dependsOn(task) } }
+    }.also { task -> if (part) project.tasks.named("check").configure { dependsOn(task) } }
 
     /** What ModuleFiles goes by. */
     private fun places() = mapOf("lumen.root" to root.path, "lumen.os" to lumenOs.path, "lumen.module" to project.projectDir.relativeTo(root).invariantSeparatorsPath, "lumen.tree" to File(work, "tree").path)
@@ -216,7 +244,7 @@ private class Tests(private val project: Project) {
     }
 
     /** One set of tests, for the planted faults. */
-    private class FaultRun(val set: SourceSet, val from: FileCollection, val words: Map<String, String>, val task: Any, val android: FileCollection? = null)
+    private class FaultRun(val set: SourceSet, val from: FileCollection, val words: Map<String, String>, val task: TaskProvider<Test>, val android: FileCollection? = null)
 
     private companion object {
         val OPTIONS = listOf("-proc:none", "-nowarn")
@@ -258,5 +286,31 @@ abstract class AarClasses : TransformAction<TransformParameters.None> {
         val aar = inputArtifact.get().asFile
         val jar = outputs.file(aar.name.removeSuffix(".aar") + ".jar")
         ZipFile(aar).use { zip -> zip.getInputStream(zip.getEntry("classes.jar")).use { Files.copy(it, jar.toPath()) } }
+    }
+}
+
+/** The R of the projector app with the names that the shared modules say, and no resource behind them: the lists of the menu name their words and pictures by it. */
+@CacheableTask
+abstract class MenuNames : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val sources: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @TaskAction
+    fun write() {
+        val names = sources.files.map(File::readText).filter { "import $PACKAGE.R;" in it }.flatMap { NAME.findAll(it) }.groupBy({ it.groupValues[1] }) { it.groupValues[2] }.toSortedMap()
+        var id = 0
+        val types = names.map { (type, all) -> "    public static final class $type {\n" + all.toSortedSet().joinToString("") { "        public static final int $it = ${++id};\n" } + "    }\n" }
+        val file = output.file("${PACKAGE.replace('.', '/')}/R.java").get().asFile
+        file.parentFile.mkdirs()
+        file.writeText("package $PACKAGE;\n\npublic final class R {\n${types.joinToString("")}}\n")
+    }
+
+    private companion object {
+        const val PACKAGE = "org.lumen.projector"
+        val NAME = Regex("""(?<![\w.])R\.([a-z]+)\.(\w+)""")
     }
 }

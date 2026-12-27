@@ -10,11 +10,11 @@ import java.util.Set;
 
 /**
  * Catalogs that nobody has signed yet, read by the classes of Lumen Store itself: one that it would refuse is red here, and OFFERS gets what the Store shows on each image that
- * is out, for somebody who has none of the modules. A row is empty where the Store does not show the module at all.
- *   CatalogTest KEY IMAGES OFFERS CATALOG...     IMAGES: model, version, its number and the level of its Lumen Core, one image a line
+ * is out, for somebody who has none of the modules. A row is empty where the Store does not show the module at all. ./gradlew storeDraft runs it (StoreCatalog.kt).
+ *   Offers KEY IMAGES OFFERS CATALOG...     IMAGES: model, version, its number and the level of its Lumen Core, one image a line
  */
-public final class CatalogTest {
-    private CatalogTest() {}
+public final class Offers {
+    private Offers() {}
 
     public static void main(String[] a) throws IOException {
         List<String> images = Files.readAllLines(Path.of(a[1])), offers = new ArrayList<>();
@@ -36,7 +36,7 @@ public final class CatalogTest {
     }
 
     private static void offers(String catalog, Catalog c, String[] image, String key, List<String> out) {
-        Access.Unit unit = new Access.Unit(image[0], Long.parseLong(image[2]), Integer.parseInt(image[3]), "", Set.of(), true);
+        Access.Unit unit = new Access.Unit(image[0], Long.parseLong(image[2]), Integer.parseInt(image[3]), Set.of(), true);
         List<Access.Offer> all = new ArrayList<>();
         for (Catalog.Module m : c.modules) {
             // the Core of the image itself is older than every one of the catalog, and has the key of the image

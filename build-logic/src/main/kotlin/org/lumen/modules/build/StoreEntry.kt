@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.modules.build
 
+import com.google.gson.FormattingStyle
+import com.google.gson.GsonBuilder
 import groovy.json.JsonException
 import groovy.json.JsonSlurper
 import java.io.File
+import javax.xml.parsers.DocumentBuilderFactory
 
 /**
  * What a module says of itself for the catalog of Lumen Store: store/entry.json in its folder, and the texts of its version in CHANGELOG.md. A module without the
@@ -86,38 +89,18 @@ internal class StoreEntry(private val where: String, private val said: Map<*, *>
 
 /** JSON as the catalogs of the Store have been written since the first one, so that a new one differs from the live one only in what is new. */
 internal object CatalogJson {
-    fun write(value: Any?): String = StringBuilder().also { put(it, value, 0) }.toString()
+    private val GSON = GsonBuilder().disableHtmlEscaping().serializeNulls().setFormattingStyle(FormattingStyle.PRETTY.withIndent(" ")).create()
 
-    private fun put(out: StringBuilder, value: Any?, depth: Int) {
-        fun inside(open: Char, close: Char, all: Collection<() -> Unit>) {
-            out.append(open)
-            all.forEachIndexed { k, one ->
-                out.append(if (k == 0) "\n" else ",\n").append(" ".repeat(depth + 1))
-                one()
-            }
-            if (all.isNotEmpty()) out.append('\n').append(" ".repeat(depth))
-            out.append(close)
-        }
-        when (value) {
-            is Map<*, *> -> inside('{', '}', value.entries.map { (key, inner) -> { text(out, "$key"); out.append(": "); put(out, inner, depth + 1) } })
-            is Collection<*> -> inside('[', ']', value.map { inner -> { put(out, inner, depth + 1) } })
-            is String -> text(out, value)
-            else -> out.append(value)
-        }
-    }
+    fun write(value: Any?): String = GSON.toJson(value)
+}
 
-    private fun text(out: StringBuilder, s: String) {
-        out.append('"')
-        for (c in s) when (c) {
-            '"' -> out.append("\\\"")
-            '\\' -> out.append("\\\\")
-            '\n' -> out.append("\\n")
-            '\r' -> out.append("\\r")
-            '\t' -> out.append("\\t")
-            '\b' -> out.append("\\b")
-            '\u000c' -> out.append("\\f")
-            else -> if (c < ' ') out.append("\\u%04x".format(c.code)) else out.append(c)
-        }
-        out.append('"')
-    }
+/** Who a module is, by its manifest. */
+internal class ModuleManifest(folder: File) {
+    private val root = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File(folder, "AndroidManifest.xml")).documentElement
+    private val name = folder.name
+    val pkg = said("package")
+    val version = said("android:versionName")
+    val code = said("android:versionCode").toInt()
+
+    private fun said(key: String) = root.getAttribute(key).also { require(it.isNotEmpty()) { "$name: the manifest has no $key" } }
 }

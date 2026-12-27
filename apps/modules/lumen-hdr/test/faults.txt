@@ -5,40 +5,24 @@
 #   -TEXT          the text that goes. It stands in the file once, and may begin and end in the middle of a line
 #   +TEXT          what comes in its place, nothing without such a line
 
-== src/org/lumen/module/hdr/LoadPath.java
-# LoadPath: which Core loads through kmod
-api floor
--< KMOD_API) return false;
-+< KMOD_API - 1) return false;
-any capability
--if (CoreProtocol.CAP_KMOD.equals(c)) return true;
-+if (c != null) return true;
-no loader ignored
--return CoreProtocol.KMOD_NO_LOADER.equals(kmodInfo.get(CoreProtocol.KEY_REASON)) ? LEGACY_ROOT : CORE_KMOD;
-+return CORE_KMOD;
-kmod info unchecked
--if (!hasKmod(info) || !CorePort.ok(kmodInfo)) return LEGACY_ROOT;
-+if (!hasKmod(info)) return LEGACY_ROOT;
-ask old core kmod
--hasKmod(info) ? core.call(KMOD_INFO, new HashMap<>()) : null
-+core.call(KMOD_INFO, new HashMap<>())
-
 == src/org/lumen/module/hdr/KmodLoader.java
 # KmodLoader: the unit first, then Core
 unit not checked
 -if (m.verdict != Support.Verdict.OK) throw new Failure(m.verdict, "");
-unreadable drivers pass
+other drivers pass
 -if (m.verdict != Support.Verdict.OK) throw new Failure(m.verdict, "");
-+if (m.verdict != Support.Verdict.OK && m.verdict != Support.Verdict.NEED_ROOT) throw new Failure(m.verdict, "");
++if (m.verdict != Support.Verdict.OK && m.verdict != Support.Verdict.DRIVER) throw new Failure(m.verdict, "");
 param refusal ignored
--refusal(core.call(PARAM, a), CoreProtocol.KMOD_NOT_LOADED);
-+core.call(PARAM, a);
+-refusal(core.call(PARAM, CoreProtocol.KEY_NAME, NAME, CoreProtocol.KEY_KEYS, keys.toArray(new String[0]),
+-                CoreProtocol.KEY_VALUES, values.toArray(new String[0])), CoreProtocol.KMOD_NOT_LOADED);
++core.call(PARAM, CoreProtocol.KEY_NAME, NAME, CoreProtocol.KEY_KEYS, keys.toArray(new String[0]),
++                CoreProtocol.KEY_VALUES, values.toArray(new String[0]));
 param before load fails
--refusal(core.call(PARAM, a), CoreProtocol.KMOD_NOT_LOADED);
-+refusal(core.call(PARAM, a), null);
+-values.toArray(new String[0])), CoreProtocol.KMOD_NOT_LOADED);
++values.toArray(new String[0])), null);
 load refusal ignored
--refusal(core.call(LOAD, new HashMap<>()), null);
-+core.call(LOAD, new HashMap<>());
+-refusal(core.call(LOAD), null);
++core.call(LOAD);
 enable first
 -p.put("mode", "3");
 +p.put("enable", "1");
@@ -81,20 +65,36 @@ no metadata
 -p.put("meta_mode", "1");
 +p.put("meta_mode", "0");
 off no unload
--refusal(core.call(UNLOAD, new HashMap<>()), null);
+-refusal(core.call(UNLOAD), null);
 state any module
--if (!NAME.equals(n[k])) continue;
+-.indexOf(NAME);
++.size() - 1;
 state error ignored
 -if (!CorePort.ok(r)) reason = str(r, CoreProtocol.KEY_ERROR);
 hub reason shown raw
--return reason.startsWith("hub_") ? Support.Verdict.KERNEL : null;
-+return null;
+-default -> reason.startsWith("hub_") ? Support.Verdict.KERNEL : null;
++default -> null;
 modules off shown raw
--return Support.Verdict.MODULES_DISABLED;
-+return null;
+-KMOD_MODULES_DISABLED -> Support.Verdict.MODULES_DISABLED;
++KMOD_MODULES_DISABLED -> null;
 stats active ignores enable
 -hdr10 && "1".equals(v.get("enable")) && "1".equals(v.get("pq_active"))
 +hdr10 && "1".equals(v.get("pq_active"))
 stats any file
 -if (!v.containsKey("hdr10") || !v.containsKey("pq_active") || !v.containsKey("enable")) return null;
 +if (v.isEmpty()) return null;
+
+== src/org/lumen/module/hdr/Support.java
+# where it may load
+one driver of three
+-!r.kdrvXc.equals(f.get("drv_kdrv_xc")) || !r.utpa2k.equals(f.get("drv_utpa2k")) || !r.mik.equals(f.get("drv_mik"))
++!r.mik.equals(f.get("drv_mik"))
+any kernel
+-if (!r.kernel.equals(f.get("krel"))) return Verdict.KERNEL;
+any model
+-if (!Arrays.asList(r.codes).contains(f.get("model"))) return Verdict.MODEL;
+modules off ignored
+-if ("1".equals(f.get("mdis"))) return Verdict.MODULES_DISABLED;
+half a table
+-throw new IllegalArgumentException("line " + n + ": " + l);
++continue;

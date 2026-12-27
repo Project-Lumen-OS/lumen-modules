@@ -2,7 +2,7 @@
 package org.lumen.modules.build
 
 import java.io.File
-import java.nio.file.FileSystems
+import java.util.Properties
 
 /**
  * The source tree of one module APK from its recipe (the module folder's app.layers). What a recipe may say:
@@ -14,6 +14,8 @@ import java.nio.file.FileSystems
  *                         never enter the APK
  *   take NAME PATTERN...  only these files of a shared module, each at the place that it has there
  *                         (take lumen-menu res/values<any>/lumen_strings_3d.xml: a text in every language)
+ *   library NAME          a library of others, by its name in gradle/libs.versions.toml: the package gets all of its classes. A shared
+ *                         module that needs one says so itself (libraries= in its module.conf)
  *   file SRC DEST         one file (SRC) at DEST in the APK tree
  *   top DIR               the module folder itself (its files win over nothing: a top file may not shadow a base file)
  *   skip PATTERN          never in the tree: DIR/ (a folder at the top of a layer), a pattern with '/' (on the path) or a
@@ -21,155 +23,115 @@ import java.nio.file.FileSystems
  *
  * Paths are relative to the root of this repository, and a SRC that it does not have to the root of Lumen OS. Errors are collected and thrown together.
  */
-class Recipe(val root: File, private val os: File, val file: File) {
-    var app = ""
-    var top: String? = null
-    val skips = ArrayList<String>()
-    private val bases = ArrayList<Triple<String, String, String>>()   // kind, a, b
-    private val takes = ArrayList<Triple<String, List<String>, String>>()   // module, patterns, where
+class Recipe(private val root: File, private val os: File, private val file: File) {
+    /** One line: its word, what stands behind it, and its place, for the faults. */
+    private class Line(val word: String, val args: List<String>, val where: String)
 
-    init {
-        for ((n, raw) in file.readLines().withIndex()) {
-            val line = raw.substringBefore('#').trim()
-            if (line.isEmpty()) continue
-            val w = line.split(Regex("\\s+"))
-            val where = "${file.relativeTo(root).path}:${n + 1}"
-            fun arg(i: Int) = w.getOrNull(i) ?: throw IllegalArgumentException("$where: '${w[0]}' needs more words")
-            when (w[0]) {
-                "app" -> app = arg(1)
-                "module" -> bases += Triple("module", arg(1), where)
-                "take" -> { arg(2); takes += Triple(arg(1), w.drop(2), where) }
-                "file" -> bases += Triple("file", arg(1), arg(2))
-                "top" -> top = arg(1).trimEnd('/')
-                "skip" -> skips += w.drop(1)
-                else -> throw IllegalArgumentException("$where: '${w[0]}' is not a module recipe word here " +
-                    "(app, module, take, file, top, skip)")
-            }
-        }
-        if (app.isEmpty()) throw IllegalArgumentException("${file.path}: no 'app NAME' line")
+    private val lines = file.readLines().withIndex().filter { (_, text) -> text.substringBefore('#').isNotBlank() }.map { (n, text) ->
+        val words = text.substringBefore('#').trim().split(Regex("\\s+"))
+        val where = "${file.relativeTo(root).path}:${n + 1}"
+        val least = requireNotNull(WORDS[words[0]]) { "$where: '${words[0]}' is not a module recipe word here (${WORDS.keys.joinToString()})" }
+        require(words.size > least) { "$where: '${words[0]}' needs more words" }
+        Line(words[0], words.drop(1), where)
     }
+    val app: String = requireNotNull(all("app").lastOrNull()) { "${file.path}: no 'app NAME' line" }.args[0]
+
+    private fun all(word: String) = lines.filter { it.word == word }
+
+    /** The libraries of others that the package gets, those of its shared modules too. */
+    fun libraries(): List<String> = (all("library").map { it.args[0] } + all("module").flatMap { words(conf(folder(it.args[0])), "libraries") }).distinct()
+
+    /** The libraries that the sources of [folders], shared modules of Lumen OS, may call. Only this word of their module.conf counts here. */
+    private fun needed(folders: List<File>) = folders.map { File(it, "module.conf") }.filter { it.isFile }.flatMap { file -> words(Properties().apply { file.reader().use { load(it) } }, "libraries") }
 
     /** {path in the APK tree: source file}. */
     fun assemble(): Map<String, File> {
         val errors = ArrayList<String>()
-        val base = LinkedHashMap<String, File>()
-        val origin = HashMap<String, String>()
-        val moduleNames = (bases.filter { it.first == "module" }.map { it.second } + takes.map { it.first }).toSet()
-        for ((kind, a, b) in bases) {
-            if (kind == "module") {
-                val dir = moduleDir(a)
-                val folder = File(os, dir)
-                if (!folder.isDirectory) { errors += "$b: no module folder $dir"; continue }
-                val conf = moduleConf(folder, errors) ?: continue
-                for (dep in (conf["depends"] ?: "").split(' ').filter { it.isNotBlank() }) {
-                    if (dep !in moduleNames) errors += "$b: module $dir depends on $dep, which this recipe does not name"
+        val files = LinkedHashMap<String, File>()
+        val givenBy = HashMap<String, String>()
+        fun put(path: String, from: File, by: String, where: String) {
+            givenBy.put(path, by)?.let { errors += "$where: $path comes from $it and from $by" }
+            files[path] = from
+        }
+        val skips = all("skip").flatMap { it.args }
+        val named = (all("module") + all("take")).map { it.args[0] }.toSet()
+        for (line in lines) try {
+            when (line.word) {
+                "module" -> {
+                    val folder = folder(line.args[0])
+                    for (other in words(conf(folder), "depends")) if (other !in named) errors += "${line.where}: ${folder.name} depends on $other, which this recipe does not name"
+                    for ((path, from) in walk(folder, skips + NEVER)) if (path.startsWith("assets/") || !path.endsWith(".tsv")) put(path, from, folder.name, line.where)
                 }
-                for ((rel, src) in walk(folder, skips + MODULE_SKIPS)) {
-                    if (!rel.startsWith("assets/") && glob("*.tsv", rel.substringAfterLast('/'))) continue
-                    if (rel in base) errors += "$b: $rel is given by two bases (${origin[rel]} and $dir)"
-                    base[rel] = src
-                    origin[rel] = dir
-                }
-            } else {
-                val src = File(root, a).takeIf { it.isFile } ?: File(os, a)
-                if (!src.isFile) { errors += "${file.name}: no file $a"; continue }
-                if (b in base) errors += "${file.name}: $b is given by two bases"
-                base[b] = src
-                origin[b] = a
-            }
-        }
-        for ((name, patterns, where) in takes) {
-            val dir = moduleDir(name)
-            val files = walk(File(os, dir), emptyList())
-            for (pattern in patterns) {
-                val hit = files.filterKeys { fnmatch(pattern, it) }
-                if (hit.isEmpty()) errors += "$where: $dir has no $pattern"
-                for ((rel, src) in hit) {
-                    if (rel in base) errors += "$where: $rel is given by two bases (${origin[rel]} and $dir)"
-                    base[rel] = src
-                    origin[rel] = dir
-                }
-            }
-        }
-        val out = LinkedHashMap(base)
-        val t = top
-        if (t != null) {
-            val dir = File(root, t)
-            if (!dir.isDirectory) errors += "${file.name}: no top folder $t"
-            else for ((rel, src) in walk(dir, skips)) {
-                if (rel in base) errors += "$t/$rel shadows $rel of ${origin[rel]}: give it another name"
-                out[rel] = src
-            }
-        }
-        if (errors.isNotEmpty()) throw IllegalArgumentException(errors.joinToString("\n"))
-        return out
-    }
-
-    private fun moduleDir(name: String): String {
-        if (File(os, "apps/core/$name").isDirectory) return "apps/core/$name"
-        val v = File(os, "vendors").listFiles()?.sortedBy { it.name }?.firstOrNull { File(it, "modules/$name").isDirectory }
-        return if (v != null) "vendors/${v.name}/modules/$name" else "apps/core/$name"
-    }
-
-    private fun moduleConf(folder: File, errors: MutableList<String>): Map<String, String>? {
-        val f = File(folder, "module.conf")
-        if (!f.isFile) { errors += "module ${folder.relativeTo(os).path} has no module.conf"; return null }
-        val m = HashMap<String, String>()
-        for (line in f.readLines()) {
-            val l = line.trim()
-            if (l.isEmpty() || l.startsWith("#")) continue
-            val k = l.substringBefore('=', "")
-            if (k !in setOf("name", "package", "packages", "depends", "body")) {
-                errors += "${f.relativeTo(os).path}: cannot read '$l'"
-                return null
-            }
-            m[k] = l.substringAfter('=').trim()
-        }
-        if (m["name"] != folder.name) errors += "${f.relativeTo(os).path}: name=${m["name"]}, the folder is ${folder.name}"
-        return m
-    }
-
-    companion object {
-        val MODULE_SKIPS = listOf("module.conf", "README*.md", "CONTRACT.md", "test/", "tools/", "image/", "share/")
-
-        fun glob(pattern: String, name: String): Boolean =
-            FileSystems.getDefault().getPathMatcher("glob:$pattern").matches(java.nio.file.Paths.get(name))
-
-        /** fnmatch as Python's: '*' crosses '/'. */
-        fun fnmatch(pattern: String, s: String): Boolean {
-            val sb = StringBuilder()
-            for (ch in pattern) sb.append(when (ch) {
-                '*' -> ".*"
-                '?' -> "."
-                else -> Regex.escape(ch.toString())
-            })
-            return Regex(sb.toString()).matches(s)
-        }
-
-        fun skipped(rel: String, patterns: List<String>): Boolean {
-            val name = rel.substringAfterLast('/')
-            for (p in patterns) {
-                if (p.endsWith("/")) { if (rel.startsWith(p)) return true }
-                else if ('/' in p) { if (fnmatch(p, rel)) return true }
-                else if (fnmatch(p, name)) return true
-            }
-            return false
-        }
-
-        /** {relative path: file} of every file under DIR without skipped paths, in path order. */
-        fun walk(dir: File, patterns: List<String>): Map<String, File> {
-            val out = sortedMapOf<String, File>()
-            fun visit(d: File, rd: String) {
-                for (f in (d.listFiles() ?: emptyArray()).sortedBy { it.name }) {
-                    if (f.isDirectory) {
-                        if (!skipped("$rd${f.name}/", patterns)) visit(f, "$rd${f.name}/")
-                    } else if (!skipped(rd + f.name, patterns)) {
-                        out[rd + f.name] = f
+                "take" -> {
+                    val folder = folder(line.args[0])
+                    val there = walk(folder, emptyList())
+                    for (pattern in line.args.drop(1)) {
+                        val hit = there.filterKeys { matches(pattern, it) }
+                        if (hit.isEmpty()) errors += "${line.where}: ${folder.name} has no $pattern"
+                        for ((path, from) in hit) put(path, from, folder.name, line.where)
                     }
                 }
+                "file" -> {
+                    val (from, to) = line.args
+                    put(to, listOf(File(root, from), File(os, from)).firstOrNull { it.isFile } ?: throw IllegalArgumentException("no file $from"), from, line.where)
+                }
+                "top" -> {
+                    val folder = File(root, line.args[0])
+                    require(folder.isDirectory) { "no folder ${line.args[0]}" }
+                    for ((path, from) in walk(folder, skips)) put(path, from, line.args[0], line.where)
+                }
             }
-            visit(dir, "")
-            return out
+        } catch (e: IllegalArgumentException) { errors += "${line.where}: ${e.message}" }
+        require(errors.isEmpty()) { errors.joinToString("\n") }
+        return files
+    }
+
+    /** Where a shared module of Lumen OS lies. */
+    private fun folder(name: String): File = (listOf(File(os, "apps/core/$name")) + File(os, "vendors").listFiles().orEmpty().sorted().map { File(it, "modules/$name") })
+        .firstOrNull { it.isDirectory } ?: throw IllegalArgumentException("Lumen OS has no shared module $name")
+
+    /** What a shared module says of itself. */
+    private fun conf(folder: File): Properties {
+        val file = File(folder, "module.conf")
+        require(file.isFile) { "${folder.name} has no module.conf" }
+        val said = Properties().apply { file.reader().use { load(it) } }
+        val strange = said.stringPropertyNames() - CONF
+        require(strange.isEmpty()) { "module.conf of ${folder.name}: nobody reads $strange" }
+        require(said["name"] == folder.name) { "module.conf of ${folder.name} has the name ${said["name"]}" }
+        return said
+    }
+
+    private fun words(conf: Properties, key: String) = conf.getProperty(key, "").split(' ').filter { it.isNotEmpty() }
+
+    companion object {
+        /**
+         * What a test compiles with: a test takes any shared module of apps/core, so all that these name, what the recipes [recipes] name (the
+         * module's own, and the Store's where its sources are compiled).
+         */
+        fun testLibraries(root: File, os: File, recipes: List<File>): List<String> {
+            val all = recipes.map { Recipe(root, os, it) }
+            val shared = File(os, "apps/core").listFiles().orEmpty().sorted()
+            return (all.flatMap { it.libraries() } + all.firstOrNull()?.needed(shared).orEmpty()).distinct()
+        }
+
+        /** The words of a recipe, and how many more each of them needs. */
+        private val WORDS = mapOf("app" to 1, "module" to 1, "take" to 2, "library" to 1, "file" to 2, "top" to 1, "skip" to 1)
+        private val CONF = setOf("name", "package", "packages", "depends", "libraries", "body")
+        /** Of a shared module never in a package. */
+        private val NEVER = listOf("module.conf", "README*.md", "CONTRACT.md", "test/", "tools/", "image/", "share/")
+
+        /** `*` stands for any text, also with a `/` in it. */
+        private fun matches(pattern: String, path: String): Boolean = Regex(pattern.split('*').joinToString(".*") { Regex.escape(it) }).matches(path)
+
+        /** A folder comes with a `/` at its end. */
+        private fun skipped(path: String, patterns: List<String>): Boolean = patterns.any {
+            if (it.endsWith("/")) path.startsWith(it) else matches(it, if ('/' in it) path else path.substringAfterLast('/'))
+        }
+
+        /** Every file below [folder] that is not left out, by its path there, in the order of the paths. */
+        private fun walk(folder: File, skips: List<String>): Map<String, File> {
+            fun path(file: File) = file.relativeTo(folder).invariantSeparatorsPath
+            return folder.walkTopDown().onEnter { it == folder || !skipped(path(it) + "/", skips) }.filter { it.isFile }.associateBy(::path).filterKeys { !skipped(it, skips) }.toSortedMap()
         }
     }
 }

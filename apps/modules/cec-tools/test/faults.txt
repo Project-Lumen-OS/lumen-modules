@@ -7,13 +7,12 @@
 
 == src/org/lumen/module/cectools/CecApi.java
 cec byte 256
--if (b > 255) return null;
+- || b > 255
 cec frame 17
--if (l.isEmpty() || l.size() > 16) return null;
-+if (l.isEmpty()) return null;
+- || l.size() > 16
 cec string bytes
--if (!(v instanceof Json.Num)) return null;
-+if (v == null) return null;
+-l.get(k) instanceof Long b
++Long.valueOf(String.valueOf(l.get(k))) instanceof Long b
 cec send by get
 -if (!"POST".equals(r.method)) return WebAccess.error(405, "method_not_allowed", "POST {
 +if (false) return WebAccess.error(405, "method_not_allowed", "POST {

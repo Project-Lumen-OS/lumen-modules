@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.module.soundinfo;
 
-import java.util.Arrays;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.ToNumberPolicy;
 import java.util.List;
 import java.util.Map;
-
-import org.lumen.json.Json;
 
 /**
  * What Kodi plays, asked over its JSON-RPC (Kodi: Settings, Services, Control, "Allow remote control from applications
@@ -15,6 +17,7 @@ import org.lumen.json.Json;
  */
 final class Kodi {
     static final int PORT = 9090;
+    private static final Gson GSON = new GsonBuilder().setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE).create();
 
     /** One request and its answer (the device: a socket to 127.0.0.1:PORT; the host test: a fake). */
     interface Wire {
@@ -58,11 +61,10 @@ final class Kodi {
         }
         if (playerId < 0) return null;
         int pid = (int) playerId;
-        Object item = call("Player.GetItem", new Json.Obj().put("playerid", pid).put("properties", Arrays.asList("file")));
+        Object item = call("Player.GetItem", about(pid, "file"));
         String file = str(at(item, "result", "item", "file"));
         if (file == null || file.isEmpty()) return null;
-        Object props = call("Player.GetProperties", new Json.Obj().put("playerid", pid)
-                .put("properties", Arrays.asList("time", "speed", "currentaudiostream")));
+        Object props = call("Player.GetProperties", about(pid, "time", "speed", "currentaudiostream"));
         Object time = at(props, "result", "time");
         if (!(time instanceof Map)) return null;
         Now n = new Now();
@@ -79,19 +81,28 @@ final class Kodi {
         return n;
     }
 
-    private Object call(String method, Json.Obj params) {
-        String req = new Json.Obj().put("jsonrpc", "2.0").put("id", ++id).put("method", method).put("params", params)
-                .toString();
-        String answer = wire.call(req);
-        Object v = parse(answer);
+    private static JsonObject about(int player, String... properties) {
+        JsonObject o = new JsonObject();
+        o.addProperty("playerid", player);
+        o.add("properties", GSON.toJsonTree(properties));
+        return o;
+    }
+
+    private Object call(String method, JsonObject params) {
+        JsonObject request = new JsonObject();
+        request.addProperty("jsonrpc", "2.0");
+        request.addProperty("id", ++id);
+        request.addProperty("method", method);
+        request.add("params", params);                      // left out when there are none
+        Object v = parse(wire.call(GSON.toJson(request)));
         return v instanceof Map && ((Map<?, ?>) v).containsKey("result") ? v : null;
     }
 
-    /** The value of a JSON text, null when it is not one whole value (lumen-json refuses what it cannot read). */
+    /** The value of a JSON text, null when it is not one whole value or is nested too deep. */
     static Object parse(String text) {
         try {
-            return Json.parse(text);
-        } catch (Json.BadJson e) {
+            return GSON.fromJson(text, Object.class);
+        } catch (JsonParseException e) {
             return null;
         }
     }
@@ -107,15 +118,7 @@ final class Kodi {
         return v;
     }
 
-    /** A number as the reader keeps it (its text), or {@code fallback}. */
-    static double num(Object v, double fallback) {
-        if (!(v instanceof Json.Num)) return fallback;
-        try {
-            return Double.parseDouble(((Json.Num) v).text);
-        } catch (NumberFormatException e) {
-            return fallback;
-        }
-    }
+    static double num(Object v, double fallback) { return v instanceof Number n ? n.doubleValue() : fallback; }
 
     static String str(Object v) { return v instanceof String ? (String) v : null; }
 

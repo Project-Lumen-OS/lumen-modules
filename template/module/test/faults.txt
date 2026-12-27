@@ -21,15 +21,18 @@ row target
 +.OtherActivity
 
 == src/org/lumen/module/example/SignalLine.java
-the same line again and again
--if (line.equals(said)) return;
+the line is not said
+-note.say(line(
++line((
+the line stays
+-note.end();
 size without a signal
 -(width > 0 && height > 0 ? ", " + width + " x " + height : "")
 +", " + width + " x " + height
 
 == src/org/lumen/module/example/ExampleService.java
 line stays after the end
--link.note(SignalLine.ROW, null);
+-onEnd(rule::end);
 
 == AndroidManifest.xml
 screen unguarded

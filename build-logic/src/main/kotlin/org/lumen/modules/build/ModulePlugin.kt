@@ -6,11 +6,13 @@ import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.tasks.Classpath
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.InputFile
@@ -29,6 +31,7 @@ import org.gradle.work.DisableCachingByDefault
  *   :<id>:coreLevel  the level of Lumen Core that it needs, `min_core` of the catalog ([CoreLevels])
  *   :<id>:check      the module's own tests (lumen.tests, TestsPlugin)
  *   :<id>:mutants    whether they see what test/faults.txt breaks on purpose
+ *   :<id>:ready      all that a pull request with it is asked, and the two tables that repeat what it says are written: README.md and checks/places.txt
  * Settings: ANDROID_HOME (or ANDROID_SDK_ROOT, -Plumen.sdk), -Plumen.buildTools (36.0.0), -Plumen.platform (android-34).
  */
 class ModulePlugin : Plugin<Project> {
@@ -50,10 +53,14 @@ class ModulePlugin : Plugin<Project> {
             files.from(places.map { it.values })
             this.tree.set(File(work, "tree"))
         }
+        // each comes alone, so what a library needs while it runs has to be named too
+        val libraries = project.configurations.create("moduleLibraries") { isCanBeConsumed = false; isTransitive = false }
+        libraries.dependencies.addAllLater(project.provider { Recipe(root, lumenOs, recipe).libraries().map { project.dependencies.create(project.library(it)) } })
         val apk = project.tasks.register("moduleApk", ModuleApkTask::class.java) {
             group = "lumen"
             description = "the unsigned APK of ${project.name} (build/apks/${project.name}.apk)"
             this.tree.set(tree.flatMap { it.tree })
+            this.libraries.from(libraries)
             hiddenApi.set(File(root, "build-logic/hidden-api.txt"))
             sdk.set(sdkPath)
             buildTools.set(tools)
@@ -75,8 +82,19 @@ class ModulePlugin : Plugin<Project> {
         }
         project.tasks.named("check").configure { dependsOn(core) }
         project.pluginManager.apply(TestsPlugin::class.java)
+        project.tasks.register(READY) {
+            group = "verification"
+            description = "all that a pull request with ${project.name} is asked. Writes README.md and checks/places.txt"
+            dependsOn("assemble", "check", "mutants", ":checkModules", ":checkStore", ":checkLumenOs")
+        }
     }
+
+    companion object { const val READY = "ready" }
 }
+
+/** group:name:version of a library of gradle/libs.versions.toml. */
+internal fun Project.library(alias: String): String = rootProject.extensions.getByType(VersionCatalogsExtension::class.java).named("libs").findLibrary(alias)
+    .orElseThrow { GradleException("gradle/libs.versions.toml has no library $alias") }.get().toString()
 
 /** The files of one module package before it is built, each from where its recipe has it. */
 @DisableCachingByDefault(because = "it copies some files")
@@ -96,6 +114,8 @@ abstract class ModuleTreeTask : DefaultTask() {
 @DisableCachingByDefault(because = "the packages stay on the computer that needs them")
 abstract class ModuleApkTask : DefaultTask() {
     @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val tree: DirectoryProperty
+    /** The libraries of others whose classes the package gets. */
+    @get:Classpath abstract val libraries: ConfigurableFileCollection
     @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val hiddenApi: RegularFileProperty
     @get:Input abstract val sdk: Property<String>
     @get:Input abstract val buildTools: Property<String>
@@ -111,7 +131,7 @@ abstract class ModuleApkTask : DefaultTask() {
         if (sdk.get().isEmpty()) throw GradleException("set ANDROID_HOME to an Android SDK")
         val to = apk.get().asFile
         try {
-            ModuleApk(File(sdk.get()), buildTools.get(), platform.get(), File(jdk.get()), cache.get(), hiddenApi.get().asFile) { logger.lifecycle(it) }.build(tree.get().asFile, work.get().asFile, to)
+            ModuleApk(File(sdk.get()), buildTools.get(), platform.get(), File(jdk.get()), cache.get(), hiddenApi.get().asFile) { logger.lifecycle(it) }.build(tree.get().asFile, libraries.files.sorted(), work.get().asFile, to)
         } catch (e: IllegalStateException) {
             throw GradleException("${to.nameWithoutExtension}: ${e.message}", e)
         }

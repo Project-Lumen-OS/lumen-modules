@@ -10,8 +10,8 @@ too soon is a failure
 -k < TURNS
 +k < 0
 busy not told
--busy ? Status.Why.BUSY
-+busy ? Status.Why.WORKS
+-KEY_BUSY) ? Status.Why.BUSY
++KEY_BUSY) ? Status.Why.WORKS
 refusal not told
 -: Status.Why.REFUSED);
 +: Status.Why.WORKS);

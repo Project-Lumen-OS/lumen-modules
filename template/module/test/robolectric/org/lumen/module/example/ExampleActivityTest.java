@@ -23,19 +23,20 @@ import org.robolectric.annotation.Config;
 public final class ExampleActivityTest {
     @Before public void core() { FakeCore.install(); }
 
-    private static List<String> opened() { return Beside.texts(Robolectric.setupActivity(ExampleActivity.class)); }
+    /** The screen as soon as {@code line} is there: Core is asked on a thread beside the one that draws. */
+    private static List<String> opened(String line) throws InterruptedException { return Beside.texts(Robolectric.setupActivity(ExampleActivity.class), line); }
 
-    @Test public void itShowsWhatCoreAnswers() {
+    @Test public void itShowsWhatCoreAnswers() throws Exception {
         Bundle info = new Bundle();
         info.putString("model", "XGIMI Z9X");
         info.putString("lumen", "1.0.10");
         info.putInt("api", 9);
         FakeCore.answers("info", info);
-        assertThat(opened()).containsAtLeast("Model: XGIMI Z9X", "Lumen OS: 1.0.10", "Lumen Core API: 9").inOrder();
+        assertThat(opened("Lumen Core API: 9")).containsAtLeast("Model: XGIMI Z9X", "Lumen OS: 1.0.10", "Lumen Core API: 9").inOrder();
         assertThat(FakeCore.asked()).containsExactly("info");
     }
 
-    @Test public void withoutCoreItSaysSo() {
-        assertThat(opened()).contains("Lumen Core does not answer. Is this a Lumen OS projector and a signed module?");
+    @Test public void withoutCoreItSaysSo() throws Exception {
+        assertThat(opened("Lumen Core does not answer. Is this a Lumen OS projector and a signed module?")).hasSize(1);
     }
 }
