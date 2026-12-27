@@ -176,8 +176,9 @@ private class Tests(private val project: Project) {
     }
 
     private fun compile(set: SourceSet, from: FileCollection) {
-        // what a shared module may call
-        for (name in listOf("gson", "qrcodegen")) library(set, library(name))
+        // what a shared module may call, as the recipes say it
+        val recipes = listOfNotNull(project.file("app.layers").takeIf { module }, File(lumenOs, "apps/store/app.layers"))
+        for (name in Recipe.testLibraries(root, lumenOs, recipes)) library(set, library(name))
         project.tasks.named(set.compileJavaTaskName, JavaCompile::class.java).configure {
             options.encoding = "UTF-8"
             options.isWarnings = false

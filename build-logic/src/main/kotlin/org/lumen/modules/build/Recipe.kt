@@ -41,6 +41,9 @@ class Recipe(private val root: File, private val os: File, private val file: Fil
     /** The libraries of others that the package gets, those of its shared modules too. */
     fun libraries(): List<String> = (all("library").map { it.args[0] } + all("module").flatMap { words(conf(folder(it.args[0])), "libraries") }).distinct()
 
+    /** The libraries that the sources of [folders], shared modules of Lumen OS, may call. Only this word of their module.conf counts here. */
+    private fun needed(folders: List<File>) = folders.map { File(it, "module.conf") }.filter { it.isFile }.flatMap { file -> words(Properties().apply { file.reader().use { load(it) } }, "libraries") }
+
     /** {path in the APK tree: source file}. */
     fun assemble(): Map<String, File> {
         val errors = ArrayList<String>()
@@ -100,23 +103,33 @@ class Recipe(private val root: File, private val os: File, private val file: Fil
 
     private fun words(conf: Properties, key: String) = conf.getProperty(key, "").split(' ').filter { it.isNotEmpty() }
 
-    private companion object {
+    companion object {
+        /**
+         * What a test compiles with: a test takes any shared module of apps/core, so all that these name, what the recipes [recipes] name (the
+         * module's own, and the Store's where its sources are compiled).
+         */
+        fun testLibraries(root: File, os: File, recipes: List<File>): List<String> {
+            val all = recipes.map { Recipe(root, os, it) }
+            val shared = File(os, "apps/core").listFiles().orEmpty().sorted()
+            return (all.flatMap { it.libraries() } + all.firstOrNull()?.needed(shared).orEmpty()).distinct()
+        }
+
         /** The words of a recipe, and how many more each of them needs. */
-        val WORDS = mapOf("app" to 1, "module" to 1, "take" to 2, "library" to 1, "file" to 2, "top" to 1, "skip" to 1)
-        val CONF = setOf("name", "package", "packages", "depends", "libraries", "body")
+        private val WORDS = mapOf("app" to 1, "module" to 1, "take" to 2, "library" to 1, "file" to 2, "top" to 1, "skip" to 1)
+        private val CONF = setOf("name", "package", "packages", "depends", "libraries", "body")
         /** Of a shared module never in a package. */
-        val NEVER = listOf("module.conf", "README*.md", "CONTRACT.md", "test/", "tools/", "image/", "share/")
+        private val NEVER = listOf("module.conf", "README*.md", "CONTRACT.md", "test/", "tools/", "image/", "share/")
 
         /** `*` stands for any text, also with a `/` in it. */
-        fun matches(pattern: String, path: String): Boolean = Regex(pattern.split('*').joinToString(".*") { Regex.escape(it) }).matches(path)
+        private fun matches(pattern: String, path: String): Boolean = Regex(pattern.split('*').joinToString(".*") { Regex.escape(it) }).matches(path)
 
         /** A folder comes with a `/` at its end. */
-        fun skipped(path: String, patterns: List<String>): Boolean = patterns.any {
+        private fun skipped(path: String, patterns: List<String>): Boolean = patterns.any {
             if (it.endsWith("/")) path.startsWith(it) else matches(it, if ('/' in it) path else path.substringAfterLast('/'))
         }
 
         /** Every file below [folder] that is not left out, by its path there, in the order of the paths. */
-        fun walk(folder: File, skips: List<String>): Map<String, File> {
+        private fun walk(folder: File, skips: List<String>): Map<String, File> {
             fun path(file: File) = file.relativeTo(folder).invariantSeparatorsPath
             return folder.walkTopDown().onEnter { it == folder || !skipped(path(it) + "/", skips) }.filter { it.isFile }.associateBy(::path).filterKeys { !skipped(it, skips) }.toSortedMap()
         }
