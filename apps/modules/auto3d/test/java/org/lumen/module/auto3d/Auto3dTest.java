@@ -177,6 +177,22 @@ public final class Auto3dTest {
         assertTrue(u.set == Mode3d.OFF && Auto3d.T_UNSUPPORTED.equals(u.toast), "unsupported new layout: owned mode off + toast");
     }
 
+    /** Auto 3D gave its mode back and the projector still shows it: no mode of the user. Once the projector has shown another one, it is. */
+    @Test void machineModeThatDidNotGoOff() {
+        for (boolean wentOff : new boolean[] {false, true}) {
+            Auto3d a = owning(ALL, TB, Mode3d.TB);
+            assertEquals(Mode3d.OFF, a.step(new Auto3d.Obs(10000, true, false, TB, Mode3d.TB)).set, "leaving HDMI turns owned 3D off");
+            if (wentOff) at(a, 15000, Detection.UNKNOWN, Mode3d.OFF);
+            assertTrue(at(a, 20000, SBS, Mode3d.TB).none(), "the next 3D signal debounces");
+            assertEquals(wentOff ? null : Mode3d.SBS, at(a, 21600, SBS, Mode3d.TB).set, "and is followed, unless the user picked a mode meanwhile");
+        }
+        Auto3d b = owning(ALL, TB, Mode3d.TB);
+        at(b, 10000, PLAIN, Mode3d.TB);
+        assertEquals(Mode3d.OFF, at(b, 13100, PLAIN, Mode3d.TB).set, "2D: off");
+        at(b, 14000, TB, Mode3d.TB);
+        assertEquals(Mode3d.TB, at(b, 15600, TB, Mode3d.TB).set, "3D again: the same mode is asked for, so that it is owned again");
+    }
+
     /** A machine that already switched {@code m} on for {@code d} (at t = 1.6 s). */
     static Auto3d owning(Set<Mode3d> modes, Detection d, Mode3d m) {
         Auto3d a = new Auto3d(modes);
@@ -192,7 +208,7 @@ public final class Auto3dTest {
     /** The projector's 3D as a family gives it to Core: its modes, a refusal while no video plays, its read-back. */
     static final class Unit implements StereoCap.Unit {
         String mode = "off";
-        boolean video = true;
+        boolean video = true, stuck;
         final List<String> sent = new ArrayList<>();
 
         @Override public List<String> modes() { return Arrays.asList("sbs", "tb", "sbs_2d", "tb_2d", "frame_packing"); }
@@ -201,6 +217,7 @@ public final class Auto3dTest {
 
         @Override public String write(String m) {
             if (!"off".equals(m) && !video) return "lumen_m_3d_no_video";
+            if ("off".equals(m) && stuck) return CoreProtocol.STEREO_VENDOR;
             sent.add(m);
             mode = m;
             return null;
@@ -358,6 +375,25 @@ public final class Auto3dTest {
         h.now[0] += 1_000;
         h.run(5_000);
         assertEquals("off", h.unit.mode, "HDMI left: off");
+    }
+
+    @Test void aRefusedOffDoesNotKeepAuto3dFromTheNextSignal() {
+        Rig h = new Rig();
+        h.structure = 6;
+        h.run(3_000);
+        h.unit.stuck = true;
+        h.port = 0;
+        h.now[0] += 1_000;
+        h.run(5_000);
+        assertEquals("tb", h.unit.mode, "HDMI left, and the projector refuses the off");
+        h.port = 1;
+        h.structure = 8;
+        h.now[0] += 1_000;
+        h.run(9_000);
+        assertEquals("sbs", h.unit.mode, "the next 3D signal has its mode");
+        h.unit.stuck = false;
+        h.core.clientGone(h.me);
+        assertEquals("off", h.unit.mode, "and it goes off with the module");
     }
 
     @Test void itsRowIsASwitchThatIsOnOnceInstalled() throws Exception {

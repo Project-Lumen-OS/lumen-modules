@@ -13,8 +13,13 @@ a mode that the projector lacks is sent
 -if (target == null || !supported.contains(target)) {
 +if (target == null) {
 the mode of the user is switched over
--if (owned == null && o.projector != null && o.projector.on()) {
+-if (owned == null && o.projector != null && o.projector.on() && o.projector != left) {
 +if (false) {
+a mode that did not go off is taken for the user's
+- && o.projector != left) {
++) {
+the mode of the user is taken for one that did not go off
+-if (o.projector != null && o.projector != left) left = null;
 no second try
 -if (!retried) {
 +if (false) {

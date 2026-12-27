@@ -21,6 +21,8 @@ import java.util.Set;
  *     the 3D mode while Auto 3D owns it, Auto 3D lets go and waits for a 2D signal before acting again.</li>
  * <li>A 3D mode the projector lacks (model data, e.g. frame packing on a model whose stock has no such mode) gives one
  *     toast and no call. A vendor refusal is retried once after {@link #RETRY_MS}, then one toast.</li>
+ * <li>The projector may refuse the off. Lumen Core asks for it again, and a 3D signal that comes before that is followed as after any
+ *     other off: what still shows is not taken for a mode of the user.</li>
  * <li>Leaving the HDMI input, turning the setting off, or losing the signal for good turns an owned 3D off.</li>
  * </ul>
  */
@@ -75,6 +77,8 @@ public final class Auto3d {
     private State state = State.IDLE;
     private Stereo candidate;
     private Mode3d owned, pending;
+    /** The mode that Auto 3D gave back last, while the projector still shows it: Core asks for the off again, and it is no choice of the user. */
+    private Mode3d left;
     private long since, lostSince = -1, plainSince = -1;
     private boolean retried;
 
@@ -91,6 +95,7 @@ public final class Auto3d {
 
     public Action step(Obs o) {
         long now = o.nowMs;
+        if (o.projector != null && o.projector != left) left = null;
         if (!o.enabled || !o.hdmiOnScreen) return release(o.projector);
         Detection d = o.det;
         if (d.source == Detection.Source.UNKNOWN) {
@@ -127,6 +132,7 @@ public final class Auto3d {
                 if (d.stereo.is3d()) { follow(d.stereo, now); return Action.NONE; }
                 if (now - since < OFF_STABLE_MS) return Action.NONE;
                 Mode3d was = owned;
+                if (was != null) left = was;
                 reset();
                 return was == null ? Action.NONE : new Action(Mode3d.OFF, T_OFF, null);
             case HOLD:
@@ -157,6 +163,7 @@ public final class Auto3d {
         state = State.HOLD;
         plainSince = -1;
         Mode3d off = owned != null ? Mode3d.OFF : null;
+        if (off != null) left = owned;
         owned = null;
         return new Action(off, T_REFUSED, refusal);
     }
@@ -166,7 +173,7 @@ public final class Auto3d {
         if (target == null || !supported.contains(target)) {
             return hold(o.det, now, T_UNSUPPORTED, candidate.name(), o.projector);
         }
-        if (owned == null && o.projector != null && o.projector.on()) {
+        if (owned == null && o.projector != null && o.projector.on() && o.projector != left) {
             // already in a 3D mode the user (or stock memory) chose: leave it alone
             return hold(o.det, now, null, null, o.projector);
         }
@@ -201,6 +208,7 @@ public final class Auto3d {
      */
     private Action hold(Detection d, long now, String toast, String detail, Mode3d projector) {
         Mode3d off = owned != null && (projector == null || projector == owned) ? Mode3d.OFF : null;
+        if (off != null) left = owned;
         owned = null;
         state = State.HOLD;
         plainSince = d.stereo.is3d() ? -1 : now;
@@ -214,6 +222,7 @@ public final class Auto3d {
         // OFF is never refused by the vendor and harmless when already off; skip it only when the read-back proves
         // someone else already changed the mode
         if (projector != null && projector != was) return Action.NONE;
+        left = was;
         return new Action(Mode3d.OFF, T_OFF, null);
     }
 
