@@ -77,8 +77,9 @@ final class CoreLink implements Guard.Core {
         a.putLong("after", after);
         Bundle b = call("frames.stats", a);
         if (b == null || !b.containsKey("seq") || !b.containsKey("peak")) return null;
-        return new Guard.Frame(b.getInt("mean", 0), b.getInt("peak", 0), b.getInt("white", 0), b.getInt("area", 0),
-                b.getLong("seq", b.getInt("seq", 0)), b.getInt("age_ms", 0));
+        // a long, and an int from an old Core: to ask for the wrong one writes a page into the log, and there are twenty frames a second
+        long seq = b.get("seq") instanceof Number n ? n.longValue() : 0;
+        return new Guard.Frame(b.getInt("mean", 0), b.getInt("peak", 0), b.getInt("white", 0), b.getInt("area", 0), seq, b.getInt("age_ms", 0));
     }
 
     /**
