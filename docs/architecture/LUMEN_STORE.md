@@ -46,7 +46,7 @@ Core keeps the values of the rows. A module reads them with `rows.value` and hea
 | `rows`, `sha256`, `size`, `signer` | the package |
 | `art` | `store/art.png` |
 
-A version of before stays in the catalog for the images whose own Core is too old for the new one, so nobody loses what he can have.
+A version of before stays in the catalog for the images whose own Core is too old for the new one, so nobody loses what he can have. The same holds for Lumen Core itself: an image that cannot take the new one keeps the one before.
 
 The Store reads the catalog strictly: one unknown key or one wrong value, and it keeps the one that it has. So `storeDraft` gives both files to the classes of the Store itself, and writes down what each image would show (`build/store/OFFERS.tsv`).
 
@@ -64,11 +64,16 @@ If there is no such Core yet, the module waits: first Core gets the new level in
 
 ## From a merged change to the projectors
 
-1. In lumen-os: `./gradlew :release:storeImages -Pto=/tmp/images.tsv` (it needs the release tags, `git fetch --tags`).
-2. Here, on the merged commit: `./gradlew assemble storeDraft -Pimages=/tmp/images.tsv`. Without `-Pmodules` it takes every module whose version is higher than the one of the catalog. `build/store` has the unsigned packages, and `CHANGES.md` says what is different. The same commit gives the same bytes, so the packages can be compared with those of the check on GitHub.
-3. Sign the packages with the module key, on the computer for signing.
-4. `./gradlew assemble storeDraft -Pimages=/tmp/images.tsv -Ppackages=<the signed ones>`: the two catalogs with the real sums. It refuses a package that is not the one of this commit or has another signature.
-5. Sign the two catalogs and put them on the server of the Store with the new packages and pictures, the catalogs last.
-6. `build/store/published.tsv` goes into lumen-os as `apps/core/lumen-module-api/published.tsv`. From then on no change of Core there can take away what these packages ask for.
+The owner presses one button, `release` of lumen-os with the kind `store` ([CI.md](https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/CI.md#the-store)): which entries go out, and to which projectors. That is his approval, and nobody signs or uploads anything by hand.
 
-The owner starts it, and steps 3 and 5 are his. No key is in this repository or on GitHub.
+1. The merged commit of this repository stands in `tools/release/store.toml` of lumen-os, with the name of the module. The button takes nothing else.
+2. A computer of the project builds the packages here, and `./gradlew :<id>:assemble storeDraft` makes the next catalogs out of the live ones. `-Pmodels` names the projectors of the button: every other one keeps its rows as they are, and it stops if one of them could not have the module now. `-Pcore` brings a new Lumen Core for them, which comes only into `store/v4`. `CHANGES.md` says what is different, `OFFERS.tsv` what each image is offered.
+3. The computer with the keys signs the packages, and then the catalogs with their sums. It reads the catalogs that are live by itself, and refuses one that has lost an entry or has changed one that nobody has named.
+4. The packages and the signed catalogs go on the release `store` of lumen-os. The server of the Store looks there every few minutes, checks the signature, the serial and each package, and takes the catalogs last.
+5. The rows for `apps/core/lumen-module-api/published.tsv` come into lumen-os with the pull request that the button prepares. From then on no change of Core there can take away what these packages ask for.
+
+**The way back** is the same button with the version `back`: the entries are for these projectors as they were before their present version, in catalogs with a higher serial. Whoever has installed the module or Core keeps it, because Android takes no older one.
+
+To see the next catalogs without the button: `./gradlew :release:storeImages -Pto=/tmp/images.tsv` in lumen-os (it needs the release tags, `git fetch --tags`), and here `./gradlew assemble storeDraft -Pimages=/tmp/images.tsv -PlumenOs=<that checkout>`. Nothing is signed and nothing is sent.
+
+No key is in this repository or on GitHub.
