@@ -1,0 +1,9 @@
+# Cooling fan (apps/modules/fan): the module's own row (grammar: apps/core/lumen-module-api ModuleRows). Auto and the steps 1 to 10 are what
+# the hidden page of the stock settings app has, no more and no less. The module runs on Auto too, for the projector may have a step from
+# before (that page, an earlier Lumen), and then the row has to say so. It puts the row back to Auto when the projector has gone back to
+# it. The user may put the row on the quick menu or a favourite key.
+row	general	fan	choice	fan_title	auto=fan_auto	1=fan_1	2=fan_2	3=fan_3	4=fan_4	5=fan_5	6=fan_6	7=fan_7	8=fan_8	9=fan_9	10=fan_10
+summary	fan	fan_about
+default	fan	auto
+pin	fan	quick	keys
+run	fan

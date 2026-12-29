@@ -1,0 +1,24 @@
+{
+  "tagline": {
+    "en": "The speed of the cooling fan: Auto or a fixed step from 1 to 10.",
+    "ru": "Скорость вентилятора охлаждения: «Авто» или ступень от 1 до 10."
+  },
+  "features": {
+    "en": [
+      "The same steps that XGIMI has on a hidden page of its own settings. A step chosen there before shows up in the row.",
+      "Its row stands in General, Advanced settings, after High altitude mode. It can also go on the quick menu or a remote key.",
+      "A step is a fixed speed: a higher one is louder and cools more. In a warm room a low step can cool less than Auto, and in the Performance picture mode every step below 10 can. High altitude mode does not speed the fan up while a step is set.",
+      "When it gets too warm, the projector goes back to Auto by itself, and the row shows it.",
+      "Turn the module off or remove it, and the fan is on Auto.",
+      "Lumen OS Live: a restart gives Auto back to the XGIMI system. After a power cut the step stays there: start Lumen OS Live again and choose Auto."
+    ],
+    "ru": [
+      "Те же ступени, что у XGIMI на скрытой странице настроек. Ступень, выбранную там раньше, строка покажет.",
+      "Строка в разделе «Общие», «Расширенные настройки», после режима большой высоты. Её можно вынести в быстрое меню или на кнопку пульта.",
+      "Ступень задаёт постоянную скорость: чем она выше, тем громче и прохладнее. В тёплой комнате низкая может охлаждать слабее, чем «Авто», а в режиме изображения «Производительность» любая ниже 10. Режим большой высоты не ускоряет вентилятор, пока выбрана ступень.",
+      "Если проектор слишком нагреется, он сам вернёт «Авто», и строка это покажет.",
+      "Выключите или удалите модуль, и вентилятор снова на «Авто».",
+      "Lumen OS Live: при перезагрузке в системе XGIMI снова «Авто». Если пропало питание, ступень там останется: запустите Lumen OS Live ещё раз и выберите «Авто»."
+    ]
+  }
+}

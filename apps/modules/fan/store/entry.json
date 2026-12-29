@@ -1,0 +1,20 @@
+{
+  "category": "system",
+  "icon": "sensors",
+  "level": "optional",
+  "models": [
+    "g0100",
+    "g0111",
+    "h0061",
+    "h0062",
+    "h0063"
+  ],
+  "name": {
+    "en": "Cooling fan (beta)",
+    "ru": "Вентилятор охлаждения (beta)"
+  },
+  "summary": {
+    "en": "Sets the cooling fan as the hidden page of XGIMI's own settings does: Auto or a fixed step from 1 to 10. A low step can cool less than Auto, above all in a warm room and in the Performance picture mode. When it gets too warm, the projector goes back to Auto by itself. Works on XGIMI v1.3.38, on the X50 also on v1.2.54 and v1.2.64. After you remove it the fan is on Auto.",
+    "ru": "Управляет вентилятором, как скрытая страница настроек XGIMI: «Авто» или ступень от 1 до 10. Низкая ступень может охлаждать слабее, чем «Авто», особенно в тёплой комнате и в режиме изображения «Производительность». Если проектор слишком нагреется, он сам вернёт «Авто». Работает на прошивке XGIMI v1.3.38, на X50 ещё на v1.2.54 и v1.2.64. После удаления стоит «Авто»."
+  }
+}

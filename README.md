@@ -19,6 +19,7 @@ The last column is the oldest level of Lumen Core that has what the module asks 
 | [`dv-input`](apps/modules/dv-input) | Dolby Vision on or off for each HDMI input, and its black level (level 11) | 11 |
 | [`dynamic-light`](apps/modules/dynamic-light) | Dynamic laser: the light follows the picture | 13 |
 | [`edid-info`](apps/modules/edid-info) | EDID info: HDMI Edid Center by Avalones on a page of the projector, read only, for testers | 8 |
+| [`fan`](apps/modules/fan) | Cooling fan: Auto or a step from 1 to 10 for the fans of the X50 and the TITAN Noir, as the hidden page of their stock settings has it | 17 |
 | [`lumen-hdr`](apps/modules/lumen-hdr) | Lumen HDR: a tone curve of our own for HDR10. Its kernel module is GPL-2.0 | 15 |
 | [`mcpcm`](apps/modules/mcpcm) | Multichannel audio from HDMI: 5.1 or 7.1 PCM for an eARC receiver | 4 |
 | [`modes3d`](apps/modules/modes3d) | 3D: the 3D modes of a projector whose own menu hides them | 6 |
