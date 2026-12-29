@@ -52,14 +52,16 @@ class StorePlugin : Plugin<Project> {
         }
         project.tasks.register("storeDraft", StoreDraft::class.java) {
             group = "lumen"
-            description = "the next catalogs of the Store in build/store, not signed: -Pimages=FILE [-Plive=DIR] [-Pmodules=a,b] [-Ppackages=DIR] [-Pserial=V4,V3]"
-            dependsOn(modules.map { ":$it:coreLevel" })
+            description = "the next catalogs of the Store in build/store, not signed: -Pimages=FILE [-Plive=DIR] [-Pmodules=a,b] [-Ppackages=DIR] [-Pserial=V4,V3] [-Pmodels=a,b] [-Pcore=DIR | -Pback=a,b -Pbefore=DIR]"
+            // The way back takes what was signed before, so nothing is built for it.
+            val asked = word("modules").orNull?.split(',')?.map { it.trim() }?.filter { it in modules }
+            if (!word("back").isPresent) dependsOn((asked ?: modules).map { ":$it:coreLevel" })
             this.modules.set(modules)
             root.set(project.rootDir)
             lumenOs.set(LumenOs.of(project))
             val store = project.provider { Recipe(project.rootDir, LumenOs.of(project), File(LumenOs.of(project), "apps/store/app.layers")).libraries() }
             libraries.from(store.map { names -> project.configurations.detachedConfiguration(*names.map { project.dependencies.create(project.library(it)) }.toTypedArray()) })
-            for ((property, name) in listOf(images to "images", live to "live", only to "modules", packages to "packages", serial to "serial")) property.set(word(name))
+            for ((property, name) in listOf(images to "images", live to "live", only to "modules", packages to "packages", serial to "serial", chosen to "models", core to "core", back to "back", before to "before")) property.set(word(name))
             val sdk = word("lumen.sdk").orElse(project.providers.environmentVariable("ANDROID_HOME")).orElse(project.providers.environmentVariable("ANDROID_SDK_ROOT")).orElse("")
             apksigner.set(sdk.map { File(it, "build-tools/36.0.0/apksigner") })
         }
