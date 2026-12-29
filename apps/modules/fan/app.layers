@@ -1,0 +1,6 @@
+# Recipe of the Lumen Store module Cooling fan (apps/modules/fan): Auto or a fixed step for the fans, as the module's own menu row.
+# It talks to Lumen Core over the provider protocol of org.lumen.core (capability fan, Core API 17). Signed by the Lumen module key.
+app       LumenModuleFan
+module    lumen-module-api
+top       apps/modules/fan
+skip      build/ store/ test/ tools/ *.apk CHANGES*.md CHANGELOG.md README*.md .DS_Store app.layers

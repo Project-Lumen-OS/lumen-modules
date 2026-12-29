@@ -74,9 +74,9 @@ class StoreTest {
 
     // ------------------------------------------------------------------ who gets a version
 
-    private val images = StoreImage.read(listOf("# model version code core_api recipe core",
-        "g0111\t1.0.10-beta34\t34\t7\thost\tno", "g0111\t1.0.10-beta35\t35\t12\thost\tno", "g0111\t1.0.10-beta36\t36\t13\thost\tno", "g0111\t1.0.10-beta37\t37\t15\thost\tnext",
-        "g0168\t1.0.10-beta1\t1\t13\thost\tno", "g0082\t1.1.0-beta20\t120\t13\tcore\tyes"))
+    private val images = StoreImage.read(listOf("# model version code core_api recipe core core_code",
+        "g0111\t1.0.10-beta34\t34\t7\thost\tno\t3", "g0111\t1.0.10-beta35\t35\t12\thost\tno\t4", "g0111\t1.0.10-beta36\t36\t13\thost\tno\t4", "g0111\t1.0.10-beta37\t37\t15\thost\tnext\t6",
+        "g0168\t1.0.10-beta1\t1\t13\thost\tno\t4", "g0082\t1.1.0-beta20\t120\t13\tcore\tyes\t110"))
     private val plan = StorePlan(images, listOf(Triple("g0111", 34, 13)))
 
     @Test fun `the oldest image is the first one whose Core is new enough, or can become it`() {
@@ -99,13 +99,81 @@ class StoreTest {
         assertEquals(listOf("g0999"), plan.keeps(StoreBuild(6, 1, 4, listOf("g0999")), listOf(new)))             // a model without a table is left alone
     }
 
+    // ------------------------------------------------------------------ what the button brings beside the modules
+
+    private fun build(code: Int, os: Int, vararg models: String, signer: String = "key of ${models[0]}") = mapOf("version_code" to code, "version_name" to "0.$code", "signer" to signer, "models" to models.toList(), "min_os" to "beta$os", "min_os_code" to os, "core_api" to 13)
+    private fun entry(id: String, kind: String, vararg builds: Map<String, Any?>) = mapOf("id" to id, "package" to "org.$id", "kind" to kind, "builds" to builds.toList())
+    private fun core(folder: Path, code: Int, vararg models: String): List<CoreBuild> {
+        val place = folder.toFile()
+        File(place, "changes.json").writeText("{\"core-host\": {\"en\": \"A.\", \"ru\": \"B.\"}}")
+        for (model in models) File(place, "$model.apk").writeText("core of $model")
+        File(place, "core.tsv").writeText("# a comment\n" + models.joinToString("") { "core-host\torg.core-host\t$code\t0.$code\t17\t$it\tkey of $it\ta.B c.D\t$it.apk\n" })
+        return CoreBuild.read(place)
+    }
+    /** Two models whose images from beta37 and beta28 on can take the Core of today, and what the catalog has. */
+    private val cored = StoreImage.read(listOf("g0111\t34\t34\t7\thost\tno\t3", "g0111\t36\t36\t13\thost\tno\t4", "g0111\t37\t37\t16\thost\tyes\t5", "g0111\t38\t38\t17\thost\tnext\t6", "h0061\t27\t27\t13\thost\tno\t4", "h0061\t28\t28\t16\thost\tyes\t5",
+        "h0061\t29\t29\t16\thost\tyes\t5", "h0061\t30\t30\t17\thost\tnext\t6", "g0100\t37\t37\t16\thost\tyes\t5"))
+    private val live = listOf(entry("night", "module", build(3, 34, "g0111", "h0061", "g0100")), entry("core-host", "core", build(4, 34, "g0111"), build(4, 25, "h0061"), build(4, 34, "g0100")))
+    private fun said(entry: Map<String, Any?>) = builds(entry).map { "${it["version_code"]} ${models(it).joinToString(" ")} from ${it["min_os_code"]}" }
+
+    @Test fun `a new Lumen Core is for the chosen models alone, and the one of before stays for the images that cannot take it`(@TempDir folder: Path) {
+        val (files, report) = LinkedHashMap<String, File>() to StringBuilder()
+        val made = StoreParts.core(live, core(folder, 6, "g0111", "h0061"), cored, files, report)
+        assertEquals(listOf("6 g0111 from 37", "6 h0061 from 28", "4 g0111 from 34", "4 h0061 from 25", "4 g0100 from 34"), said(made[1]))
+        assertEquals(live[0], made[0])
+        assertEquals(builds(live[1]).toSet(), builds(made[1]).drop(2).toSet())
+        val new = builds(made[1])[0]
+        assertEquals(listOf("version_code", "version_name", "url", "sha256", "size", "signer", "models", "min_os", "min_os_code", "core_api", "permissions", "changes"), new.keys.toList())
+        assertEquals(listOf("https://api.lumen-os.net/store/v3/apk/core-host/core-host-6-g0111.apk", 17, listOf("a.B", "c.D"), "key of g0111"), listOf(new["url"], new["core_api"], new["permissions"], new["signer"]))
+        assertEquals(listOf("apk/core-host/core-host-6-g0111.apk", "apk/core-host/core-host-6-h0061.apk"), files.keys.toList())
+        assertTrue("0.4 stays for g0111 from beta34" in report, "$report")
+        // a module that needs it is planned with it
+        val cores = builds(made[1]).flatMap { build -> models(build).map { Triple(it, build["min_os_code"] as Int, build["core_api"] as Int) } }
+        assertEquals(listOf(37 to true, 28 to true, null), listOf("g0111", "h0061", "g0100").map { model -> StorePlan(cored, cores).first(model, 17)?.let { it.os.code to it.out } })
+        assertEquals(38 to false, StorePlan(cored, emptyList()).first("g0111", 17)?.let { it.os.code to it.out })
+    }
+
+    @Test fun `a Lumen Core that no projector would take is refused`(@TempDir folder: Path) {
+        fun refused(why: String, live: List<Map<String, Any?>> = this.live, images: List<StoreImage> = cored, code: Int = 6) =
+            assertTrue(why in "${assertThrows(IllegalArgumentException::class.java) { StoreParts.core(live, core(folder, code, "g0111"), images, LinkedHashMap(), StringBuilder()) }.message}", why)
+        refused("g0111 37 has 5 itself", code = 5)
+        refused("whose newest image 37 lacks what it needs", images = cored.map { if (it.os.code == 37) it.copy(takes = false) else it })
+        refused("no image of g0111 with a Lumen Core is out", images = cored.filter { it.model != "g0111" || !it.out })
+        refused("the catalog has version 6 for g0111 already", live = listOf(entry("core-host", "core", build(6, 34, "g0111"))))
+        refused("g0111 has another key in the catalog", live = listOf(entry("core-host", "core", build(4, 34, "g0111", signer = "x"))))
+        refused("the catalog has no entry core-host", live = live.take(1))
+        refused("in the catalog, not the Lumen Core", live = listOf(entry("core-host", "module", build(4, 34, "g0111"))))
+    }
+
+    @Test fun `the way back is the newest signed list that does not have the present version`(@TempDir folder: Path) {
+        val now = listOf(entry("fan", "module", build(1, 37, "g0111", "h0061")), live[0], entry("core-host", "core", build(6, 37, "g0111"), build(6, 28, "h0061"), build(4, 34, "g0111"), build(4, 25, "h0061"), build(4, 34, "g0100")))
+        // The first Store has never got the new Core, so its list is the same in both sets.
+        val first = listOf(live[0], entry("core-host", "core", build(4, 34, "g0111"), build(4, 25, "h0061")))
+        fun list(serial: Int, modules: List<Map<String, Any?>>) = listOf("v3" to first, "v4" to modules).forEach { (name, all) -> File(folder.toFile(), "$name-$serial.json").writeText(CatalogJson.write(mapOf("format" to 4, "serial" to if (name == "v3") 13 else serial, "modules" to all))) }
+        fun lists(ids: List<String>, vararg models: String) = StoreParts.back(mapOf("v4" to now, "v3" to first), ids, models.toSet(), folder.toFile(), StringBuilder())
+        fun back(ids: List<String>, vararg models: String) = lists(ids, *models).getValue("v4")
+        list(105, listOf(entry("core-host", "core", build(3, 34, "g0111"))))
+        list(106, live)
+        list(110, now)
+        val both = back(listOf("core-host", "fan"), "h0061", "g0111")
+        assertEquals(CatalogJson.write(live), CatalogJson.write(both))
+        assertEquals(CatalogJson.write(first), CatalogJson.write(lists(listOf("fan", "core-host"), "g0111", "h0061").getValue("v3")))
+        // for one projector alone the others keep theirs
+        assertEquals(listOf("1 h0061 from 37"), said(back(listOf("fan"), "g0111")[0]))
+        assertEquals(listOf("6 h0061 from 28", "4 g0111 from 34", "4 h0061 from 25", "4 g0100 from 34"), said(back(listOf("core-host"), "g0111")[2]))
+        fun refused(why: String, vararg ids: String) = assertTrue(why in "${assertThrows(IllegalArgumentException::class.java) { back(ids.toList(), "g0111") }.message}", why)
+        refused("other is not in the catalog", "other")
+        for (serial in listOf(105, 106)) File(folder.toFile(), "v4-$serial.json").delete()
+        refused("every signed list that is there has version 1 already", "fan")
+    }
+
     // ------------------------------------------------------------------ what a module says of itself
 
-    private fun entry(edit: (String) -> String) = StoreEntry("x", JsonSlurper().parseText(edit(File(root, "template/module/${StoreEntry.FILE}").readText())) as Map<*, *>)
-    private fun refused(why: String, edit: (String) -> String) = assertTrue(why in "${assertThrows(IllegalArgumentException::class.java) { entry(edit) }.message}")
+    private fun entryOf(edit: (String) -> String) = StoreEntry("x", JsonSlurper().parseText(edit(File(root, "template/module/${StoreEntry.FILE}").readText())) as Map<*, *>)
+    private fun refused(why: String, edit: (String) -> String) = assertTrue(why in "${assertThrows(IllegalArgumentException::class.java) { entryOf(edit) }.message}")
 
     @Test fun `what the Store or its reader would trip over is said before`() {
-        assertEquals("system", entry { it }.category)
+        assertEquals("system", entryOf { it }.category)
         refused("category") { it.replace("\"system\"", "\"apps\"") }
         refused("icon") { it.replace("\"info\"", "\"In Fo\"") }
         refused("English and Russian") { it.replace("\"ru\"", "\"uk\"") }

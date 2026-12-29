@@ -4,8 +4,6 @@ package org.lumen.modules.build
 import groovy.json.JsonSlurper
 import java.io.File
 import java.net.URI
-import java.security.MessageDigest
-import java.util.HexFormat
 import java.util.zip.ZipFile
 import org.gradle.api.GradleException
 import org.gradle.api.provider.ListProperty
@@ -17,18 +15,21 @@ import org.gradle.work.DisableCachingByDefault
 /** A Lumen OS as the catalog names it: `min_os` and its number. */
 internal data class Os(val version: String, val code: Int)
 
-/** One image that is out, a row of ./gradlew :release:storeImages of lumen-os: the Lumen Core that it has itself. [out] is false for the one that comes next. */
-internal data class StoreImage(val model: String, val os: Os, val coreApi: Int, val recipe: String, val out: Boolean) {
+/**
+ * One image that is out, a row of ./gradlew :release:storeImages of lumen-os: the level and the version code of the Lumen Core that it has itself, and whether it [takes] the one of today
+ * through the Store. [out] is false for the one that comes next.
+ */
+internal data class StoreImage(val model: String, val os: Os, val coreApi: Int, val recipe: String, val out: Boolean, val takes: Boolean = false, val coreCode: Int = 0) {
     companion object {
         fun read(lines: List<String>): List<StoreImage> = lines.filter { it.isNotBlank() && !it.startsWith("#") }.map { line ->
             val row = line.split('\t')
-            require(row.size == 6) { "the table of the images: $line" }
-            StoreImage(row[0], Os(row[1], row[2].toInt()), row[3].toInt(), row[4], row[5] != "next")
+            require(row.size == 7 && row[5] in setOf("yes", "no", "next")) { "the table of the images: $line" }
+            StoreImage(row[0], Os(row[1], row[2].toInt()), row[3].toInt(), row[4], row[5] != "next", row[5] == "yes", row[6].toInt())
         }
     }
 }
 
-/** A version of a module as the catalog has or gets it, as far as it decides who sees it. */
+/** A version of a module, or of Lumen Core, as the catalog has or gets it, as far as it decides who sees it. */
 internal data class StoreBuild(val code: Int, val minOs: Int, val minCore: Int, val models: List<String>)
 
 /**
@@ -65,6 +66,15 @@ internal class StorePlan(private val images: List<StoreImage>, private val cores
     }
 
     private fun fits(build: StoreBuild, image: StoreImage) = image.os.code >= build.minOs && image.coreApi >= build.minCore
+
+    /** The oldest image of the model from which on every one that is out can take this [core]. */
+    fun since(core: CoreBuild): StoreImage {
+        val out = byModel[core.model].orEmpty().filter { it.out }
+        val last = requireNotNull(out.lastOrNull()) { "${core.id}: no image of ${core.model} with a Lumen Core is out" }
+        require(last.coreCode < core.code) { "${core.id}: Lumen Core ${core.version} has the version code ${core.code}, and ${core.model} ${last.os.version} has ${last.coreCode} itself. The Store offers only a higher one" }
+        require(last.takes) { "${core.id}: Lumen Core ${core.version} cannot go to ${core.model}, whose newest image ${last.os.version} lacks what it needs" }
+        return out.takeLastWhile { it.takes }.first()
+    }
 }
 
 /**
@@ -74,6 +84,11 @@ internal class StorePlan(private val images: List<StoreImage>, private val cores
  *   -Pmodules=a,b     only these. Without it every module whose version is higher than the one of the catalog, or that is new there
  *   -Ppackages=DIR    the signed packages, <id>/<id>-<versionCode>.apk. Without it the packages of this build stand in for them, and the result is a draft
  *   -Pserial=V4,V3    the serials, else one more than the live ones
+ * The button of lumen-os says more ([StoreParts]):
+ *   -Pmodels=a,b      only these projectors get something, every other one keeps its rows as they are. Each of them has to get it now: it stops if no image of it that is out can have the module
+ *   -Pcore=DIR        a new Lumen Core for some of them. It comes before the modules, which may need it, and only into v4: the first Store reads v3 and installed a Core without asking
+ *   -Pback=a,b        in place of all that: these entries as they were before their present version, out of the signed lists in -Pbefore=DIR
+ * A catalog in which nothing changes keeps its bytes and its serial.
  * build/store then has v3/catalog.json and v4/catalog.json, the packages and pictures that are new, CHANGES.md with the difference, OFFERS.tsv: what the Store shows on each image, and
  * published.tsv, which goes into lumen-os when they are out ([Published]).
  */
@@ -85,6 +100,10 @@ abstract class StoreDraft : LumenOsTask() {
     @get:Internal abstract val only: Property<String>
     @get:Internal abstract val packages: Property<String>
     @get:Internal abstract val serial: Property<String>
+    @get:Internal abstract val chosen: Property<String>
+    @get:Internal abstract val core: Property<String>
+    @get:Internal abstract val back: Property<String>
+    @get:Internal abstract val before: Property<String>
     @get:Internal abstract val apksigner: Property<File>
 
     /** One module of this tree and what the catalog gets of it. */
@@ -117,66 +136,93 @@ abstract class StoreDraft : LumenOsTask() {
     fun draft() {
         val out = File(root.get(), "build/store").apply { deleteRecursively(); mkdirs() }
         val table = StoreImage.read(root.get().resolve(images.orNull ?: throw GradleException("-Pimages=FILE: ./gradlew :release:storeImages -Pto=FILE of lumen-os writes it")).readLines())
-        val now = listOf("v4", "v3").associateWith { JsonSlurper().parseText(liveText(it)) as Map<*, *> }
+        val texts = listOf("v4", "v3").associateWith(::liveText)
+        val now = texts.mapValues { JsonSlurper().parseText(it.value) as Map<*, *> }
         val serials = serial.orNull?.split(',')?.map { it.trim().toInt() } ?: now.values.map { (it["serial"] as Int) + 1 }
         require(serials.size == 2 && serials[0] > serials[1]) { "the serial of v4 is above the one of v3, not $serials" }
-        val old = codes(now.getValue("v4"))
-        val asked = only.orNull?.split(',')?.map { it.trim() }
-        val new = (asked ?: modules.get().filter { StoreEntry.of(File(root.get(), "apps/modules/$it")) != null }).map(::New)
-            .filter { module -> (module.code > (old[module.id] ?: 0)).also { if (!it && asked != null) throw GradleException("${module.id}: the catalog has version ${old[module.id]} already, and the manifest says ${module.code}") } }
-        if (new.isEmpty()) { logger.lifecycle("Every module is in the catalog as it is here."); return }
+        val press = words(chosen)?.toSet()
         val files = LinkedHashMap<String, File>()
         val report = StringBuilder()
+        val gone = words(back)
+        val new: List<New>
+        val changed: Map<String, List<Map<String, Any?>>>
+        if (gone != null) {
+            new = emptyList()
+            val folder = root.get().resolve(before.orNull ?: throw GradleException("-Pbefore=DIR: the signed sets of before, v4-<serial>.json and v3-<serial>.json, both with the serial of v4"))
+            changed = StoreParts.back(now.mapValues { entries(it.value) }, gone, requireNotNull(press) { "-Pback needs -Pmodels" }, folder, report)
+        } else {
+            val cores = core.orNull?.let { CoreBuild.read(root.get().resolve(it)) }.orEmpty()
+            require(cores.all { press != null && it.model in press }) { "-Pcore has a Lumen Core of a projector that -Pmodels does not name" }
+            val old = codes(now.getValue("v4"), press)
+            val asked = words(only)
+            new = (asked ?: modules.get().filter { StoreEntry.of(File(root.get(), "apps/modules/$it")) != null }).map(::New)
+                .filter { module -> (module.code > (old[module.id] ?: 0)).also { if (!it && asked != null) throw GradleException("${module.id}: the catalog has version ${old[module.id]} already, and the manifest says ${module.code}") } }
+            changed = now.mapValues { (name, catalog) ->
+                val first = name == "v4"
+                val started = if (first) StoreParts.core(entries(catalog), cores, table, files, report) else entries(catalog)
+                modules(started, new, table, press, strict = first, files, if (first) report else null)
+            }
+        }
+        val same = changed.filter { (name, all) -> CatalogJson.write(all) == CatalogJson.write(entries(now.getValue(name))) }.keys
+        if (same.size == now.size) { logger.lifecycle("Every module is in the catalog as it is here."); return }
         now.entries.forEachIndexed { k, (name, catalog) ->
-            val changed = catalog(catalog, serials[k], new, table, files, if (name == "v4") report else null)
-            File(out, "$name/catalog.json").apply { parentFile.mkdirs() }.writeText(CatalogJson.write(changed))
+            val next = catalog.entries.associate { (key, value) -> "$key" to if (key == "serial") serials[k] else if (key == "modules") changed.getValue(name) else value }
+            File(out, "$name/catalog.json").apply { parentFile.mkdirs() }.writeText(if (name in same) texts.getValue(name) else CatalogJson.write(next))
         }
         for ((name, from) in files) from.copyTo(File(out, name))
-        val head = if (packages.orNull != null) "The packages are signed. The two catalogs still need their signatures.\n"
-            else "DRAFT. The packages are not signed: their sha256 and size change with the signature. Run it again with -Ppackages=<the signed ones>.\n"
-        File(out, "CHANGES.md").writeText("# The next catalogs of Lumen Store\n\n$head\nv4: serial ${now.getValue("v4")["serial"]} to ${serials[0]}. v3: serial ${now.getValue("v3")["serial"]} to ${serials[1]}.\n$report")
+        val head = if (gone != null) "The two catalogs still need their signatures.\n"
+            else if (packages.orNull != null) "The packages are signed. The two catalogs still need their signatures.\n"
+            else "DRAFT. The packages are not signed: their sha256 and size change with the signature.\n"
+        fun serial(name: String, to: Int) = "$name: serial ${now.getValue(name)["serial"]}" + if (name in same) " stays, nothing in it changes" else " to $to"
+        File(out, "CHANGES.md").writeText("# The next catalogs of Lumen Store\n\n$head\n${serial("v4", serials[0])}. ${serial("v3", serials[1])}.\n$report")
         val api = lumenOs.get()
-        val said = new.map { Published.row(it.id, it.version, File(root.get(), "build/modules/${it.id}/apk/classes.jar"), File(api, CoreLevelTask.LEVELS).readLines(), File(api, Published.PROTOCOL).readText()) }
-        File(out, "published.tsv").writeText(Published.with(File(api, Published.FILE).takeIf { it.isFile }?.readLines().orEmpty(), said).joinToString("") { "$it\n" })
+        if (new.isNotEmpty()) {
+            val said = new.map { Published.row(it.id, it.version, File(root.get(), "build/modules/${it.id}/apk/classes.jar"), File(api, CoreLevelTask.LEVELS).readLines(), File(api, Published.PROTOCOL).readText()) }
+            File(out, "published.tsv").writeText(Published.with(File(api, Published.FILE).takeIf { it.isFile }?.readLines().orEmpty(), said).joinToString("") { "$it\n" })
+        }
         // the Store's own classes read it, and say what each projector sees
-        val images = File(temporaryDir, "images.tsv").apply { writeText(table.joinToString("") { "${it.model}\t${it.os.version}\t${it.os.code}\t${it.coreApi}\n" }) }
+        val images = File(temporaryDir, "images.tsv").apply { writeText(table.joinToString("") { "${it.model}\t${it.os.version}\t${it.os.code}\t${it.coreApi}\t${it.coreCode}\n" }) }
         ask(listOf("Offers"), listOf(File(lumenOs.get(), "apps/store/src/org/lumen/store/Catalog.java")), "org.lumen.store.Offers", SIGNER, images.path, File(out, "OFFERS.tsv").path,
             File(out, "v4/catalog.json").path, File(out, "v3/catalog.json").path)
-        logger.lifecycle("$out: ${new.joinToString { "${it.id} ${it.version}" }}. Nothing is signed, nothing is sent.")
+        logger.lifecycle("$out: ${(gone.orEmpty() + new.map { "${it.id} ${it.version}" }).joinToString()}. Nothing is signed, nothing is sent.")
     }
+
+    /** The words of a property with commas between them, null without it. An empty one has none. */
+    private fun words(property: Property<String>): List<String>? = property.orNull?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
 
     private fun liveText(name: String): String = live.orNull?.let { root.get().resolve(it).resolve("$name.json").readText() }
         ?: URI("$SERVER/$name/catalog.json").toURL().openConnection().apply { connectTimeout = 20_000; readTimeout = 60_000 }.getInputStream().use { it.readBytes().decodeToString() }
 
-    @Suppress("UNCHECKED_CAST")
-    private fun entries(catalog: Map<*, *>) = catalog["modules"] as List<Map<String, Any?>>
+    /** The highest version of each entry, among the builds for the [chosen] models if somebody has named some. */
+    private fun codes(catalog: Map<*, *>, chosen: Set<String>?): Map<String, Int> =
+        entries(catalog).associate { entry -> "${entry["id"]}" to (builds(entry).filter { build -> chosen == null || models(build).any { it in chosen } }.maxOfOrNull { it["version_code"] as Int } ?: 0) }
 
-    @Suppress("UNCHECKED_CAST")
-    private fun builds(entry: Map<String, Any?>) = entry["builds"] as List<Map<String, Any?>>
-
-    @Suppress("UNCHECKED_CAST")
-    private fun models(build: Map<String, Any?>) = build["models"] as List<String>
-
-    private fun codes(catalog: Map<*, *>): Map<String, Int> = entries(catalog).associate { entry -> "${entry["id"]}" to (builds(entry).maxOfOrNull { it["version_code"] as Int } ?: 0) }
-
-    private fun catalog(live: Map<*, *>, serial: Int, new: List<New>, table: List<StoreImage>, files: MutableMap<String, File>, report: StringBuilder?): Map<String, Any?> {
-        val cores = entries(live).filter { it["kind"] == "core" }.flatMap(::builds).flatMap { build -> models(build).map { Triple(it, build["min_os_code"] as Int, build["core_api"] as Int) } }
+    /** The entries [live] with the [new] versions, planned with the Lumen Cores that are among them. [strict]: each of the models that were [chosen] has to get it now. */
+    private fun modules(live: List<Map<String, Any?>>, new: List<New>, table: List<StoreImage>, chosen: Set<String>?, strict: Boolean, files: MutableMap<String, File>, report: StringBuilder?): List<Map<String, Any?>> {
+        val cores = live.filter { it["kind"] == "core" }.flatMap(::builds).flatMap { build -> models(build).map { Triple(it, build["min_os_code"] as Int, build["core_api"] as Int) } }
         val plan = StorePlan(table, cores)
-        val all = entries(live).toMutableList()
+        val all = live.toMutableList()
         for (module in new) {
             val at = all.indexOfFirst { it["id"] == module.id }
-            val entry = entry(module, all.getOrNull(at), plan, files, report)
+            val entry = entry(module, all.getOrNull(at), plan, chosen, strict, files, report) ?: continue
             // a new module stands behind the last one, before the apps
             if (at >= 0) all[at] = entry else all.add(all.indexOfLast { it["kind"] == "module" } + 1, entry)
         }
-        return live.entries.associate { (key, value) -> "$key" to if (key == "serial") serial else if (key == "modules") all else value }
+        return all
     }
 
-    private fun entry(module: New, before: Map<String, Any?>?, plan: StorePlan, files: MutableMap<String, File>, report: StringBuilder?): Map<String, Any?> {
+    /** The entry with the new version, null if none of the [chosen] models can have it from this catalog. */
+    private fun entry(module: New, before: Map<String, Any?>?, plan: StorePlan, chosen: Set<String>?, strict: Boolean, files: MutableMap<String, File>, report: StringBuilder?): Map<String, Any?>? {
         val id = module.id
         val said = module.entry
         val need = module.core.level
-        val named = plan.models(said.models)
+        val named = plan.models(said.models).let { all ->
+            if (chosen == null) return@let all
+            val (now, later) = all.filter { it in chosen }.partition { plan.first(it, need)?.out == true }
+            // The images that come next read v4, so what no image can have yet is of no use in v3.
+            if (strict) require(later.isEmpty() && now.isNotEmpty()) { "$id needs Lumen Core $need (${module.core.why}), and no image of ${later.joinToString(" ").ifEmpty { "these models" }} that is out has it or gets it from the Store. Put the word core into the field store too" }
+            now.ifEmpty { return null }
+        }
         val first = named.associateWith { requireNotNull(plan.first(it, need)) { "$id needs Core $need, and no image of $it has it or can get it" } }
         val groups = named.groupBy { first.getValue(it).os }.toList().sortedBy { (_, models) -> named.indexOf(models.first()) }
         val name = "$id/$id-${module.code}.apk"
@@ -196,7 +242,7 @@ abstract class StoreDraft : LumenOsTask() {
         // from the newest one down: each version before this one stays for whom it still is the best
         val taken = fresh.map(::seen).toMutableList()
         val kept = before?.let(::builds).orEmpty().sortedByDescending { it["version_code"] as Int }.mapNotNull { build ->
-            val models = plan.keeps(seen(build), taken)
+            val models = plan.keeps(seen(build), taken).toSet().let { keeps -> models(build).filter { it in keeps || chosen != null && it !in chosen } }
             taken += seen(build)
             if (models.isEmpty()) null else LinkedHashMap(build).apply { put("models", models) }
         }
@@ -224,8 +270,6 @@ abstract class StoreDraft : LumenOsTask() {
         report.append("\n| language | what is new |\n|---|---|\n")
         for (language in listOf("en", "ru")) report.append("| $language | ${module.changes[language]} |\n")
     }
-
-    private fun sha256(file: File): String = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(file.readBytes()))
 
     companion object {
         const val SERVER = "https://api.lumen-os.net/store"
