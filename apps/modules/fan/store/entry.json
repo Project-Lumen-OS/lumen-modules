@@ -1,0 +1,20 @@
+{
+  "category": "system",
+  "icon": "sensors",
+  "level": "optional",
+  "models": [
+    "g0100",
+    "g0111",
+    "h0061",
+    "h0062",
+    "h0063"
+  ],
+  "name": {
+    "en": "Cooling fan (beta)",
+    "ru": "Вентилятор охлаждения (beta)"
+  },
+  "summary": {
+    "en": "Sets the cooling fan as the hidden page of XGIMI's own settings does: Auto or a fixed step from 1 to 10. A higher step is louder and cools more, a low one can cool less than Auto in a warm room. The projector's own heat protection stays on and goes back to Auto. TITAN Noir: XGIMI v1.3.38 or v1.3.44. Auto at first and after you remove it.",
+    "ru": "Управляет вентилятором, как скрытая страница настроек XGIMI: «Авто» или ступень от 1 до 10. Чем выше ступень, тем громче и прохладнее, а низкая в тёплой комнате может охлаждать слабее, чем «Авто». Защита проектора от перегрева работает и сама вернёт «Авто». TITAN Noir: прошивка XGIMI v1.3.38 или v1.3.44. Сразу после установки и после удаления стоит «Авто»."
+  }
+}

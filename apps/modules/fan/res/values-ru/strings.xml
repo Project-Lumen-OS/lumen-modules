@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="fan_title">Вентилятор охлаждения</string>
+    <string name="fan_about">Чем выше ступень, тем громче вентилятор и сильнее охлаждение, а низкая в тёплой комнате может охлаждать слабее, чем «Авто». Защита проектора от перегрева работает как обычно: если он слишком нагреется, вентилятор вернётся на «Авто».</string>
+    <string name="fan_auto">Авто</string>
+    <string name="fan_1">1</string>
+    <string name="fan_2">2</string>
+    <string name="fan_3">3</string>
+    <string name="fan_4">4</string>
+    <string name="fan_5">5</string>
+    <string name="fan_6">6</string>
+    <string name="fan_7">7</string>
+    <string name="fan_8">8</string>
+    <string name="fan_9">9</string>
+    <string name="fan_10">10</string>
+    <string name="fan_performance">В режиме производительности изображения вентилятор не настраивается</string>
+    <string name="fan_refused">Проектор не принял эту ступень</string>
+    <string name="fan_none">На этом проекторе или на его прошивке XGIMI вентилятор не настраивается</string>
+</resources>

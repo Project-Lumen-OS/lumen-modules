@@ -1,0 +1,22 @@
+{
+  "tagline": {
+    "en": "The speed of the cooling fan: Auto or a fixed step from 1 to 10.",
+    "ru": "Скорость вентилятора охлаждения: «Авто» или ступень от 1 до 10."
+  },
+  "features": {
+    "en": [
+      "The same steps that XGIMI has on a hidden page of its own settings.",
+      "Its row stands on the General page beside the high altitude mode, also on the quick menu or a remote key.",
+      "A higher step is louder and cools more. A low one can cool less than Auto in a warm room.",
+      "The projector's own heat protection stays on and goes back to Auto when it gets too warm.",
+      "Turn it off or remove it, and the fan is on Auto."
+    ],
+    "ru": [
+      "Те же ступени, что у XGIMI на скрытой странице настроек.",
+      "Строка на странице «Общие» рядом с режимом большой высоты, её можно вынести в быстрое меню или на кнопку пульта.",
+      "Чем выше ступень, тем громче и прохладнее. Низкая в тёплой комнате может охлаждать слабее, чем «Авто».",
+      "Защита проектора от перегрева работает и сама вернёт «Авто», если он слишком нагреется.",
+      "Выключите или удалите модуль, и вентилятор снова на «Авто»."
+    ]
+  }
+}

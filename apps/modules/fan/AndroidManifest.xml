@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<!--
+  Cooling fan (org.lumen.module.fan, apps/modules/fan): the fans of a projector whose own settings app lets the user choose their
+  speed on a hidden page (X50, TITAN Noir), as a row beside the high altitude mode (assets/lumen_module/rows.tsv). While a step is chosen
+  and Android is awake, Lumen Core binds the service of this module, which asks for the step (capability fan, Core API 17). Core has the
+  calls of the stock and gives Auto back when the module ends, and the heat protection of the vendor stays in charge.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lumen.module.fan"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+
+    <uses-permission android:name="org.lumen.permission.CORE" />
+
+    <!-- Lumen Core is found by its provider -->
+    <queries>
+        <provider android:authorities="org.lumen.core" />
+    </queries>
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <application
+        android:label="@string/fan_title"
+        android:allowBackup="false"
+        android:supportsRtl="true">
+        <!-- bound by Lumen Core (only this image's platform-signed apps hold MODULE_HOST) while a step is chosen -->
+        <service
+            android:name=".FanService"
+            android:exported="true"
+            android:permission="org.lumen.permission.MODULE_HOST">
+            <intent-filter>
+                <action android:name="org.lumen.module.action.RUN" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

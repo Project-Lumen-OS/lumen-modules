@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# What is broken on purpose, to ask whether the tests of this module see it: ./gradlew :fan:mutants (docs/TESTING.md).
+#   == FILE        the faults below are in this file of the module, or of this repository
+#   some words     what is wrong now
+#   -TEXT          the text that goes. It stands in the file once, and may begin and end in the middle of a line
+#   +TEXT          what comes in its place, nothing without such a line
+
+== src/org/lumen/module/fan/Fan.java
+the step is sent again and again
+-if (!row.equals(has)) set(row);
++if (true) set(row);
+nobody sees that the projector has gone back to Auto
+-else if (++steps % LOOK == 0) look();
+a dark screen is taken for Auto
+-if (now != null && !now.equals(has)) follow(now, null);
++if (!has.equals(now)) follow(now == null ? "auto" : now, null);
+a refusal is taken for the step
+-if (CorePort.done(r)) {
++if (CorePort.ok(r)) {
+no fan in Core is asked for without end
+-if (CoreProtocol.ERR_UNKNOWN_OP.equals(CorePort.s(r, CoreProtocol.KEY_ERROR))) {
++if (false) {
+Performance has no text
+-CoreProtocol.FAN_PERFORMANCE.equals(why) ? "fan_performance" : CoreProtocol.FAN_VENDOR
++CoreProtocol.FAN_VENDOR
+a step that is gone is explained with a refusal
+-CoreProtocol.FAN_VENDOR.equals(why) ? "fan_refused" : null
++"fan_refused"
+the row keeps a step that the fans do not have
+-if (core.row(ROW, CoreProtocol.FAN_AUTO.equals(now) ? AUTO : now) && why != null) notice.accept(why);
++if (why != null) notice.accept(why);
+the row does not follow a choice in the stock
+-CoreProtocol.FAN_AUTO.equals(now) ? AUTO : now
++AUTO
+
+== assets/lumen_module/rows.tsv
+on a step by default
+-default	fan	off
++default	fan	1
+never runs
+-run	fan
+a step less than the stock
+-	10=fan_10
+not for a key of the remote
+-pin	fan	quick	keys
++pin	fan	quick
+
+== assets/lumen_module/places.tsv
+at the end of the page
+-beside	fan	settings.high_altitude
++beside	fan	settings.quiet
