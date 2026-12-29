@@ -3,7 +3,7 @@ package org.lumen.module.fan;
 
 import org.lumen.moduleapi.ModuleService;
 
-/** Lumen Core binds it while the row has a step and Android is awake. The rule is {@link Fan}. At its end there is nothing to do: Core gives Auto back, or keeps the step over a sleep. */
+/** Lumen Core binds it while Android is awake. The rule is {@link Fan}. At its end there is nothing to do: Core gives Auto back, or keeps the step over a sleep. */
 public final class FanService extends ModuleService {
     @Override protected String tag() { return "LumenFan"; }
 

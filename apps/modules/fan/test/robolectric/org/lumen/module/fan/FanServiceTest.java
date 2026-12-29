@@ -24,7 +24,8 @@ public final class FanServiceTest {
 
     @Test public void theStepOfTheRowIsSetWhenCoreHasStarted() throws Exception {
         FakeCore.install();
-        for (String op : new String[] {"session.open", "session.close", "fan.set"}) FakeCore.answers(op, new Bundle());
+        for (String op : new String[] {"session.open", "session.close"}) FakeCore.answers(op, new Bundle());
+        FakeCore.answers("fan.set", value("4"));
         ServiceController<FanService> service = Robolectric.buildService(FanService.class).create();
         Beside.until(() -> FakeCore.asked().contains("rows.value fan"), FakeCore::asked);          // no answer: Core is just starting
         FakeCore.answers("rows.value", value("4"));

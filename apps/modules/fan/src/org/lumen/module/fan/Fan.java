@@ -6,20 +6,19 @@ import java.util.function.Consumer;
 
 import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.CoreProtocol;
-import org.lumen.moduleapi.ModuleRows;
 
 /**
- * The step of the row goes to Lumen Core once, when the user has chosen it, and from then on the row says what the fans have. The vendor may take the step away: when the projector gets too warm
- * it goes back to Auto by itself, and so does the row. Nobody sends the step again then but the user. Plain Java, one thread.
+ * The choice of the row goes to Lumen Core once, when the user has made it, and from then on the row says what the fans have. The vendor may take a step away: when the projector gets too warm
+ * it goes back to Auto by itself, and so does the row. Nobody sends the step again then but the user. And it may have a step that is older than this module: then the row takes it over, or the user
+ * would read Auto over a fan that does not follow the heat. Plain Java, one thread.
  */
 public final class Fan {
     /** The row that this module declares (assets/lumen_module/rows.tsv). */
     public static final String ROW = "fan";
-    /** Auto in the row: the module does not run. */
-    static final String AUTO = ModuleRows.OFF;
+    private static final String AUTO = CoreProtocol.FAN_AUTO;
     /** So soon a new choice on the row is heard. */
     public static final long PACE_MS = 1_000;
-    /** With each so many steps the projector is asked what its fans have. */
+    /** While the row has a step, the projector is asked with each so many steps what its fans have. */
     static final int LOOK = 10;
 
     private static final String INFO = CoreProtocol.CAP_FAN + "." + CoreProtocol.FAN_INFO, SET = CoreProtocol.CAP_FAN + "." + CoreProtocol.FAN_SET;
@@ -27,7 +26,7 @@ public final class Fan {
     private final CorePort core;
     /** What the user sees for a few seconds, a text of this module by its name. */
     private final Consumer<String> notice;
-    /** The step that the fans have for this module, null before Core has said so. */
+    /** What the fans have as the row says it, null before Core has confirmed that. */
     private String has;
     private int steps;
 
@@ -39,25 +38,25 @@ public final class Fan {
     /** Every {@link #PACE_MS}. */
     public void step() {
         String row = core.row(ROW);
-        if (row == null || AUTO.equals(row)) return;               // Core does not answer, or it is about to end this service and gives Auto back
+        if (row == null) return;                                   // Core does not answer
         if (!row.equals(has)) set(row);
-        else if (++steps % LOOK == 0) look();
+        else if (!AUTO.equals(row) && ++steps % LOOK == 0) look();
     }
 
-    private void set(String step) {
+    private void set(String want) {
         has = null;
-        Map<String, Object> r = core.call(SET, CoreProtocol.KEY_VALUE, step);
-        if (CorePort.done(r)) {
-            has = step;
-            return;
-        }
+        Map<String, Object> r = core.call(SET, CoreProtocol.KEY_VALUE, want);
+        boolean auto = AUTO.equals(want);
         if (CoreProtocol.ERR_UNKNOWN_OP.equals(CorePort.s(r, CoreProtocol.KEY_ERROR))) {
-            follow(CoreProtocol.FAN_AUTO, "fan_none");
+            if (!auto) follow(AUTO, "fan_none");
+            has = AUTO;
             return;
         }
         String now = CorePort.s(r, CoreProtocol.KEY_VALUE), why = CorePort.s(r, CoreProtocol.KEY_REASON);
-        if (now == null || CoreProtocol.FAN_NOT_NOW.equals(why)) return;     // the choice stays, and is sent with the next step
-        follow(now, CoreProtocol.FAN_PERFORMANCE.equals(why) ? "fan_performance" : CoreProtocol.FAN_VENDOR.equals(why) ? "fan_refused" : null);
+        if (now == null) return;                                   // the choice stays, and is sent with the next step
+        if (now.equals(want) && CorePort.done(r)) has = want;
+        else if (!CoreProtocol.FAN_NOT_NOW.equals(why)) follow(now, CoreProtocol.FAN_PERFORMANCE.equals(why) ? "fan_performance" : CoreProtocol.FAN_VENDOR.equals(why) ? "fan_refused" : null);
+        else if (auto) has = want;                                 // the projector does not take Auto yet, and Core tries on by itself
     }
 
     private void look() {
@@ -68,6 +67,6 @@ public final class Fan {
     /** The row says what the fans have {@code now}; {@code why}: what the user hears about it, null for nothing, as in the stock. */
     private void follow(String now, String why) {
         has = null;
-        if (core.row(ROW, CoreProtocol.FAN_AUTO.equals(now) ? AUTO : now) && why != null) notice.accept(why);
+        if (core.row(ROW, now) && why != null) notice.accept(why);
     }
 }

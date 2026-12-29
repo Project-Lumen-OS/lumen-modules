@@ -26,7 +26,7 @@ class FanTest {
     private static final class Unit implements FanCap.Unit {
         final List<String> sent = new ArrayList<>();
         String has = "auto", refusal;
-        boolean dark, stubborn, awake = true;
+        boolean dark, stubborn, awake = true, leaves;
 
         @Override public String read() { return dark ? null : has; }
 
@@ -38,6 +38,8 @@ class FanTest {
         }
 
         @Override public boolean awake() { return awake; }
+
+        @Override public boolean leaves() { return leaves; }
     }
 
     private static final class Disk implements FanCap.Mark {
@@ -54,7 +56,7 @@ class FanTest {
     private final Unit unit = new Unit();
     private final Disk disk = new Disk();
     private final CoreCalls.Caller module = new CoreCalls.Caller(true, false, "fan", 10050, PKG);
-    private final List<String> notices = new ArrayList<>();
+    private final List<String> notices = new ArrayList<>(), asked = new ArrayList<>();
     private ModuleRows.Row row;
     private ModuleRowValues values;
     private CoreCalls core;
@@ -80,7 +82,12 @@ class FanTest {
         serviceStarts();
     }
 
-    private void serviceStarts() { fan = new Fan((op, args) -> core.call(module, op, args), notices::add); }
+    private void serviceStarts() {
+        fan = new Fan((op, args) -> {
+            if (op.startsWith("fan.")) asked.add(op);
+            return core.call(module, op, args);
+        }, notices::add);
+    }
 
     private void picks(String step) { assertThat(values.set(PKG, row, step)).isTrue(); }
 
@@ -91,10 +98,10 @@ class FanTest {
 
     @Test void theRowHasTheStepsOfTheStockAndIsOnAutoAtFirst() {
         assertThat(row.kind).isEqualTo(ModuleRows.Kind.CHOICE);
-        assertThat(row.tokens()).containsExactly("off", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10").inOrder();
-        assertThat(row.tokens().subList(1, 11)).isEqualTo(FanCap.OPTIONS.subList(1, 11));
-        assertThat(shownInTheMenu()).isEqualTo("off");
-        assertWithMessage("it runs while a step is chosen").that(row.runs()).isTrue();
+        assertThat(row.tokens()).containsExactly("auto", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10").inOrder();
+        assertThat(row.tokens()).isEqualTo(FanCap.OPTIONS);
+        assertThat(shownInTheMenu()).isEqualTo("auto");
+        assertWithMessage("it runs on Auto too").that(row.runs() && row.on("auto") && row.on("1")).isTrue();
         assertThat(row.beside()).containsExactly("settings.high_altitude");
         assertWithMessage("for the quick menu and a key of the remote").that(row.pinnable(ModuleRows.Pin.QUICK) && row.pinnable(ModuleRows.Pin.KEYS)).isTrue();
     }
@@ -110,9 +117,42 @@ class FanTest {
         assertThat(notices).isEmpty();
     }
 
-    @Test void onAutoTheModuleAsksForNothing() {
+    @Test void onAutoTheModuleAsksOnceAndSendsNothing() {
         goesOn();
+        goesOn();
+        assertThat(asked).containsExactly("fan.set");
         assertThat(unit.sent).isEmpty();
+        assertThat(shownInTheMenu()).isEqualTo("auto");
+    }
+
+    /** From the hidden page of the stock, or from Lumen OS Live when the power was cut. The row says it, and the user can choose Auto. */
+    @Test void aStepThatIsOlderThanTheModuleShows() {
+        for (boolean removed : new boolean[] {false, true}) {
+            unit.has = "1";
+            unit.sent.clear();
+            serviceStarts();
+            goesOn();
+            assertThat(shownInTheMenu()).isEqualTo("1");
+            assertThat(unit.sent).isEmpty();
+            if (removed) core.clientGone(module);
+            else picks("auto");
+            goesOn();
+            assertThat(unit.has).isEqualTo("auto");
+            if (!removed) assertThat(shownInTheMenu()).isEqualTo("auto");
+        }
+        assertThat(notices).isEmpty();
+    }
+
+    /** The projector does not take Auto. The row keeps what the user wants, and Core alone tries again. */
+    @Test void anAutoThatTheProjectorDoesNotTake() {
+        picks("3");
+        fan.step();
+        unit.stubborn = true;
+        picks("auto");
+        goesOn();
+        assertThat(unit.sent).containsExactly("3", "auto").inOrder();
+        assertThat(shownInTheMenu()).isEqualTo("auto");
+        assertThat(notices).isEmpty();
     }
 
     /** The heat protection: the row goes back to Auto with the fans, and the step comes back only when the user chooses it. */
@@ -121,7 +161,7 @@ class FanTest {
         fan.step();
         unit.has = "auto";
         goesOn();
-        assertThat(shownInTheMenu()).isEqualTo("off");
+        assertThat(shownInTheMenu()).isEqualTo("auto");
         assertThat(notices).isEmpty();
         goesOn();
         serviceStarts();
@@ -130,6 +170,38 @@ class FanTest {
         picks("2");
         fan.step();
         assertThat(unit.sent).containsExactly("2", "2");
+    }
+
+    /** ... also when the process of the module ends in the ten seconds before its next look. */
+    @Test void aStepThatWentWhileTheModuleDiedIsNotSentAgain() {
+        picks("2");
+        fan.step();
+        unit.has = "auto";
+        core.clientGone(module);
+        serviceStarts();
+        goesOn();
+        assertThat(unit.sent).containsExactly("2");
+        assertThat(shownInTheMenu()).isEqualTo("auto");
+        picks("2");
+        fan.step();
+        assertThat(unit.sent).containsExactly("2", "2");
+    }
+
+    /** Lumen OS Live ends: the system of XGIMI gets Auto, and the row keeps its step for the next start of Live. */
+    @Test void theRowKeepsItsStepWhenLiveEnds() {
+        picks("6");
+        fan.step();
+        unit.leaves = true;
+        goesOn();
+        goesOn();
+        assertThat(unit.has).isEqualTo("auto");
+        assertThat(shownInTheMenu()).isEqualTo("6");
+        unit.leaves = false;
+        coreStarts();
+        goesOn();
+        assertThat(unit.sent).containsExactly("6", "auto", "6").inOrder();
+        assertThat(shownInTheMenu()).isEqualTo("6");
+        assertThat(notices).isEmpty();
     }
 
     /** ... also when that happened while nobody looked: over a sleep or a restart. */
@@ -146,7 +218,7 @@ class FanTest {
             else serviceStarts();
             goesOn();
             assertThat(unit.sent).containsExactly("2");
-            assertThat(shownInTheMenu()).isEqualTo("off");
+            assertThat(shownInTheMenu()).isEqualTo("auto");
         }
         assertThat(notices).isEmpty();
     }
@@ -192,7 +264,7 @@ class FanTest {
         core.clientGone(module);
         serviceStarts();
         goesOn();
-        assertThat(shownInTheMenu()).isEqualTo("off");
+        assertThat(shownInTheMenu()).isEqualTo("auto");
         assertThat(unit.sent).containsExactly("3", "auto").inOrder();
     }
 
@@ -200,7 +272,7 @@ class FanTest {
         unit.stubborn = true;
         picks("3");
         goesOn();
-        assertThat(shownInTheMenu()).isEqualTo("off");
+        assertThat(shownInTheMenu()).isEqualTo("auto");
         assertThat(notices).containsExactly("fan_refused");
         assertThat(unit.sent).containsExactly("3");
     }
@@ -225,12 +297,14 @@ class FanTest {
         assertThat(notices).isEmpty();
     }
 
-    /** A firmware whose settings nobody has read: Core has no fan there. */
+    /** A firmware whose files nobody has read: Core has no fan there. Nobody hears of it who has not chosen a step. */
     @Test void whereCoreHasNoFanTheRowSaysSo() {
         core = new CoreCalls(() -> null, () -> "", () -> 0L, Map.of(CoreProtocol.CAP_ROWS, values));
+        goesOn();
+        assertThat(notices).isEmpty();
         picks("5");
         goesOn();
-        assertThat(shownInTheMenu()).isEqualTo("off");
+        assertThat(shownInTheMenu()).isEqualTo("auto");
         assertThat(notices).containsExactly("fan_none");
     }
 

@@ -10,16 +10,27 @@ the step is sent again and again
 -if (!row.equals(has)) set(row);
 +if (true) set(row);
 nobody sees that the projector has gone back to Auto
--else if (++steps % LOOK == 0) look();
+-else if (!AUTO.equals(row) && ++steps % LOOK == 0) look();
+the projector is asked on Auto too
+-!AUTO.equals(row) &&
++true &&
 a dark screen is taken for Auto
 -if (now != null && !now.equals(has)) follow(now, null);
 +if (!has.equals(now)) follow(now == null ? "auto" : now, null);
 a refusal is taken for the step
--if (CorePort.done(r)) {
-+if (CorePort.ok(r)) {
+-if (now.equals(want) && CorePort.done(r)) has = want;
++if (CorePort.ok(r)) has = want;
+a step that is older than the module does not show
+-if (now.equals(want) && CorePort.done(r)) has = want;
++if (CorePort.done(r)) has = want;
+Auto is sent again and again
+-else if (auto) has = want;
 no fan in Core is asked for without end
 -if (CoreProtocol.ERR_UNKNOWN_OP.equals(CorePort.s(r, CoreProtocol.KEY_ERROR))) {
 +if (false) {
+a projector without the fans complains on Auto
+-if (!auto) follow(AUTO, "fan_none");
++follow(AUTO, "fan_none");
 Performance has no text
 -CoreProtocol.FAN_PERFORMANCE.equals(why) ? "fan_performance" : CoreProtocol.FAN_VENDOR
 +CoreProtocol.FAN_VENDOR
@@ -27,15 +38,15 @@ a step that is gone is explained with a refusal
 -CoreProtocol.FAN_VENDOR.equals(why) ? "fan_refused" : null
 +"fan_refused"
 the row keeps a step that the fans do not have
--if (core.row(ROW, CoreProtocol.FAN_AUTO.equals(now) ? AUTO : now) && why != null) notice.accept(why);
+-if (core.row(ROW, now) && why != null) notice.accept(why);
 +if (why != null) notice.accept(why);
 the row does not follow a choice in the stock
--CoreProtocol.FAN_AUTO.equals(now) ? AUTO : now
-+AUTO
+-core.row(ROW, now)
++core.row(ROW, AUTO)
 
 == assets/lumen_module/rows.tsv
 on a step by default
--default	fan	off
+-default	fan	auto
 +default	fan	1
 never runs
 -run	fan

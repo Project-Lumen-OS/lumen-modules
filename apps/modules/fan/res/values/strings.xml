@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <resources>
     <string name="fan_title">Cooling fan</string>
-    <string name="fan_about">A higher step is louder and cools more, a low one can cool less than Auto in a warm room. The projector\'s own heat protection stays on: when it gets too warm, the fan goes back to Auto.</string>
+    <string name="fan_about">A step is a fixed speed: a higher one is louder and cools more. In a warm room a low step can cool less than Auto, and in the Performance picture mode every step below 10 can. High altitude mode does not speed the fan up while a step is set. When the projector gets too warm, it goes back to Auto by itself.</string>
     <string name="fan_auto">Auto</string>
     <string name="fan_1">1</string>
     <string name="fan_2">2</string>
@@ -14,7 +14,7 @@
     <string name="fan_8">8</string>
     <string name="fan_9">9</string>
     <string name="fan_10">10</string>
-    <string name="fan_performance">The fan cannot be set in the Performance picture mode</string>
+    <string name="fan_performance">In the Performance picture mode the fan stays as it is. Auto can always be chosen</string>
     <string name="fan_refused">The projector did not take this step</string>
     <string name="fan_none">The fan cannot be set on this projector or on its XGIMI firmware</string>
 </resources>
