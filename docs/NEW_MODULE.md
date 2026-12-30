@@ -87,6 +87,8 @@ row	picture	scene_light_level	choice	scene_light_level	low=scene_light_low	high=
 
 A row stands at the end of its section. If it belongs beside a row of the projector, `assets/lumen_module/places.tsv` says so: `beside scene_light picture.dynamic_black`.
 
+On the quick menu a row has the icon of its page. A drawable `row_scene_light` in `res/drawable` gives the row `scene_light` one of its own: one colour, white, the menu tints it. A Lumen OS from before 31 December 2026 goes on showing the icon of the page.
+
 ## 5. Test it
 
 The rule is plain Java over `CorePort`, so a test gives it a Core of its own and asks what it does. [TESTING.md](TESTING.md) shows how, also for a screen, and how to break a rule on purpose to see whether the test finds it.

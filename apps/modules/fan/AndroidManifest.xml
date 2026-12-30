@@ -2,14 +2,14 @@
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <!--
   Cooling fan (org.lumen.module.fan, apps/modules/fan): the fans of a projector whose own settings app lets the user choose their
-  speed on a hidden page (X50, TITAN Noir), as a row beside the high altitude mode (assets/lumen_module/rows.tsv). While Android is awake,
+  speed on a hidden page (X50, TITAN Noir), as a row of the General page (assets/lumen_module/rows.tsv). While Android is awake,
   Lumen Core binds the service of this module, which asks for the choice of the row (capability fan, Core API 17). Core has the
   calls of the stock and gives Auto back when the module ends, and the heat protection of the vendor stays in charge.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.module.fan"
-    android:versionCode="1"
-    android:versionName="1.0">
+    android:versionCode="2"
+    android:versionName="1.1">
 
     <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
 

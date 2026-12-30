@@ -1,2 +1,2 @@
-# Where the row of Cooling fan stands (grammar: apps/core/lumen-module-api ModuleRows places): after the high altitude mode, which changes what Auto does.
-beside	fan	settings.high_altitude
+# Where the row of Cooling fan stands (grammar: apps/core/lumen-module-api ModuleRows places): on the General page itself, after Advanced settings, where a tester looked for it.
+beside	fan	settings.advanced

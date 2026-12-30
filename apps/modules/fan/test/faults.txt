@@ -58,5 +58,5 @@ not for a key of the remote
 
 == assets/lumen_module/places.tsv
 at the end of the page
--beside	fan	settings.high_altitude
+-beside	fan	settings.advanced
 +beside	fan	settings.quiet
