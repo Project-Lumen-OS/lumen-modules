@@ -102,7 +102,7 @@ class FanTest {
         assertThat(row.tokens()).isEqualTo(FanCap.OPTIONS);
         assertThat(shownInTheMenu()).isEqualTo("auto");
         assertWithMessage("it runs on Auto too").that(row.runs() && row.on("auto") && row.on("1")).isTrue();
-        assertThat(row.beside()).containsExactly("settings.high_altitude");
+        assertThat(row.beside()).containsExactly("settings.advanced");
         assertWithMessage("for the quick menu and a key of the remote").that(row.pinnable(ModuleRows.Pin.QUICK) && row.pinnable(ModuleRows.Pin.KEYS)).isTrue();
     }
 
