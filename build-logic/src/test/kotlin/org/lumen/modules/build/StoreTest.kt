@@ -72,6 +72,16 @@ class StoreTest {
         assertEquals(listOf(7, 4), levels.of(jar(folder, *sdk), setOf("lumen_module/rows.tsv", "lumen_kmod/kmod.rows")).map { it.level })
     }
 
+    /** Such a module goes to the projectors with an older Core too, so nobody may forget one there that it cannot do without. */
+    @Test fun `an operation that the module gets along without asks for no newer Core`(@TempDir folder: Path) {
+        val table = listOf("rows.value\t4", "color.info\t12", "color.label\t19", "color.more\t20")
+        val classes = jar(folder, type("a/One", word = "color.info"), type("a/Two", word = "color.label"))
+        fun need(vararg without: String) = CoreLevels.asked(table, classes, setOf("lumen_module/rows.tsv"), without.toSet()).first().level
+        assertEquals(listOf(19, 12), listOf(need(), need("color.label")))
+        // one that the module does not ask for, one that a Core of the same level brings anyway, and one that nobody knows
+        for (idle in listOf("color.more", "rows.value", "color.labl")) assertTrue(idle in "${assertThrows(IllegalArgumentException::class.java) { need("color.label", idle) }.message}", idle)
+    }
+
     // ------------------------------------------------------------------ who gets a version
 
     private val images = StoreImage.read(listOf("# model version code core_api recipe core core_code",
@@ -181,6 +191,8 @@ class StoreTest {
         refused("401") { it.replace("Says under its row which signal the projector shows. Off until you turn it on. It changes nothing.", "a".repeat(401)) }
         refused("nobody reads") { it.replace("\"icon\"", "\"colour\": 1, \"icon\"") }
         refused("core has a level") { it.replace("\"icon\"", "\"core\": {\"level\": 13}, \"icon\"") }
+        refused("without says what") { it.replace("\"icon\"", "\"without\": {\"light.dim\": \"\"}, \"icon\"") }
+        refused("without is no object") { it.replace("\"icon\"", "\"without\": [\"light.dim\"], \"icon\"") }
     }
 
     @Test fun `the texts about a version are the table below its head`(@TempDir folder: Path) {

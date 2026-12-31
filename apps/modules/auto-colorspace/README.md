@@ -1,7 +1,7 @@
 # Auto colour space
 
 Store module `auto-colorspace` (`org.lumen.module.autocolorspace`), on Lumen Core's `colorspace` capability (Core API
-level 12). Off by default (a Lumen option ships off, off = stock). The idea and the measurements are from an AVS forum
+level 12; of level 19 it asks for two things that it gets along without, see [An older Core](#an-older-core)). Off by default (a Lumen option ships off, off = stock). The idea and the measurements are from an AVS forum
 user, tested on a TITAN Noir Max with madVR (SDR BT.2020 and BT.709, HDR10), a Fire TV (SDR, HDR10, HDR10+, Dolby Vision
 TV-led and low latency, HLG) and a Chromecast.
 
@@ -37,14 +37,44 @@ already holds; no new vendor call). The module:
 - plans checks **5 s, 10 s and 20 s after any other signal event** (event 0, input change, picture mode change); the
   vendor's reload takes 0.8 to 3.1 s and Dolby Vision has no reload at all, so the timers cover it; event 0 `status:3`
   comes before the reload and is no trigger;
+- **looks at the label alone every 10 s** (`colorspace.label`) while an HDMI input is on screen in SDR and shows what its label says. The
+  vendor sends no event when an SDR source changes only its colour space: in the log of a TITAN Noir Max none came in 26 of 29 switches
+  between BT.709 and BT.2020 at the same rate, and in 14 of 18 in game mode. Another label than the one that the last decision stands on
+  counts as an event: the checks at 5, 10 and 20 s follow, so a look by itself writes nothing, and a label that the projector refuses is
+  asked for once. A look is one call of the vendor (930 of them on that unit: half in under 1 ms, 99 of 100 within 9 ms, the slowest
+  0.37 s), a check is twelve and the values of the menu. No look in HDR, whose changes have their event, over the apps, without a signal,
+  for an input with a choice of its own, in a picture mode that a pick by hand has taken, and while a check is planned;
+- decides **nothing while the signal is gone** (event 0 `status:1`, until `status:3`, an event 13 or another input): the vendor may still
+  tell the old size then, but neither the HDR type nor the label, and that reads as SDR in BT.709;
 - **any new event cancels the pending checks** and starts over;
-- a check needs an HDMI input on screen with a signal, no game picture, and **two reads 500 ms apart that agree** (HDR
+- a check needs an HDMI input on screen with a signal, no game that keeps the colour space out (below), and **two reads 500 ms apart that agree** (HDR
   type, label, size): the label flickered once mid-switch;
 - **writes only when the colour space on screen differs** (every switch is a saved write plus a CCA reload), at most
   **once per event** (the 5, 10 and 20 s checks of one event share one write), and reads it back;
-- a write that was refused or did not take is not tried again with the same value for 30 s, so the vendor putting the
-  old value back on a later reload cannot make it flap;
+- that one write is spent whatever became of it. So a menu that refuses, or a vendor that puts the old value back, is asked again by the
+  next event at the earliest;
+- an event **within 5 s behind a write** (`RELOAD_MS`) may be the vendor's own reload for that write and is no reason to repeat it: a write
+  that was refused or not kept waits for a later event, one that was on screen and that the reload took away is made once more and then
+  waits too. In the log of the TITAN Noir Max a write brought no event (the next one came 38 s behind it at the earliest, but for one where
+  the user left the input). What a Z9X or a Z9X HB sends there is not known, and without this rule each write could bring the next one. The
+  price: a real new signal in those 5 s, with the same HDR type and the same answer, does not repeat a refused write;
+- a write whose read-back is missing or belongs to another slot is **no refusal**: the user has left the input at that moment. It is
+  remembered as Auto's, with the value that the user had before it. Where Auto had written before, both of its values are remembered until
+  a write is seen again, because the slot may hold either;
 - never touches the internal player or the home screen (Core reports port 0 there, nothing is read or written).
+
+### In a game
+
+The vendor keeps a colour space of its own for the game mode (slot `1.game.0` beside `1.movie.0`), and a write lands there (log of a TITAN
+Noir Max: `_setDlpColorSpace 4->1` with the game picture on). Whether Auto may write in a game is the stock's word: `colorspace.info` has
+`in_game` where the game menu of the stock has the colour space, which stands in the menu profile of the model (`game_menu.items`, `cs`: the
+MT9681 models). Where that word is missing Auto stays out of a game: on the Z9X, whose stock has no such item, on the Z9X HB, whose game menu
+in Lumen OS does not have it yet, and on every Core before level 19.
+
+### An older Core
+
+`colorspace.label` and `in_game` came with Core level 19. The module needs level 12 (`without` in `store/entry.json`): an older Core answers
+`unknown_op` and has no such word, and Auto then does what version 1.1 did, it waits for an event and stays out of a game.
 
 ## Whose value it is
 
@@ -52,10 +82,11 @@ The vendor stores the colour space per input, picture mode and HDR type (a slot)
 the user had before its first write and the value it wrote.
 
 - A colour space picked **by hand** in the menu (an `EV_FEATURE` of `picture.gamut` that is not the echo of Auto's own
-  write) turns Auto **off for that picture mode**. It never overrides the user on the next check.
+  write) turns Auto **off for that picture mode**. It never overrides the user on the next check. The line under the switch says so,
+  because the switch itself still stands on, and the colour space rows beside it take each step at once.
 - Turning the switch off gives the slot on screen its value back at once, the other slots when they are next on screen (the
   vendor writes only the slot on screen). For that the module runs while it is installed, also with the switch off; with
-  nothing to give back and no choice of an input it reads nothing then. No giving back in a game or in Boost: later.
+  nothing to give back and no choice of an input it reads nothing then. No giving back in a closed game, in Boost or without a signal: later.
 - Switched on again, Auto starts for every picture mode.
 - A sleep with the switch on gives nothing back (it would flash the old colour at the wake).
 
@@ -70,7 +101,8 @@ A row beside the colour space row, per HDMI input, kept for the next start:
 | BT.2020, DCI-P3, BT.709 | a fixed colour space whatever the label says (a source that mislabels, or one that sends no flag for BT.2020 content such as madVR without "Report BT.2020 to display") |
 
 The menu shows what Auto stands for as a line under the switch ("Auto (BT.2020)"). There is none where Auto decides nothing: an input
-with an own choice, a game, Boost, the internal player.
+with an own choice, a game that keeps the colour space out, Boost, the internal player, no signal. Where a pick by hand has turned it off the
+line says that instead.
 
 ## Families
 
@@ -97,7 +129,7 @@ shows nothing. No new HAL call: the reads are the signal panel's, the write is t
 
 - Core: `apps/core/lumen-core/src/org/lumen/core/ColorSpaceCap.java` (plain, host-tested), `.../android/ColorSpaceCaps.java`
   (the menu row and the signal panel reader), `SignalPanel.addEventListener`, `CoreProtocol` (API 12, `colorspace`,
-  `EV_SIGNAL` text `TYPE:TEXT`).
+  `EV_SIGNAL` text `TYPE:TEXT`; API 19, `colorspace.label` and `in_game`).
 - Module: `apps/modules/auto-colorspace/` (`AutoColorSpace` the state machine, `Driver` the checks, `Memory` the slots,
   `CoreReads`, `LumenAutoColorSpaceService`, rows `autocs` and `autocs_input`, 18 locales).
 - Tests: `./gradlew :auto-colorspace:check`, and `:auto-colorspace:mutants` for the faults of `test/faults.txt` ([docs/TESTING.md](../../../docs/TESTING.md)).
@@ -108,7 +140,9 @@ shows nothing. No new HAL call: the reads are the signal panel's, the write is t
 - HDR labelled BT.709 (HLG or HDR10) and HDR with no label; P3 and opRGB labels.
 - Built-in apps: untouched by design (no HDMI label, the decoder fallback is a guess); internal playback is never read or
   written.
-- Whether `switchDispColorSpace` lands on the vendor's game picture: Auto does not write while the game picture is on.
+- Z9X, Z9X HB: whether the vendor's reload behind a write sends an event 13 there.
+- In a game: whether another value than Native stays through a new signal, HDR, the input lag with BT.709 or BT.2020 against Native, and
+  whether anybody feels the look at the label. A write lands there, by the log of one TITAN Noir Max.
 - TV-led Dolby Vision, BT.2020 against Native with a meter (expected a small difference: the Titan's own Dolby target
   primaries are barely wider than BT.2020).
 - Lens mode: the vendor switches the colour space only in the 3-segment lens mode and keeps it per lens mode

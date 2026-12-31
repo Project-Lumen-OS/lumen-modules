@@ -11,4 +11,5 @@
     <string name="acs_fix_p3">Всегда DCI-P3</string>
     <string name="acs_fix_bt709">Всегда BT.709</string>
     <string name="acs_pick">Авто (%s)</string>
+    <string name="acs_off">Выключено для этого режима картинки: вы изменили цветовое пространство вручную. Чтобы снова включить Авто, выключите его и включите.</string>
 </resources>

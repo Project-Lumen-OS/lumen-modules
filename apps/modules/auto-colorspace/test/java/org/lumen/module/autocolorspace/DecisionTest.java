@@ -56,7 +56,7 @@ public final class DecisionTest {
         assertEquals("bt2020", m.evaluate(true, good, 0).write, "machine: the good case writes BT.2020");
         assertNull(m.evaluate(true, new AutoColorSpace.Seen(0, true, false, 1, 1, X50, "native", "movie"), 0).write, "machine: the internal player (port 0) decides nothing");
         assertNull(m.evaluate(true, new AutoColorSpace.Seen(1, false, false, 1, 1, X50, "native", "movie"), 0).write, "machine: no signal decides nothing");
-        assertNull(m.evaluate(true, new AutoColorSpace.Seen(1, true, true, 1, 1, X50, "native", "movie"), 0).write, "machine: the game picture decides nothing");
+        assertNull(m.evaluate(true, new AutoColorSpace.Seen(1, true, true, 1, 1, X50, "native", "movie"), 0).write, "machine: a game that keeps the colour space out decides nothing");
         assertNull(m.evaluate(false, good, 0).write, "machine: the switch off decides nothing");
         assertTrue(m.evaluate(true, new AutoColorSpace.Seen(1, true, false, 1, 1, X50, "native", null), 0).write == null
                         && m.evaluate(true, new AutoColorSpace.Seen(1, true, false, 1, 1, X50, null, "movie"), 0).write == null, "machine: an unread picture mode or colour space decides nothing");

@@ -11,4 +11,5 @@
     <string name="acs_fix_p3">Her zaman DCI-P3</string>
     <string name="acs_fix_bt709">Her zaman BT.709</string>
     <string name="acs_pick">Otomatik (%s)</string>
+    <string name="acs_off">Bu görüntü modunda kapalı: renk uzayını elle değiştirdiniz. Yeniden kullanmak için Otomatik seçeneğini kapatıp açın.</string>
 </resources>

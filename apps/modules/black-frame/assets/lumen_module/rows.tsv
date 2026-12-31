@@ -2,7 +2,7 @@
 # apps/core/lumen-module-api ModuleRows; 2026-12-12: installed = on, the user may switch it off, put it on the
 # quick menu or a favourite key; removing the module removes the rows, their places and their values). Core binds the
 # module's run service while the switch is on and Android is awake. How black a frame has to be and how the light goes are
-# rows of their own (Choice.java has the numbers): a user who never chose gets only frames that are really black.
+# rows of their own (Choice.java has the numbers): a user who never chose gets only frames with nothing in them.
 row	picture	black_frame	toggle	lumen_m_black_frame
 summary	black_frame	lumen_qpd_tip_black_frame
 default	black_frame	on

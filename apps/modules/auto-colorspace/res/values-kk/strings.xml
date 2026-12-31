@@ -11,4 +11,5 @@
     <string name="acs_fix_p3">Әрқашан DCI-P3</string>
     <string name="acs_fix_bt709">Әрқашан BT.709</string>
     <string name="acs_pick">Авто (%s)</string>
+    <string name="acs_off">Бұл сурет режимінде өшірулі: түс кеңістігін қолмен өзгерттіңіз. Қайта пайдалану үшін Автоны өшіріп, қайта қосыңыз.</string>
 </resources>

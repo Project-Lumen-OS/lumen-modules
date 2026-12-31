@@ -11,4 +11,5 @@
     <string name="acs_fix_p3">항상 DCI-P3</string>
     <string name="acs_fix_bt709">항상 BT.709</string>
     <string name="acs_pick">자동 (%s)</string>
+    <string name="acs_off">이 화면 모드에서는 꺼져 있습니다. 색 공간을 직접 바꾸셨습니다. 다시 쓰려면 자동을 껐다가 켜세요.</string>
 </resources>

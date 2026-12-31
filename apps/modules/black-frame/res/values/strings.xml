@@ -3,7 +3,7 @@
 <!-- Turn off light on black frames (apps/modules/black-frame): the rows of its sensitivity and its speed. The switch itself has the texts of the menu (lumen_strings_black_frame.xml). -->
 <resources>
     <string name="bf_level">Black frame: sensitivity</string>
-    <string name="bf_level_note">Only true black: the light goes off only when the whole picture is really black. A dark scene, a logo or a subtitle keeps it on. Dark scenes too: goes off as easily as before.</string>
+    <string name="bf_level_note">Only true black: the light goes off only when there is nothing in the picture. A faint light keeps it on, but a single tiny one can be missed. If the black of a film or stream has grain in it, the light may stay on in fades: Almost black too switches it off there, as version 3.4 did. Dark scenes too: very dark pictures count as black as well. The projector\'s own DBLE may also switch the light off.</string>
     <string name="bf_level_black">Only true black</string>
     <string name="bf_level_near">Almost black too</string>
     <string name="bf_level_dark">Dark scenes too</string>

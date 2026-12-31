@@ -11,7 +11,10 @@ import java.util.Map;
 final class Vendor implements Driver.Reads, Memory.Store, Driver.Out {
     long now = 1_000_000;
     int port = 1, hdr = 0, label = -1;
-    boolean present = true, game = false, enabled = true, limited;
+    boolean present = true, closed = false, enabled = true, limited;
+    /** Core has colorspace.label, and how often the label alone was asked for */
+    boolean labels = true;
+    int looks;
     List<String> options = X50;
     String value = "native", mode = "movie";
     String refuse, takes = "yes";
@@ -21,6 +24,8 @@ final class Vendor implements Driver.Reads, Memory.Store, Driver.Out {
     final List<Long> readAt = new ArrayList<>();
     int reads, valueReads, choiceShown;
     String shownChoice;
+    /** what happens between a write and its read-back (the user leaves the input) */
+    Runnable behindWrite;
     /** a hook before every read (a signal that changes while the check reads it) */
     Runnable onRead;
     final Map<String, String> kv = new HashMap<>();
@@ -33,16 +38,25 @@ final class Vendor implements Driver.Reads, Memory.Store, Driver.Out {
         reads++;
         readAt.add(now);
         if (withValue) valueReads++;
-        if (limited) return null;
-        return new AutoColorSpace.Seen(port, present, game, hdr, label, options, withValue ? value : null,
+        return limited ? null : seen(withValue);
+    }
+
+    private AutoColorSpace.Seen seen(boolean withValue) {
+        if (port == 0) return new AutoColorSpace.Seen(0, false, false, -1, AutoColorSpace.UNREAD, options, null, null);
+        return new AutoColorSpace.Seen(port, present, closed, hdr, label, options, withValue ? value : null,
                 withValue ? mode : null, withValue ? switchable : null);
     }
 
-    @Override public String[] set(String token) {
+    @Override public Integer label(int of) {
+        looks++;
+        return labels && of == port ? label : null;
+    }
+
+    @Override public Driver.Answer set(String token) {
         writes.add(port + ":" + mode + ":" + hdr + "=" + token);
-        if (refuse != null) return new String[] {refuse, value};
-        if ("yes".equals(takes)) value = token;
-        return new String[] {null, value};
+        if (refuse == null && "yes".equals(takes)) value = token;
+        if (behindWrite != null) behindWrite.run();
+        return new Driver.Answer(refuse, refuse == null ? seen(true) : null);
     }
 
     @Override public boolean enabled() { return enabled; }
@@ -50,6 +64,7 @@ final class Vendor implements Driver.Reads, Memory.Store, Driver.Out {
     @Override public String get(String k) { return kv.get(k); }
     @Override public boolean put(String k, String v) { kv.put(k, v); return true; }
     @Override public void pick(String token) { picks.add(String.valueOf(token)); }
+    @Override public void off() { picks.add("off"); }
     @Override public void line(String s) { log.add(s); }
 
     static final List<String> X50 = Arrays.asList("native", "bt2020", "p3", "bt709");

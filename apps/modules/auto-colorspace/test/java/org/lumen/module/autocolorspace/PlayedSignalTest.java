@@ -35,10 +35,11 @@ public final class PlayedSignalTest {
         static final String PKG = "org.lumen.module.autocolorspace";
         final List<String> options, writes = new ArrayList<>();
         final Map<String, String> slots = new TreeMap<>(), kept = new HashMap<>();
-        int port = 1, hdr, label = 3, reads, calls;
+        int port = 1, hdr, label = 3, reads, calls, looks;
         String refuse;
         String mode = "movie";
-        boolean game;
+        /** a game runs; the stock's game menu has the colour space; the vendor has a call for the label alone */
+        boolean game, inGame, labels = true;
         Boolean switchable;
         long now = 10_000;
         final ColorSpaceCap cap = new ColorSpaceCap(this, () -> now);
@@ -70,6 +71,8 @@ public final class PlayedSignalTest {
             }, () -> now, ms -> now += ms);
             driver = new Driver(reads, new Driver.Out() {
                 @Override public void pick(String token) { reads.pick(token, token == null ? null : "Auto (" + token + ")"); }
+
+                @Override public void off() { reads.pick(null, "off here"); }
 
                 @Override public void line(String l) { }
             }, reads);
@@ -110,6 +113,20 @@ public final class PlayedSignalTest {
         }
 
         @Override public long minMs() { return 400; }
+
+        @Override public boolean inGame() { return inGame; }
+
+        @Override public boolean labels() { return labels; }
+
+        @Override public ColorSpaceCap.Facts label() {
+            looks++;
+            ColorSpaceCap.Facts f = new ColorSpaceCap.Facts();
+            f.port = port;
+            if (port > 0) f.label = label;
+            return f;
+        }
+
+        String line() { return values.note(PKG, rows.row("autocs")); }
 
         String choice() { return values.get(PKG, rows.row("autocs_input")); }
 
@@ -163,15 +180,15 @@ public final class PlayedSignalTest {
             assertEquals(x[3], p.shown(), on + what);
             assertTrue(p.writes.size() - before <= 1, on + what + ": one write at most");
             assertEquals((Integer) x[0] == 2 ? "native_ext" : "auto", p.choice(), on + what + ": the row shows the choice of the input");
-            String line = p.values.note(Played.PKG, p.rows.row("autocs"));
+            String line = p.line();
             assertTrue((Integer) x[0] == 2
                     ? line == null && p.cap.autoToken() == null : ("Auto (" + x[3] + ")").equals(line) && x[3].equals(p.cap.autoToken()), on + what + ": the line and Core's mark say what Auto stands for: " + line);
         }
         int writes = p.writes.size();
         p.port = 0;
-        p.told("signal", "0:status:1");
+        p.told("source", "0");
         p.pass(22_000);
-        assertTrue(p.writes.size() == writes && p.values.note(Played.PKG, p.rows.row("autocs")) == null
+        assertTrue(p.writes.size() == writes && p.line() == null
                 && p.cap.autoToken() == null, on + "the internal player: nothing written, no line");
         // the switch goes off: each slot has the user's own value again as soon as it has been on screen
         p.play(1, 0, 3);
@@ -180,7 +197,7 @@ public final class PlayedSignalTest {
         assertEquals(users.get(p.slot()), p.shown(), on + "switched off: the one on screen at once");
         p.game = true;
         p.play(1, 1, 1);
-        assertEquals("bt2020", p.shown(), on + "not in a game");
+        assertEquals("bt2020", p.shown(), on + "not in a game whose menu has no colour space");
         p.game = false;
         p.switchable = false;
         p.play(1, 1, 1);
@@ -211,7 +228,7 @@ public final class PlayedSignalTest {
         assertTrue(p.choice().equals("native_ext") && p.shown().equals("native"), "played: a pick while Core gives no fresh read is kept");
         // back to that input in the moment when the row was set to the choice of another one
         p.port = 1;
-        p.told("signal", "0:status:1");
+        p.told("signal", "0:status:3");
         for (int k = 0; k < 100 && !p.choice().equals("auto"); k++) p.pass(250);
         p.port = 2;
         p.play(2, 1, 1);
@@ -230,7 +247,57 @@ public final class PlayedSignalTest {
         p.label = 3;
         p.told("signal", "13:Hdrtype:0");
         p.pass(1_000);
-        assertTrue(p.values.note(Played.PKG, p.rows.row("autocs")) == null && p.cap.autoToken() == null, "played: a refused write leaves no line");
+        assertTrue(p.line() == null && p.cap.autoToken() == null, "played: a refused write leaves no line");
+    }
+
+    /** A player in game mode that changes between SDR BT.709 and BT.2020, on a projector whose own game menu has the colour space. */
+    @Test void aGameHasAColourSpaceOfItsOwn() throws Exception {
+        Played p = new Played(X50);
+        p.inGame = true;
+        p.slots.putAll(Map.of("1.movie.0", "p3", "1.game.0", "native"));
+        p.values.set(Played.PKG, p.rows.row("autocs"), "on");
+        p.play(1, 0, 3);
+        assertEquals("bt709", p.slots.get("1.movie.0"), "(setup) Auto stands for BT.709 in the film");
+        p.game = true;
+        p.mode = "game";
+        p.play(1, 0, 3);
+        assertEquals("bt709", p.slots.get("1.game.0"), "the game mode goes on: its own slot follows the label");
+        assertEquals("Auto (bt709)", p.line());
+        p.label = 1;
+        p.pass(16_000);
+        assertEquals("bt2020", p.slots.get("1.game.0"), "only the colour space changes, and the vendor says nothing");
+        assertEquals("bt709", p.slots.get("1.movie.0"), "the film has a slot of its own");
+        p.slots.put("1.game.0", "p3");
+        p.told("feature", "picture.gamut=p3");
+        p.pass(1_000);
+        assertEquals("off here", p.line(), "a pick in the game menu: Auto is off for the game mode, and says so");
+        p.game = false;
+        p.mode = "movie";
+        p.play(1, 0, 1);
+        assertEquals("bt2020", p.shown(), "and goes on in the film");
+        p.values.set(Played.PKG, p.rows.row("autocs"), "off");
+        p.pass(1_000);
+        assertEquals(Map.of("1.movie.0", "p3", "1.game.0", "p3"), p.slots, "switched off: what the user had in the film and what he picked in the game");
+    }
+
+    /** A Z9X, whose stock keeps the colour space out of a game, and every Lumen OS before Core level 19 look the same: no word of it. */
+    @Test void withoutThatWordAutoStaysOutOfAGame() throws Exception {
+        Played p = new Played(NO_P3);
+        p.labels = false;
+        p.values.set(Played.PKG, p.rows.row("autocs"), "on");
+        p.game = true;
+        p.mode = "game";
+        p.play(1, 0, 1);
+        p.play(1, 1, 1);
+        p.pass(60_000);
+        assertTrue(p.writes.isEmpty() && p.looks == 0 && p.line() == null, "nothing written in the game: " + p.writes);
+        p.game = false;
+        p.mode = "movie";
+        p.play(1, 0, 1);
+        assertEquals(List.of("1.movie.0=bt2020"), p.writes, "the film is followed as before");
+        p.label = 3;
+        p.pass(60_000);
+        assertEquals("bt2020", p.shown(), "an older Core has no look at the label");
     }
 
     @Test void offWhileNothingCouldBeReadIsGivenBackLater() throws Exception {
@@ -266,6 +333,7 @@ public final class PlayedSignalTest {
         Played p = new Played(X50);
         p.told("feature", "picture.gamut=p3");
         p.pass(1_000);
+        assertTrue(p.line() == null, "played: Auto is off, so nothing is said of a picture mode");
         p.driver.stop();
         p.kept.put(CoreProtocol.rowKey("autocs"), "on");
         p.driver.begin();

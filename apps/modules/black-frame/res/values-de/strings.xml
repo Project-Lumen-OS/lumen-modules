@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <resources>
     <string name="bf_level">Schwarzbild: Empfindlichkeit</string>
-    <string name="bf_level_note">Nur echtes Schwarz: Das Licht geht nur aus, wenn das ganze Bild wirklich schwarz ist. Eine dunkle Szene, ein Logo oder ein Untertitel lässt es an. Auch dunkle Szenen: geht so leicht aus wie bisher.</string>
+    <string name="bf_level_note">Nur echtes Schwarz: Das Licht geht nur aus, wenn nichts im Bild ist. Ein schwaches Licht hält es an, ein einzelnes winziges kann übersehen werden. Hat das Schwarz eines Films oder Streams Körnung, kann das Licht beim Abblenden anbleiben: „Auch fast Schwarz“ schaltet es dort aus, wie Version 3.4. Auch dunkle Szenen: Sehr dunkle Bilder gelten ebenfalls als schwarz. Das eigene DBLE des Projektors kann das Licht auch ausschalten.</string>
     <string name="bf_level_black">Nur echtes Schwarz</string>
     <string name="bf_level_near">Auch fast Schwarz</string>
     <string name="bf_level_dark">Auch dunkle Szenen</string>

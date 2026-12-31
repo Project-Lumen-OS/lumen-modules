@@ -11,4 +11,5 @@
     <string name="acs_fix_p3">Immer DCI-P3</string>
     <string name="acs_fix_bt709">Immer BT.709</string>
     <string name="acs_pick">Auto (%s)</string>
+    <string name="acs_off">Aus für diesen Bildmodus: Sie haben den Farbraum von Hand geändert. Schalten Sie Auto aus und wieder ein, um es erneut zu nutzen.</string>
 </resources>

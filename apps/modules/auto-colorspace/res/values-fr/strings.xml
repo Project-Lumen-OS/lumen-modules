@@ -11,4 +11,5 @@
     <string name="acs_fix_p3">Toujours DCI-P3</string>
     <string name="acs_fix_bt709">Toujours BT.709</string>
     <string name="acs_pick">Auto (%s)</string>
+    <string name="acs_off">Désactivé pour ce mode d\'image : vous avez changé l\'espace colorimétrique à la main. Désactivez puis réactivez Auto pour l\'utiliser à nouveau.</string>
 </resources>

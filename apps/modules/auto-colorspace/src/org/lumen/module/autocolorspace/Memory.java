@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.module.autocolorspace;
 
+import java.util.Arrays;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -9,7 +10,7 @@ import java.util.TreeSet;
 /**
  * What Auto colour space keeps between runs (plain Java; the module's settings store in Lumen Core, a map in the
  * tests): per slot (HDMI input, picture mode, HDR type: the vendor stores a colour space per exactly these) the value
- * the user had before Auto first wrote and the value Auto wrote and verified; the picture modes Auto has been turned off
+ * the user had before Auto first wrote and the value Auto wrote; the picture modes Auto has been turned off
  * for (the user changed the colour space there by hand); the choice per HDMI input. Three small values, never more
  * keys than Core's per-module limit.
  */
@@ -26,7 +27,7 @@ public final class Memory {
     static final int MAX_SLOTS = 120;
 
     private final Store store;
-    /** slot -> {manual value before Auto, value Auto wrote}; either may be "" */
+    /** slot -> {manual value before Auto, value Auto wrote}; either may be "". Several values of Auto's stand with a point between them ({@link #wrote}). */
     private final Map<String, String[]> slots = new java.util.LinkedHashMap<>();
     private final Set<String> off = new TreeSet<>();
     private final Map<Integer, String> inputs = new TreeMap<>();
@@ -48,15 +49,22 @@ public final class Memory {
         return e == null || e[0].isEmpty() ? null : e[0];
     }
 
-    /** The value Auto wrote into this slot and read back, null when none. */
-    String owned(String slot) {
+    /** Auto has written into this slot, and it is not the user's again. */
+    boolean has(String slot) {
         String[] e = slots.get(slot);
-        return e == null || e[1].isEmpty() ? null : e[1];
+        return e != null && !e[1].isEmpty();
     }
 
-    /** Auto wrote {@code written} into the slot over {@code before} (kept as the manual value the first time). */
-    void wrote(String slot, String before, String written) {
+    /** {@code value} is one that Auto wrote into this slot. */
+    boolean owns(String slot, String value) { return has(slot) && Arrays.asList(split(slots.get(slot)[1], '.')).contains(value); }
+
+    /**
+     * Auto wrote {@code written} into the slot over {@code before} (kept as the manual value the first time). When nobody has
+     * {@code seen} it there, the slot may as well hold what Auto wrote before: each of them is Auto's until a write is seen.
+     */
+    void wrote(String slot, String before, String written, boolean seen) {
         String[] e = slots.get(slot);
+        if (!seen && has(slot)) written = owns(slot, written) ? e[1] : e[1] + "." + written;
         String manual = e != null && !e[0].isEmpty() ? e[0] : before == null ? "" : before;
         slots.remove(slot);
         slots.put(slot, new String[] {manual, written});
@@ -69,7 +77,7 @@ public final class Memory {
         if (slots.remove(slot) != null) save();
     }
 
-    boolean isOff(String mode) { return off.contains(safe(mode)); }
+    boolean isOff(String mode) { return mode != null && off.contains(safe(mode)); }
 
     /** Auto is off for this picture mode from now on. */
     void turnOff(String mode) {

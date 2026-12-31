@@ -40,7 +40,7 @@ Core keeps the values of the rows. A module reads them with `rows.value` and hea
 | `id`, `package`, `version_code`, `version_name` | the folder of the module and its manifest |
 | `name`, `summary`, `category`, `icon`, `level`, `developer` | `store/entry.json`. `level` is `optional` for a module that everybody sees, `tester` or `developer` for one that only named projectors see |
 | `models` | `store/entry.json`: codes, or the name of a Lumen Core recipe for all of its models |
-| `min_core`, the oldest level of Lumen Core | the finished classes. Each operation that they ask for has its level in `apps/core/lumen-module-api/levels.tsv` of lumen-os. Only a repair in Core that the calls do not show is written down, with its reason: `core` in `store/entry.json` |
+| `min_core`, the oldest level of Lumen Core | the finished classes. Each operation that they ask for has its level in `apps/core/lumen-module-api/levels.tsv` of lumen-os. Only a repair in Core that the calls do not show is written down, with its reason: `core` in `store/entry.json`. An operation that the module gets along without on an older Core asks for no level: `without` there names it, and what the module does then |
 | `min_os`, the oldest Lumen OS | the releases. It is the first image of the model whose own Core has that level, or that gets such a Core from the Store. `./gradlew :release:storeImages` of lumen-os makes the table of the images out of the release tags, and says of Core itself which image can take it |
 | `changes` | the table `## What the Store says about VERSION` in `CHANGELOG.md` |
 | `rows`, `sha256`, `size`, `signer` | the package |
@@ -60,7 +60,7 @@ The Store reads the catalog strictly: one unknown key or one wrong value, and it
 
 Its build names the level in `min_core`. If the Core of a projector is older and the catalog has a newer one, the page of the module says so and offers the update of Core first. It takes effect with the next restart. If the new Core does not start well, the system takes the one of the image back by itself.
 
-If there is no such Core yet, the module waits: first Core gets the new level in lumen-os, then the Store brings that Core, and then the module can ask for it. A Core never loses a name that a published module uses: `apps/core/lumen-module-api/published.tsv` of lumen-os has the words of every published package, and the tests of Core ask for each.
+If there is no such Core yet, the module waits: first Core gets the new level in lumen-os, then the Store brings that Core, and then the module can ask for it. A module that is as good as before without the new operation does not wait: it names it in `without`, asks for it, and takes the answer `unknown_op` for a no. A Core never loses a name that a published module uses: `apps/core/lumen-module-api/published.tsv` of lumen-os has the words of every published package, and the tests of Core ask for each.
 
 ## From a merged change to the projectors
 

@@ -42,7 +42,7 @@ public final class BlackFrameChoiceTest {
     /** The tuning of every projector, which the package brings. */
     private static final List<String> SHARED = ModuleFiles.read(ModuleFiles.inPackage("assets/lumen_aipq/black_frame.tsv")).lines().toList();
 
-    // ------------------------------------------------------------------ the frames, as measured on encoded pictures (Choice)
+    // ------------------------------------------------------------------ the frames, as measured on encoded pictures and in the reports of projectors (Choice)
     /** A frame of code 0. */
     private static byte[] frame() {
         byte[] f = new byte[W * H * 4];
@@ -60,7 +60,14 @@ public final class BlackFrameChoiceTest {
     private static Map<String, byte[]> frames() {
         Map<String, byte[]> m = new LinkedHashMap<>();
         m.put("black", frame());
-        m.put("black with the noise of a stream", with(frame(), 0, 30000, 1, 3));
+        m.put("black as the capture rounds it", with(frame(), 0, W * H, 1, 1));
+        m.put("black with two blocks a step off", with(with(frame(), 0, W * H, 1, 1), 0, 56, 2, 3));
+        m.put("black with weak grain in a stream", with(with(with(with(frame(), 0, 3500, 1, 1), 1, 589, 2, 2), 2, 36, 3, 3), 3, 6, 4, 4));
+        m.put("a faint glow", with(frame(), 0, 1001, 2, 4));
+        m.put("one faint light", with(frame(), 900, 1, 5, 5));
+        m.put("a room that is just not black", with(frame(), 0, W * H, 1, 4));
+        m.put("a lamp that is just not black", with(frame(), 0, 222, 12, 12));
+        m.put("black with grain in a stream", with(with(with(with(with(frame(), 0, 29000, 1, 1), 1, 15400, 2, 2), 2, 1470, 3, 3), 3, 212, 4, 4), 5, 37, 5, 7));
         m.put("black with strong grain", with(with(frame(), 0, 20000, 1, 4), 7, 218, 5, 11));
         m.put("a dark room", with(with(frame(), 0, 80000, 1, 4), 3, 12000, 5, 7));
         m.put("a dim lamp", with(with(with(frame(), 0, 1400, 1, 4), 5, 860, 5, 16), 11, 200, 17, 25));
@@ -79,9 +86,12 @@ public final class BlackFrameChoiceTest {
 
     @Test void eachSensitivityHasItsBlackPictures() {
         Map<String, List<String>> black = new LinkedHashMap<>();
-        black.put("black", List.of("black", "black with the noise of a stream", "black with strong grain"));
-        black.put("near", List.of("black", "black with the noise of a stream", "black with strong grain", "a dark room"));
-        black.put("dark", List.of("black", "black with the noise of a stream", "black with strong grain", "a dark room", "a dim lamp", "a faint logo"));
+        List<String> all = new ArrayList<>(List.of("black", "black as the capture rounds it", "black with two blocks a step off", "black with weak grain in a stream"));
+        black.put("black", List.copyOf(all));
+        all.addAll(List.of("a faint glow", "one faint light", "a room that is just not black", "a lamp that is just not black", "black with grain in a stream", "black with strong grain"));
+        black.put("near", List.copyOf(all));
+        all.addAll(List.of("a dark room", "a dim lamp", "a faint logo"));
+        black.put("dark", List.copyOf(all));
         for (Map.Entry<String, List<String>> e : black.entrySet()) {
             BlackFrame.Tuning t = tuning(e.getKey(), null);
             BlackFrame rule = new BlackFrame(t);
@@ -182,22 +192,24 @@ public final class BlackFrameChoiceTest {
         @Override public String pause() { return null; }
     }
 
-    /** The report: a film with many very dark scenes lost its light fifteen times, and none of them was black. */
+    /** The reports: a film with many very dark scenes lost its light again and again, and none of them was black. Who has chosen nothing keeps it in all of them. */
     @Test void aDarkFilmKeepsItsLight() throws Exception {
         Map<String, byte[]> f = frames();
-        for (String level : new String[] {null, "dark"}) {
+        String[] scenes = {"a dark room", "a dim lamp", "a room that is just not black", "a lamp that is just not black"};
+        for (String level : new String[] {null, "near", "dark"}) {
+            int want = level == null ? 0 : level.equals("near") ? 8 : 16;
             Unit u = new Unit();
             if (level != null) u.settings.put(CoreProtocol.rowKey(Choice.LEVEL), level);
             u.start();
-            for (int scene = 0; scene < 15; scene++) {
+            for (int scene = 0; scene < 16; scene++) {
                 u.show(f.get("a picture between black bars"), 400);
-                u.show(f.get(scene % 2 == 0 ? "a dark room" : "a dim lamp"), 2000);
+                u.show(f.get(scenes[scene % 4]), 2000);
             }
             int dark = count(u.light, "off");
             u.show(f.get("a picture between black bars"), 400);
             u.show(f.get("black"), 1000);
             u.show(f.get("stars"), 400);
-            assertEquals(level == null ? 0 : 15, dark, "sensitivity " + level + ": the light goes in " + (level == null ? "no" : "every") + " dark scene");
+            assertEquals(want, dark, "sensitivity " + level + ": the dark scenes without light");
             assertEquals(1, count(u.light, "off") - dark, "sensitivity " + level + ": and in the black pause");
             assertEquals(count(u.light, "off"), count(u.light, "on"), "sensitivity " + level + ": it is on again at the end");
         }

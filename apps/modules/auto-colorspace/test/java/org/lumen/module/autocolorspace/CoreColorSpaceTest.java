@@ -27,13 +27,15 @@ public final class CoreColorSpaceTest {
         String value = "native";
         /** the lens mode lets the vendor switch the colour space (null = the unit does not tell) */
         Boolean switchable;
+        /** a game runs, the stock's game menu has the colour space, the vendor has a call for the label alone */
+        boolean game, inGame, labels;
 
         @Override public List<String> options() { return options; }
 
         @Override public ColorSpaceCap.Facts read(boolean withValue) {
             reads++;
             ColorSpaceCap.Facts f = new ColorSpaceCap.Facts();
-            f.port = 1; f.present = true; f.hdrType = 1; f.label = 1;
+            f.port = 1; f.present = true; f.hdrType = 1; f.label = 1; f.game = game;
             if (withValue) { f.value = value; f.mode = "movie"; f.switchable = switchable; }
             return f;
         }
@@ -46,13 +48,23 @@ public final class CoreColorSpaceTest {
         }
 
         @Override public long minMs() { return 400; }
+
+        @Override public boolean inGame() { return inGame; }
+
+        @Override public boolean labels() { return labels; }
+
+        @Override public ColorSpaceCap.Facts label() {
+            ColorSpaceCap.Facts f = new ColorSpaceCap.Facts();
+            f.port = 1; f.label = 3;
+            return f;
+        }
     }
 
     /** Modules that are installed already say these words. */
     @Test void theNamesOnTheWireStayAsTheyAre() {
         assertTrue(CoreProtocol.API >= 12, "the Core of the capability");
-        assertEquals("colorspace info set auto switchable signal", String.join(" ", CoreProtocol.CAP_COLOR_SPACE, CoreProtocol.COLORSPACE_INFO, CoreProtocol.COLORSPACE_SET, CoreProtocol.COLORSPACE_AUTO,
-                CoreProtocol.KEY_SWITCHABLE, CoreProtocol.EV_SIGNAL));
+        assertEquals("colorspace info set auto label switchable in_game signal", String.join(" ", CoreProtocol.CAP_COLOR_SPACE, CoreProtocol.COLORSPACE_INFO, CoreProtocol.COLORSPACE_SET, CoreProtocol.COLORSPACE_AUTO,
+                CoreProtocol.COLORSPACE_LABEL, CoreProtocol.KEY_SWITCHABLE, CoreProtocol.KEY_IN_GAME, CoreProtocol.EV_SIGNAL));
     }
 
     @Test void theVerbsReadAndWriteWithTheRulesOfTheMenu() throws Exception {
@@ -158,7 +170,8 @@ public final class CoreColorSpaceTest {
 
     @Test void theModuleReadsAndWritesThroughCore() throws Exception {
         final Unit u = new Unit();
-        final ColorSpaceCap cap = new ColorSpaceCap(u, () -> 0L);
+        final long[] now = {0};
+        final ColorSpaceCap cap = new ColorSpaceCap(u, () -> now[0]);
         final Map<String, String> rows = new HashMap<>();
         rows.put("autocs", "on");
         final Map<String, String> settings = new HashMap<>();
@@ -190,10 +203,22 @@ public final class CoreColorSpaceTest {
         AutoColorSpace.Seen s = reads.read(true);
         assertTrue(s.port == 1 && s.hdr == 1 && s.label == 1 && s.present && "native".equals(s.value)
                 && "movie".equals(s.mode) && s.options.contains("bt709"), "CoreReads over the capability: the facts");
-        String[] done = reads.set("bt2020");
-        assertTrue(done[0] == null && "bt2020".equals(done[1]), "CoreReads.set: null reason and the value read back");
+        Driver.Answer done = reads.set("bt2020");
+        assertTrue(done.refused() == null && "bt2020".equals(done.after().value) && done.after().port == 1 && done.after().hdr == 1 && "movie".equals(done.after().mode),
+                "CoreReads.set: no refusal, and the slot that was read behind it");
         done = reads.set("p3");
-        assertEquals("rules_not_boost", done[0], "CoreReads.set: the refusal reason");
+        assertEquals("rules_not_boost", done.refused(), "CoreReads.set: the refusal reason");
+        assertNull(reads.label(1), "a Core before level 19 does not know the look at the label");
+        u.labels = true;
+        assertEquals(3, reads.label(1), "CoreReads.label: the label of this input");
+        now[0] += 500;
+        assertNull(reads.label(2), "... and none of another one");
+        for (boolean[] x : new boolean[][] {{false, false, false}, {true, false, true}, {false, true, false}, {true, true, false}}) {
+            u.game = x[0];
+            u.inGame = x[1];
+            now[0] += 500;
+            assertEquals(x[2], reads.read(true).closed, "closed only in a game of which Core does not say that the colour space is at home there");
+        }
         assertTrue(reads.enabled(), "the switch row");
         rows.put("autocs", "off");
         assertFalse(reads.enabled(), "the switch row off");
