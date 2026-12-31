@@ -15,8 +15,8 @@ import org.lumen.scopes.Fmt;
 import org.lumen.scopes.Words;
 
 /**
- * What stands on the card. Its title is the answer to the question why a film stutters: what is short now, or was a while ago. Below it come three lines with the numbers, and in
- * the full look three more: the most of the last five minutes, and who takes the most. What this projector does not tell is left out, never shown as a zero. Plain Java.
+ * What stands on the card. Its title is the answer to the question why a film stutters: what is short now, or was a while ago. Below it come three short lines with the numbers. The
+ * full look says more in them, and has three more: the most of the last five minutes, and who takes the most. What this projector does not tell is left out, never shown as a zero. Plain Java.
  */
 final class MonitorCard {
     /** A longer name of an app would leave no room for the next one. */
@@ -30,7 +30,7 @@ final class MonitorCard {
     Card of(Map<String, Object> load, Map<String, Object> apps, Past past, long now) {
         Card c = new Card().title(title(load, past.memoryWasShort(now)));
         c.line(line("sysmon_processor", percent(load, CoreProtocol.KEY_CPU), core(CorePort.i(load, CoreProtocol.KEY_CORE, -1)), degrees(CorePort.i(load, CoreProtocol.KEY_TEMP_SOC, -1))));
-        c.line(memory(load));
+        c.line(memory(load, apps != null));
         c.line(line("sysmon_network", network(load), apps == null ? null : storage(load)));
         if (apps == null) return c;
         c.line(line("sysmon_past", percent(past.most(Past.Moment::cpu)), core(past.most(Past.Moment::core)), degrees(past.most(Past.Moment::temp))));
@@ -60,11 +60,13 @@ final class MonitorCard {
 
     private static String degrees(int n) { return n < 0 ? null : n + " \u00b0C"; }
 
-    private String memory(Map<String, Object> load) {
-        int all = CorePort.i(load, CoreProtocol.KEY_MEM_TOTAL, 0), free = CorePort.i(load, CoreProtocol.KEY_MEM_FREE, -1);
-        if (all <= 0 || free < 0) return null;
+    /** The small card has only what an app can still get, and stays small. */
+    private String memory(Map<String, Object> load, boolean all) {
+        int total = CorePort.i(load, CoreProtocol.KEY_MEM_TOTAL, 0), free = CorePort.i(load, CoreProtocol.KEY_MEM_FREE, -1);
+        if (total <= 0 || free < 0) return null;
+        if (!all) return line("sysmon_memory", words.text("sysmon_free", words.text("sysmon_mb", tens(free))));
         int swap = CorePort.i(load, CoreProtocol.KEY_SWAP_TOTAL, 0) - CorePort.i(load, CoreProtocol.KEY_SWAP_FREE, 0);
-        return line("sysmon_memory", words.text("sysmon_mb", tens(all - free)), words.text("sysmon_free", tens(free)), swap > 0 ? words.text("sysmon_swap", tens(swap)) : null);
+        return line("sysmon_memory", words.text("sysmon_mb", tens(total - free)), words.text("sysmon_free", tens(free)), swap > 0 ? words.text("sysmon_swap", tens(swap)) : null);
     }
 
     /** Whole tens: the last digit changes with every look and says nothing. */

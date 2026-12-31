@@ -89,8 +89,10 @@ a zero for what nobody has said
 -return n < 0 ? null : words.text("sysmon_percent", String.valueOf(n));
 +return words.text("sysmon_percent", String.valueOf(Math.max(0, n)));
 used and free change places
--words.text("sysmon_mb", tens(all - free)), words.text("sysmon_free", tens(free))
-+words.text("sysmon_mb", tens(free)), words.text("sysmon_free", tens(all - free))
+-words.text("sysmon_mb", tens(total - free)), words.text("sysmon_free", tens(free))
++words.text("sysmon_mb", tens(free)), words.text("sysmon_free", tens(total - free))
+the small card is as wide as the full one
+-if (!all) return line("sysmon_memory", words.text("sysmon_free", words.text("sysmon_mb", tens(free))));
 the free part of the swap
 -CorePort.i(load, CoreProtocol.KEY_SWAP_TOTAL, 0) - CorePort.i(load, CoreProtocol.KEY_SWAP_FREE, 0)
 +CorePort.i(load, CoreProtocol.KEY_SWAP_FREE, 0)

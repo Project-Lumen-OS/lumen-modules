@@ -25,7 +25,7 @@ class MonitorTest {
         p.cores = new int[] {60, 40, 20, 40};
         p.run(3_000);
         assertThat(p.title()).isEqualTo("Nothing is short");
-        assertThat(p.lines()).containsExactly("Processor: 40%, core 60%, 61 \u00b0C", "Memory: 1750 MB, free 1200, swap 100", "Network: \u2193 8.0 \u2191 0.3 Mbit/s").inOrder();
+        assertThat(p.lines()).containsExactly("Processor: 40%, core 60%, 61 \u00b0C", "Memory: free 1200 MB", "Network: \u2193 8.0 \u2191 0.3 Mbit/s").inOrder();
         for (Map<String, Object> card : p.cards) assertWithMessage("no card before there is a load to say").that(CorePort.texts(card, CoreProtocol.KEY_TEXT)).hasLength(3);
         assertWithMessage("who takes the most costs more, and nobody sees it here").that(p.count(APPS)).isEqualTo(0);
     }
@@ -63,7 +63,10 @@ class MonitorTest {
 
     @Test void whatIsOverBeforeAnybodyLooksStaysFiveMinutes() throws Exception {
         Projector p = new Projector("full");
-        p.run(10_000);
+        p.memoryWaits = 30;
+        p.run(4_000);
+        p.memoryWaits = 0;
+        p.run(90_000);
         p.cores = new int[] {97, 97, 97, 97};
         p.memoryWaits = 30;
         p.celsius = 83;
@@ -72,7 +75,7 @@ class MonitorTest {
         p.memoryWaits = 0;
         p.celsius = 61;
         p.run(100_000);
-        assertThat(p.title()).isEqualTo("Memory was short 2 min ago");
+        assertWithMessage("the last time").that(p.title()).isEqualTo("Memory was short 2 min ago");
         assertThat(p.lines()).contains("Peak in 5 min: 97%, core 97%, 83 \u00b0C");
         p.run(Past.KEPT_MS);
         assertThat(p.title()).isEqualTo("Nothing is short");
