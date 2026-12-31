@@ -25,7 +25,7 @@ load refusal ignored
 +core.call(LOAD);
 enable first
 -p.put("mode", "3");
-+p.put("enable", "1");
++p.put(ENABLE, "1");
 +        p.put("mode", "3");
 one level
 -String nits = level(level), n
@@ -50,8 +50,8 @@ nothing remembered
 -hand(want, parse(before));
 +hand(want, new HashMap<>());
 remembered too early
--handed.put("");
-+handed.put(text(want));
+-handed.put("");                                    // unknown until
++handed.put(text(want));                                    // unknown until
 loaded module not looked at
 -if (!load || !now.isEmpty()) hand(want, now);
 +if (!load) hand(want, now);
@@ -66,6 +66,15 @@ no metadata
 +p.put("meta_mode", "0");
 off no unload
 -refusal(core.call(UNLOAD), null);
+a level ends the pause
+-if (paused) want.put(ENABLE, "0");
+a pause that only the module knows
+-had.put(ENABLE, v);
+asked again for what is there
+-if (v.equals(had.get(ENABLE)) && (now == null || v.equals(now.trim()))) return;
+a pause that Core keeps is forgotten
+-if (v.equals(had.get(ENABLE)) && (now == null || v.equals(now.trim()))) return;
++if (now == null || v.equals(now.trim())) return;
 state any module
 -.indexOf(NAME);
 +.size() - 1;
@@ -83,6 +92,61 @@ stats active ignores enable
 stats any file
 -if (!v.containsKey("hdr10") || !v.containsKey("pq_active") || !v.containsKey("enable")) return null;
 +if (v.isEmpty()) return null;
+
+== src/org/lumen/module/hdr/HgigPause.java
+# the pause with HGiG
+one look is enough
+-if (!twice) return want == null ? LOOK_MS : SURE_MS;
+silence is a no
+-instanceof Boolean on ? on : null;
++instanceof Boolean on ? on : Boolean.FALSE;
+asked without a film
+-!says || idle ? Boolean.FALSE : hgig(core);
++!says ? Boolean.FALSE : hgig(core);
+an old Core is asked
+-!says || idle ? Boolean.FALSE : hgig(core);
++idle ? Boolean.FALSE : hgig(core);
+the menu of the console ends the pause
+-!does.hdr10 && !paused;
++!does.hdr10;
+the whole signal is asked for
+-core.call(SIGNAL, CoreProtocol.KEY_WANT, new String[] {CoreProtocol.KEY_HGIG});
++core.call(SIGNAL);
+the pause outlives the row
+-if (loader.paused()) loader.pause(false);
++if (loader.paused()) loader.pause(true);
+a late step takes it again
+-ended = true;
+the row is not asked
+-ModuleRows.ON.equals(core.row(ROW)) && Boolean.TRUE
++Boolean.TRUE
+the row does not say it
+-paused ? PAUSED : null
++null
+a loader without an answer is asked all the time
+-return AGAIN_MS;
++return LOOK_MS;
+
+== src/org/lumen/module/hdr/Trouble.java
+# the reason in words
+a word that nobody knows
+-case "insmod", "busy", "taken" -> REFUSED;
+a setting is a broken file
+-case CoreProtocol.KMOD_PARAM_KEY -> SETTING;
++case CoreProtocol.KMOD_PARAM_KEY -> DAMAGED;
+
+== src/org/lumen/module/hdr/MainActivity.java
+# the screen
+no mark
+-mark(s == null ? "" : on ? level() : OFF);
+the reason of Core not shown
+-why(s.trouble());
++getString(R.string.now_works_only);
+the word is missing
+-text + " (" + reason + ")"
++text
+a press that failed says nothing
+-say(f.verdict != null ? getString(R.string.unsupported, why(f.verdict)) : why(f.reason));
 
 == src/org/lumen/module/hdr/Support.java
 # where it may load

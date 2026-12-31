@@ -89,14 +89,14 @@ class KmodLoaderTest {
 
     private static KmodLoader loader(CorePort core, KmodLoader.Shell shell) { return new KmodLoader(core, TABLE, shell, key -> null, new Memory()); }
 
-    private static KmodLoader.Failure fails(KmodLoader loader) { return assertThrows(KmodLoader.Failure.class, () -> loader.on("200")); }
+    private static KmodLoader.Failure fails(KmodLoader loader) { return assertThrows(KmodLoader.Failure.class, () -> loader.on("200", false)); }
 
     @Test void aLevelIsItsParametersThenTheLoadThenTheState() throws Exception {
         List<String> ran = new ArrayList<>();
         loader(core, cmd -> {
             ran.add(cmd);
             return UNIT;
-        }).on("200");
+        }).on("200", false);
         assertWithMessage("the shell of the app").that(ran).containsExactly(TABLE.probe);
         assertThat(core.params.keySet()).containsExactly("mode", "panel_dnits", "target_dnits", "meta_mode", "knee_pct", "knee_min_pct", "end_slope_pct", "enable").inOrder();
         assertThat(core.params).isEqualTo(KmodLoader.params("200"));
@@ -191,7 +191,13 @@ class KmodLoaderTest {
         KmodLoader.State crashed = state(info("blocked", true)), failed = state(info("failed", false)), silent = state(error("gone"));
         assertThat(crashed.blocked() && !crashed.loaded()).isTrue();
         assertThat(failed.state).isEqualTo("failed");
-        assertThat(failed.why).isEqualTo("insmod");
+        assertThat(failed.trouble()).isEqualTo("insmod");
+        assertThat(crashed.trouble()).isEqualTo(CoreProtocol.KMOD_BLOCKED);
+        assertThat(silent.trouble()).isEqualTo("gone");
+        assertWithMessage("nothing speaks against it").that(state(info("off", false)).trouble()).isEmpty();
+        Map<String, Object> elsewhere = info("loaded", true);
+        elsewhere.put(CoreProtocol.KEY_REASON, CoreProtocol.KMOD_DISABLED);
+        assertWithMessage("it is on").that(state(elsewhere).trouble()).isEmpty();
         assertThat(silent.loaded()).isFalse();
         assertThat(silent.reason).isEqualTo("gone");
     }
@@ -260,7 +266,7 @@ class KmodLoaderTest {
         /** The level is chosen: it is in force, and that took so many parameters and loads. */
         private void level(KmodLoader by, String level, int parameters, int loads) throws Exception {
             this.parameters = this.loads = 0;
-            by.on(level);
+            by.on(level, false);
             assertWithMessage("parameters").that(this.parameters).isEqualTo(parameters);
             assertWithMessage("loads").that(this.loads).isEqualTo(loads);
             inForce(level);
@@ -280,35 +286,76 @@ class KmodLoaderTest {
 
         /** After an update from a version that remembered nothing, the module that runs says itself what it has. */
         @Test void aModuleThatRunsAlreadyIsRead() throws Exception {
-            loader.on("340");
+            loader.on("340", false);
             memory.text = "";
             level(loader, "300", 2, 0);
         }
 
         @Test void aModuleThatCannotBeReadGetsEverythingOnce() throws Exception {
-            loader.on("340");
+            loader.on("340", false);
             level(new KmodLoader(this::core, TABLE, cmd -> UNIT, key -> null, memory), "225", 8, 0);
         }
 
         @Test void whatTheLoadedModuleLacksAfterAllIsSet() throws Exception {
-            loader.on("225");
+            loader.on("225", false);
             loader.off();
             kept.clear();                                           // Core has forgotten them, this app has not
-            loader.on("225");
+            loader.on("225", false);
             inForce("225");
             loader.off();
             dropped = "panel_dnits";
-            loader.on("225");
+            loader.on("225", false);
             inForce("225");
         }
 
+        /** The curve waits for HGiG: the module stays loaded, a level that is chosen meanwhile is for later, and the end is one parameter. */
+        @Test void aPauseIsOneParameterAndOutlivesALevel() throws Exception {
+            loader.on("200", false);
+            assertThat(loader.paused()).isFalse();
+            parameters = 0;
+            loader.pause(true);
+            loader.pause(true);
+            assertThat(parameters).isEqualTo(1);
+            assertThat(loader.paused()).isTrue();
+            loader.on("300", true);
+            assertThat(live).containsAtLeast("panel_dnits", "3000", "enable", "0");
+            loader.pause(false);
+            inForce("300");
+            assertWithMessage("for the next load").that(kept).containsEntry("enable", "1");
+        }
+
+        /** Off during a pause, and on again after it: Core had kept the pause for the next load. */
+        @Test void aPauseDoesNotWaitInCoreForTheNextLoad() throws Exception {
+            loader.on("200", false);
+            loader.pause(true);
+            loader.off();
+            loader.on("200", false);
+            inForce("200");
+            loader.pause(true);
+            loader.off();
+            loader.pause(false);
+            assertThat(kept).containsEntry("enable", "1");
+        }
+
+        /** A module that cannot be read: what Core got last counts. */
+        @Test void aPauseIsRememberedWhereTheModuleCannotBeRead() throws Exception {
+            KmodLoader blind = new KmodLoader(this::core, TABLE, cmd -> UNIT, key -> null, memory);
+            blind.on("200", false);
+            blind.pause(true);
+            assertThat(blind.paused()).isTrue();
+            assertThat(live).containsEntry("enable", "0");
+            blind.pause(false);
+            assertThat(blind.paused()).isFalse();
+            inForce("200");
+        }
+
         @Test void afterAFailureInTheMiddleEverythingIsGivenAgain() throws Exception {
-            loader.on("225");
+            loader.on("225", false);
             loader.off();
             CorePort breaks = (op, a) -> KmodLoader.PARAM.equals(op) && given(a).containsKey("target_dnits") ? error("gone") : core(op, a);
             KmodLoader broken = new KmodLoader(breaks, TABLE, cmd -> UNIT, live::get, memory);
-            assertThrows(KmodLoader.Failure.class, () -> broken.on("200"));
-            new KmodLoader(this::core, TABLE, cmd -> UNIT, key -> null, memory).on("200");
+            assertThrows(KmodLoader.Failure.class, () -> broken.on("200", false));
+            new KmodLoader(this::core, TABLE, cmd -> UNIT, key -> null, memory).on("200", false);
             inForce("200");
         }
     }

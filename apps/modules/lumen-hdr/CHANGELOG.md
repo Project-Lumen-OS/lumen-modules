@@ -16,10 +16,19 @@
   less there is one less that could hang for 20 seconds, which is how "On" could take minutes. The curve starts with the
   first HDR10 frame. Turn off is the first row now. A level chosen before stays. The way of version 1.0, with root over the debugging of the projector, is gone, and so are the key and the files
   that it kept: every image that gets this version loads it through Lumen Core.
+- 1.4: with HGiG on in the game menu of the projector Lumen HDR pauses by itself and comes back after it. With HGiG the
+  console maps the tones for the screen, and a curve of ours on top of that would map them twice. Game mode alone changes
+  nothing. A new row beside Lumen HDR, Pause with HGiG, is on from the start; turned off, Lumen HDR stays on with HGiG too.
+  It needs a Lumen Core that knows HGiG (Core API 19). On an older one Lumen HDR works as before, and the row says so.
+  A level that is chosen during the pause is there after it.
+  The screen scrolls now. Version 1.3 had more rows than fit, so 400 nits and the check of the projector could not be reached,
+  and the line that says why Lumen HDR did not start was not on the screen. The reason stands on the left now, in plain words
+  with our own word for it in brackets, the level in force has a mark, and so has Off.
+  Checked by tests, not yet on a projector.
 
-## What the Store says about 1.3
+## What the Store says about 1.4
 
 | language | text |
 |---|---|
-| en | More levels to choose from: 150, 200, 225, 250, 275, 300, 340 and 400 nits. Turning it on and changing the level is much faster now, a second or two instead of up to minutes. The level that you had stays. |
-| ru | Больше уровней на выбор: 150, 200, 225, 250, 275, 300, 340 и 400 нит. Включение и смена уровня теперь намного быстрее: секунда или две вместо ожидания до нескольких минут. Ваш прежний уровень остаётся. |
+| en | Lumen HDR now pauses by itself while HGiG is on in the game menu, and comes back after it. Game mode alone does not pause it. A new row, Pause with HGiG, turns that off; it needs a newer Lumen Core. The screen scrolls, so 400 nits can be chosen too. The level in force has a mark, and if Lumen HDR does not start, the reason stands on the left. Checked by tests, not on a projector yet. |
+| ru | Lumen HDR теперь сам встаёт на паузу, пока в игровом меню включён HGiG, и потом возвращается. Один игровой режим паузы не вызывает. Отключить это можно новой строкой «Пауза при HGiG»; нужен более новый Lumen Core. Экран прокручивается, поэтому доступны и 400 нит. Действующий уровень отмечен, а если Lumen HDR не запустился, причина видна слева. Проверено тестами, на проекторе ещё нет. |

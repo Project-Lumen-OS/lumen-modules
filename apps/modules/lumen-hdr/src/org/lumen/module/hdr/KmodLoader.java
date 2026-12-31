@@ -26,7 +26,8 @@ import org.lumen.moduleapi.CoreProtocol;
  * <p>A request to the image's root loader costs Core's whole wait for an answer, 20 s, if the loader misses it. So all parameters
  * go in one request (Core API 15), and only those that change: against the values that the loaded module really has
  * ({@link Live}) and, before a load, against what Core got the last time ({@link Handed}; Core sets that again with the load
- * itself). The curve is then in the picture with the first HDR10 frame: the hub looks at the signal 25 times a second. Plain
+ * itself). The curve is then in the picture with the first HDR10 frame: the hub looks at the signal 25 times a second. The
+ * screen and the service of this app each have one of these, so what changes something does it one after the other. Plain
  * Java: the host tests run it against a fake Core.
  */
 final class KmodLoader {
@@ -48,6 +49,9 @@ final class KmodLoader {
      */
     static final String[] LEVELS = {"150", "200", "225", "250", "275", "300", "340", "400"};
     static final String DEFAULT_LEVEL = "340";
+    /** The parameter that lets the curve into the picture. At 0 the loaded module passes every picture on as the projector has it. */
+    private static final String ENABLE = "enable";
+    private static final Object TURN = new Object();
 
     /** This app's own shell (no root): runs the Support probe. */
     interface Shell {
@@ -95,6 +99,12 @@ final class KmodLoader {
         boolean loaded() { return LOADED.equals(state); }
 
         boolean blocked() { return BLOCKED.equals(state); }
+
+        /** Core's word for why it is not on, "" when it is or when nothing speaks against it. */
+        String trouble() {
+            if (loaded() && on) return "";
+            return blocked() ? BLOCKED : !why.isEmpty() ? why : reason;
+        }
     }
 
     /** What the loaded module does now (its stats file): HDR10 on screen, the Lumen curve in force. */
@@ -140,7 +150,7 @@ final class KmodLoader {
         p.put("knee_pct", "200");
         p.put("knee_min_pct", "25");
         p.put("end_slope_pct", "85");
-        p.put("enable", "1");
+        p.put(ENABLE, "1");
         return p;
     }
 
@@ -167,12 +177,19 @@ final class KmodLoader {
     /**
      * On at a level: the unit checked against the proven sets first (nothing is asked of Core on a unit that fails it), then
      * the parameters that differ from what Core or the loaded kernel module has, and the load when it is not loaded.
-     * Returns Core's state after it.
+     * {@code paused}: the level is for later, a pause ({@link HgigPause}) goes on. Returns Core's state after it.
      */
-    State on(String level) throws Failure {
+    State on(String level, boolean paused) throws Failure {
         Support.Match m = check();
         if (m.verdict != Support.Verdict.OK) throw new Failure(m.verdict, "");
         Map<String, String> want = params(level);
+        if (paused) want.put(ENABLE, "0");
+        synchronized (TURN) {
+            return on(want);
+        }
+    }
+
+    private State on(Map<String, String> want) throws Failure {
         State s = state();
         String before = handed.get();
         handed.put("");                                    // unknown until Core has all of them
@@ -186,6 +203,26 @@ final class KmodLoader {
         if (!load || !now.isEmpty()) hand(want, now);      // unreadable right after a load: Core has set them with it
         handed.put(text(want));
         return state();
+    }
+
+    /** The curve is out of the picture and the module still loaded: what the module says itself, or what Core got last where it cannot be read. */
+    boolean paused() {
+        String now = live.param(ENABLE);
+        return "0".equals(now != null ? now.trim() : parse(handed.get()).get(ENABLE));
+    }
+
+    /** Takes the curve out of the picture, or lets it in again. Core keeps that for the next load too, so a pause has to end with {@code false}. */
+    void pause(boolean on) throws Failure {
+        String v = on ? "0" : "1";
+        synchronized (TURN) {
+            Map<String, String> had = parse(handed.get());
+            String now = live.param(ENABLE);
+            if (v.equals(had.get(ENABLE)) && (now == null || v.equals(now.trim()))) return;
+            handed.put("");
+            hand(Map.of(ENABLE, v), Map.of());
+            had.put(ENABLE, v);
+            handed.put(text(had));
+        }
     }
 
     /** Hands Core the parameters that {@code has} does not have at this value, in their order and in one request. */
@@ -227,7 +264,9 @@ final class KmodLoader {
 
     /** Off: Core unloads it (and the hub when nothing else needs it) and no longer loads it after a power-on. */
     State off() throws Failure {
-        refusal(core.call(UNLOAD), null);
+        synchronized (TURN) {
+            refusal(core.call(UNLOAD), null);
+        }
         return state();
     }
 
