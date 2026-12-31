@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <resources>
+    <string name="dl_about">Dla wideo SDR. W ciemnych scenach laser świeci słabiej dla głębszej czerni, w jasnych wraca ustawiona jasność, nigdy wyższa. Najciemniejszy stopień zostawia jeszcze około jednej trzeciej światła, więc efekt jest umiarkowany; najlepiej widać go z opcją Głęboka czerń przy jasności od 8 do 10. Wstrzymuje się przy HDR, przy 3D i w trybie gry, a także gdy podczas jego pracy włączysz własną dynamiczną czerń projektora (DBLE); poza tym jest ona wtedy wyłączona. Chronionego wideo czasem nie da się zmierzyć, wtedy światło pozostaje takie, jak ustawiono. Nie używaj razem z XgimiDynamicEngine ani z innym programem, który steruje laserem.</string>
     <string name="dl_note_hdr">Pauza: przy HDR światło pozostaje zwykłe.</string>
     <string name="dl_note_3d">Pauza: przy 3D światło pozostaje zwykłe.</string>
     <string name="dl_note_game">Pauza: w trybie gry światło pozostaje zwykłe.</string>

@@ -1,20 +1,24 @@
 {
   "tagline": {
-    "en": "Deeper black in dark scenes, your full brightness in bright ones.",
-    "ru": "Глубже чёрный в тёмных сценах и вся ваша яркость в светлых."
+    "en": "Deeper black in dark SDR scenes, your full brightness in bright ones.",
+    "ru": "Глубже чёрный в тёмных сценах SDR и вся ваша яркость в светлых."
   },
   "features": {
     "en": [
-      "Follows the picture and gives dark scenes less laser light for deeper black.",
-      "Bright scenes get your brightness back.",
-      "Starts with the Balanced preset. A softer or a stronger one, or Off, is on its Picture row.",
-      "Pauses by itself in HDR, 3D and game mode, and says so under its row. Remove it to go back to the stock light."
+      "Follows the picture in SDR and gives dark scenes less laser light for a deeper black. Bright scenes get your brightness back.",
+      "The effect is modest: even the darkest step gives about a third of the light. It shows best with Deep black at brightness 8 to 10.",
+      "Pauses in HDR, 3D and game mode, and when you turn the projector's own DBLE on. The line under its row says why.",
+      "Starts with the Balanced preset. A softer or a stronger one, or Off, is on its Picture row. Remove it to go back to the stock light.",
+      "It never worked on these projectors before, because of a fault in Lumen Core. It needs the repaired Core, which the Store offers first.",
+      "Do not run it together with XgimiDynamicEngine or another program that drives the laser."
     ],
     "ru": [
-      "Следит за картинкой и в тёмных сценах убавляет свет лазера, чтобы чёрный был глубже.",
-      "В светлых сценах возвращает вашу яркость.",
-      "Начинает с режима Сбалансированный. Мягче, сильнее или Выкл выбираются в его строке на странице Изображение.",
-      "Сам встаёт на паузу в HDR, 3D и игровом режиме и говорит об этом под своей строкой. Удалите модуль, чтобы вернуть стоковый свет."
+      "Следит за картинкой в SDR и в тёмных сценах убавляет свет лазера, чтобы чёрный был глубже. В светлых сценах возвращает вашу яркость.",
+      "Эффект умеренный: даже на самой тёмной ступени остаётся около трети света. Лучше всего он виден в режиме Глубокий чёрный при яркости от 8 до 10.",
+      "Встаёт на паузу в HDR, 3D и игровом режиме, а также если вы включите собственный DBLE проектора. Строка под ним говорит почему.",
+      "Начинает с режима Сбалансированный. Мягче, сильнее или Выкл выбираются в его строке на странице Изображение. Удалите модуль, чтобы вернуть стоковый свет.",
+      "Раньше он не работал на этих проекторах из-за ошибки в Lumen Core. Ему нужен исправленный Core, магазин сначала предложит его.",
+      "Не запускайте вместе с XgimiDynamicEngine или другой программой, которая управляет лазером."
     ]
   }
 }

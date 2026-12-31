@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <resources>
+    <string name="dl_about">Per i video SDR. Nelle scene scure il laser dà meno luce per un nero più profondo; in quelle chiare torna la tua luminosità, mai di più. Il livello più scuro lascia ancora circa un terzo della luce, quindi l\'effetto è moderato; si vede meglio con Nero profondo e luminosità da 8 a 10. Va in pausa con HDR, con il 3D e in modalità gioco, e anche se attivi il nero dinamico del proiettore (DBLE) mentre è al lavoro; altrimenti nel frattempo è spento. A volte un video protetto non si può misurare, allora la luce resta come impostata. Non usarlo insieme a XgimiDynamicEngine o a un altro programma che controlla il laser.</string>
     <string name="dl_note_hdr">In pausa: con HDR la luce resta normale.</string>
     <string name="dl_note_3d">In pausa: con il 3D la luce resta normale.</string>
     <string name="dl_note_game">In pausa: in modalità gioco la luce resta normale.</string>
