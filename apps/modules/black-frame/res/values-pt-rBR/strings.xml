@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <resources>
     <string name="bf_level">Imagem preta: sensibilidade</string>
-    <string name="bf_level_note">Só preto real: a luz se apaga apenas quando a imagem inteira é realmente preta. Uma cena escura, um logotipo ou uma legenda a mantém acesa. Também cenas escuras: apaga com a mesma facilidade de antes.</string>
+    <string name="bf_level_note">Só preto real: a luz se apaga apenas quando não há nada na imagem, nem uma luz fraca. Se ficar acesa nas partes pretas de um filme com granulação, escolha “Também quase preto”. Também cenas escuras: imagens muito escuras também contam como pretas. O DBLE do próprio projetor também pode apagar a luz.</string>
     <string name="bf_level_black">Só preto real</string>
     <string name="bf_level_near">Também quase preto</string>
     <string name="bf_level_dark">Também cenas escuras</string>

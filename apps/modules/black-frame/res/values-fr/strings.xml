@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <resources>
     <string name="bf_level">Image noire : sensibilité</string>
-    <string name="bf_level_note">Noir réel seulement : la lumière s\'éteint seulement quand toute l\'image est vraiment noire. Une scène sombre, un logo ou un sous-titre la laisse allumée. Aussi les scènes sombres : elle s\'éteint aussi facilement qu\'avant.</string>
+    <string name="bf_level_note">Noir réel seulement : la lumière s\'éteint seulement quand il n\'y a rien dans l\'image, pas même une faible lueur. Si elle reste allumée dans les noirs d\'un film granuleux, choisissez « Aussi presque noir ». Aussi les scènes sombres : les images très sombres comptent aussi comme noires. Le DBLE du projecteur peut aussi éteindre la lumière.</string>
     <string name="bf_level_black">Noir réel seulement</string>
     <string name="bf_level_near">Aussi presque noir</string>
     <string name="bf_level_dark">Aussi les scènes sombres</string>
