@@ -62,11 +62,12 @@ public final class BlackFrameChoiceTest {
         m.put("black", frame());
         m.put("black as the capture rounds it", with(frame(), 0, W * H, 1, 1));
         m.put("black with two blocks a step off", with(with(frame(), 0, W * H, 1, 1), 0, 56, 2, 3));
-        m.put("faint stars", with(frame(), 0, 57, 2, 3));
-        m.put("one faint light", with(frame(), 900, 1, 4, 4));
+        m.put("black with weak grain in a stream", with(with(with(with(frame(), 0, 3500, 1, 1), 1, 589, 2, 2), 2, 36, 3, 3), 3, 6, 4, 4));
+        m.put("a faint glow", with(frame(), 0, 1001, 2, 4));
+        m.put("one faint light", with(frame(), 900, 1, 5, 5));
         m.put("a room that is just not black", with(frame(), 0, W * H, 1, 4));
         m.put("a lamp that is just not black", with(frame(), 0, 222, 12, 12));
-        m.put("black with the noise of a stream", with(frame(), 0, 30000, 1, 3));
+        m.put("black with grain in a stream", with(with(with(with(with(frame(), 0, 29000, 1, 1), 1, 15400, 2, 2), 2, 1470, 3, 3), 3, 212, 4, 4), 5, 37, 5, 7));
         m.put("black with strong grain", with(with(frame(), 0, 20000, 1, 4), 7, 218, 5, 11));
         m.put("a dark room", with(with(frame(), 0, 80000, 1, 4), 3, 12000, 5, 7));
         m.put("a dim lamp", with(with(with(frame(), 0, 1400, 1, 4), 5, 860, 5, 16), 11, 200, 17, 25));
@@ -85,9 +86,9 @@ public final class BlackFrameChoiceTest {
 
     @Test void eachSensitivityHasItsBlackPictures() {
         Map<String, List<String>> black = new LinkedHashMap<>();
-        List<String> all = new ArrayList<>(List.of("black", "black as the capture rounds it", "black with two blocks a step off"));
+        List<String> all = new ArrayList<>(List.of("black", "black as the capture rounds it", "black with two blocks a step off", "black with weak grain in a stream"));
         black.put("black", List.copyOf(all));
-        all.addAll(List.of("faint stars", "one faint light", "a room that is just not black", "a lamp that is just not black", "black with the noise of a stream", "black with strong grain"));
+        all.addAll(List.of("a faint glow", "one faint light", "a room that is just not black", "a lamp that is just not black", "black with grain in a stream", "black with strong grain"));
         black.put("near", List.copyOf(all));
         all.addAll(List.of("a dark room", "a dim lamp", "a faint logo"));
         black.put("dark", List.copyOf(all));

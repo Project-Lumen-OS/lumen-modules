@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <resources>
     <string name="bf_level">黑场：灵敏度</string>
-    <string name="bf_level_note">仅纯黑：只有画面中什么都没有，连微弱的光点也没有时，才关闭光源。如果在颗粒较重的影片的黑色部分仍然点亮，请选择“包括接近全黑”。包括暗场景：非常暗的画面也算作全黑。投影仪自身的 DBLE 也可能关闭光源。</string>
+    <string name="bf_level_note">仅纯黑：只有画面中什么都没有时才关闭光源。微弱的光点会让光源保持点亮，但单个极小的光点可能被漏掉。如果影片或流媒体的黑色中带有颗粒，淡出到黑时光源可能仍然点亮：“包括接近全黑”会像 3.4 版那样在此时关闭。包括暗场景：非常暗的画面也算作全黑。投影仪自身的 DBLE 也可能关闭光源。</string>
     <string name="bf_level_black">仅纯黑</string>
     <string name="bf_level_near">包括接近全黑</string>
     <string name="bf_level_dark">包括暗场景</string>

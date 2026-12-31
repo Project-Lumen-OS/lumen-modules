@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <resources>
     <string name="bf_level">Czarna klatka: czułość</string>
-    <string name="bf_level_note">Tylko prawdziwa czerń: światło gaśnie tylko wtedy, gdy na obrazie nie ma nic, nawet słabego światełka. Jeśli świeci w czarnych partiach ziarnistego filmu, wybierz „Także prawie czerń”. Także ciemne sceny: bardzo ciemny obraz też liczy się jako czarny. Własne DBLE projektora też może wyłączać światło.</string>
+    <string name="bf_level_note">Tylko prawdziwa czerń: światło gaśnie tylko wtedy, gdy na obrazie nie ma nic. Słabe światełko zostawia je włączone, ale jedno malutkie może zostać przeoczone. Jeśli czerń filmu lub streamu ma ziarno, światło może świecić także w ściemnieniach: „Także prawie czerń” gasi je tam, jak wersja 3.4. Także ciemne sceny: bardzo ciemny obraz też liczy się jako czarny. Własne DBLE projektora też może wyłączać światło.</string>
     <string name="bf_level_black">Tylko prawdziwa czerń</string>
     <string name="bf_level_near">Także prawie czerń</string>
     <string name="bf_level_dark">Także ciemne sceny</string>

@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <resources>
     <string name="bf_level">Siyah kare: hassasiyet</string>
-    <string name="bf_level_note">Yalnızca gerçek siyah: ışık yalnızca görüntüde hiçbir şey, zayıf bir ışık bile olmadığında söner. Grenli bir filmin siyah yerlerinde açık kalıyorsa “Neredeyse siyah da” seçeneğini seçin. Karanlık sahneler de: çok karanlık görüntüler de siyah sayılır. Projektörün kendi DBLE işlevi de ışığı kapatabilir.</string>
+    <string name="bf_level_note">Yalnızca gerçek siyah: ışık yalnızca görüntüde hiçbir şey olmadığında söner. Zayıf bir ışık onu açık tutar, ancak tek bir minik nokta gözden kaçabilir. Bir filmin veya yayının siyahında gren varsa ışık kararmalarda açık kalabilir: “Neredeyse siyah da” onu 3.4 sürümü gibi orada söndürür. Karanlık sahneler de: çok karanlık görüntüler de siyah sayılır. Projektörün kendi DBLE işlevi de ışığı kapatabilir.</string>
     <string name="bf_level_black">Yalnızca gerçek siyah</string>
     <string name="bf_level_near">Neredeyse siyah da</string>
     <string name="bf_level_dark">Karanlık sahneler de</string>
