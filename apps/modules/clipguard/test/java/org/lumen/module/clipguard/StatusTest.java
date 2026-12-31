@@ -3,6 +3,7 @@ package org.lumen.module.clipguard;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,10 +44,14 @@ public final class StatusTest {
         @Override public boolean dbleOff() {
             asked++;
             busy = laser;
-            return !laser;
+            holds = !laser;
+            return holds;
         }
 
-        @Override public void dbleBack() { backs++; }
+        @Override public void dbleBack() {
+            backs++;
+            holds = false;
+        }
 
         @Override public boolean busy() { return busy; }
 
@@ -71,6 +76,7 @@ public final class StatusTest {
         u.after(200);
         assertEquals(1, u.asked, "only once whether another add-on has it");
         assertEquals(1, u.backs, "what was taken for the question is given back");
+        assertEquals(4, u.reads, "the menu once a minute, for something is in the way");
         u.bright = true;
         assertEquals(Why.DBLE_OFF, u.after(20), "holding a DBLE that is off is no work");
     }
@@ -136,6 +142,36 @@ public final class StatusTest {
         u.bright = false;
         assertEquals(Why.DBLE_OFF, u.after(1), "the hold is over");
         assertEquals(3, u.reads);
+    }
+
+    /** Each read of the menu holds up the loop that judges the frames. */
+    @Test void aFilmWithDbleOnIsNotHeldUpForAQuestion() {
+        assertEquals(Why.WORKS, u.after(3600));
+        assertEquals(1, u.reads);
+        u.watched = true;
+        u.after(10);
+        assertEquals(3, u.reads, "somebody looks");
+    }
+
+    /** A bright film in another picture mode, in which the user has DBLE off: who opens the screen must not read that ClipGuard works. */
+    @Test void whoLooksIsToldInAHoldToo() {
+        u.bright = true;
+        u.after(5);
+        u.news.add("picture_mode movie");
+        u.menu = false;
+        u.watched = true;
+        assertEquals(Why.WORKS, u.after(2), "the picture does not stand yet");
+        assertEquals(0, u.reads);
+        assertEquals(Why.DBLE_OFF, u.after(1));
+        assertTrue(u.holds, "the scene is bright, so it is taken again after the question");
+        int backs = u.backs;
+        assertEquals(Why.DBLE_OFF, u.after(30));
+        assertEquals(backs, u.backs, "one question for a picture");
+        u.news.add("picture_mode standard");
+        u.menu = true;
+        assertEquals(Why.WORKS, u.after(30));
+        assertEquals(2, u.reads);
+        assertTrue(u.holds);
     }
 
     @Test void aMenuThatDoesNotAnswerIsAskedAgain() {

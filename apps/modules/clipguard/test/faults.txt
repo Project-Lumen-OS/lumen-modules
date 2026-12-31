@@ -123,6 +123,17 @@ picture of before in a hold
 blind at once
 -BLIND_MS = 3000L
 +BLIND_MS = 0L
+menu read all through a film
+-free() ? NEVER : READ_MS
++READ_MS
+who looks hears nothing in a hold
+-if (watched && dble == null && (
++if (false && (
+asked in a hold before the picture stands
+-(again == NEVER || now >= again)
++true
+hold lost by the question
+-core.dbleOff();
 menu read every second
 -READ_MS = 60_000L
 +READ_MS = 0L
