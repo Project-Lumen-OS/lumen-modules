@@ -23,7 +23,9 @@ import java.util.Collection;
  * change) only starts the safety checks at 5, 10 and 20 s ({@link #CHECKS_MS}); any new event cancels the pending ones
  * and starts over. The status 3 event (the signal is stable) is not a trigger: it comes before the reload. At most one
  * write per event ({@link #epoch}), whatever became of it, so a vendor or a menu that refuses it or puts the old value back
- * is asked again by the next event at the earliest; a write is only made when the colour space on screen differs.
+ * is asked again by the next event at the earliest; a write is only made when the colour space on screen differs. An event
+ * that comes within {@link #RELOAD_MS} behind a write may be the vendor's answer to it, the reload of the picture, and is no
+ * new reason for a write that did not stay ({@link #notTaken}): or each write would bring the next one.
  *
  * <p>An SDR source that changes only its colour space comes without an event. So while the label decides what an SDR input
  * shows and no check is planned, the driver looks at the label alone every {@link #LOOK_MS} ({@link #lookDue}). Another one than
@@ -48,6 +50,8 @@ public final class AutoColorSpace {
 
     /** The checks after any signal event: after the longest reload measured (3.1 s), then two safety checks. */
     public static final long[] CHECKS_MS = {5_000L, 10_000L, 20_000L};
+    /** The vendor's own reload behind a write, with the event it may send, is over by then (the longest one measured took 3.1 s). */
+    public static final long RELOAD_MS = 5_000L;
     /** Between two looks at the label alone: one short vendor call in ten seconds, also while a game runs. */
     public static final long LOOK_MS = 10_000L;
     /** A label that Core could not read in time, for one while the vendor loads a picture mode. */
@@ -128,6 +132,10 @@ public final class AutoColorSpace {
     private boolean immediate;
     private long epoch;
     private long wroteEpoch = -1;
+    /** The last write (slot and colour space) and its time, null once an event came that is no answer to it, and whether it is not made again until then. */
+    private String asked;
+    private long askedAt;
+    private boolean spent;
     /** The SDR input whose label Auto follows now, 0 none, when to look at it next, and the label of the last decision since the last event. */
     private int lookPort;
     private long lookAt;
@@ -141,6 +149,7 @@ public final class AutoColorSpace {
     /** Any signal event but the HDR type: cancels what was pending and plans the checks at 5, 10 and 20 s. */
     public synchronized void signalEvent(long now) {
         epoch++;
+        if (now - askedAt >= RELOAD_MS) asked = null;
         answered = UNREAD;
         immediate = false;
         pending = new long[CHECKS_MS.length];
@@ -243,14 +252,15 @@ public final class AutoColorSpace {
         answered = s.label;
         if (want == null || !s.options.contains(want)) return Plan.NONE.why(s.label == UNREAD ? "label not read" : "no change for label " + s.label);
         if (!other) return new Plan(null, "same", null, AUTO.equals(choice) ? want : null);
+        if (notTaken(slot, want)) return Plan.NONE.why("not taken a moment ago");
         return new Plan(want, "label " + s.label + " hdr " + s.hdr, slot, AUTO.equals(choice) ? want : null);
     }
 
     /** The slot is the user's again: give back what Auto replaced, only while the value on screen is Auto's own. */
     private Plan restore(Seen s, String slot) {
-        String manual = memory.manual(slot), owned = memory.owned(slot);
-        if (owned == null) return Plan.NONE.why("off for " + s.mode);
-        if (!owned.equals(s.value)) {
+        String manual = memory.manual(slot);
+        if (!memory.has(slot)) return Plan.NONE.why("off for " + s.mode);
+        if (!memory.owns(slot, s.value)) {
             memory.forget(slot);
             return Plan.NONE.why("changed by hand");
         }
@@ -259,7 +269,23 @@ public final class AutoColorSpace {
             return Plan.NONE.why("nothing to give back");
         }
         if (wroteEpoch == epoch) return Plan.NONE.why("one write per event");
+        if (notTaken(slot, manual)) return Plan.NONE.why("not given back a moment ago");
         return new Plan(manual, GIVE_BACK, slot, null);
+    }
+
+    /**
+     * This write did not stay, and nothing came since but what may be the vendor's reload behind it. A refused one is not made
+     * again then. One that was on screen, and that the reload took away, is made once more: that reload may have been the one
+     * of the signal, which was still under way.
+     */
+    private boolean notTaken(String slot, String want) { return spent && (slot + "=" + want).equals(asked); }
+
+    private void done(Plan p, boolean taken, long now) {
+        String write = p.slot + "=" + p.write;
+        wroteEpoch = epoch;
+        spent = !taken || write.equals(asked);
+        asked = write;
+        askedAt = now;
     }
 
     /** The switch is off: the slot on screen gets its value back now, when Auto had replaced it. */
@@ -272,22 +298,22 @@ public final class AutoColorSpace {
 
     /**
      * The driver's report of a write that was done, and {@code after}, what is on screen behind it (null: not read). One write
-     * per event is spent whatever the answer. A write that nobody saw is kept in mind as Auto's, or the value that the user had
-     * there would be lost: {@link #restore} compares with the screen before it gives anything back, so nothing is lost if the
-     * vendor did not take it.
+     * per event is spent whatever the answer. A write that nobody saw is kept in mind as Auto's, beside the one before it, or the
+     * value that the user had there would be lost: {@link #restore} compares with the screen before it gives anything back, so it
+     * comes back whether the vendor took that write or not.
      */
-    public synchronized Wrote applied(Plan p, String before, Seen after) {
-        wroteEpoch = epoch;
+    public synchronized Wrote applied(Plan p, String before, Seen after, long now) {
         boolean seen = after != null && after.value != null && p.slot.equals(after.slot());
-        if (seen && !p.write.equals(after.value)) return Wrote.REFUSED;
-        if (!GIVE_BACK.equals(p.why)) memory.wrote(p.slot, before, p.write);
+        if (seen && !p.write.equals(after.value)) return refused(p, now);
+        done(p, true, now);
+        if (!GIVE_BACK.equals(p.why)) memory.wrote(p.slot, before, p.write, seen);
         else if (seen) memory.forget(p.slot);
         return seen ? Wrote.KEPT : Wrote.UNSEEN;
     }
 
     /** The driver's report of a write that the menu or the vendor refused. */
-    public synchronized Wrote refused() {
-        wroteEpoch = epoch;
+    public synchronized Wrote refused(Plan p, long now) {
+        done(p, false, now);
         return Wrote.REFUSED;
     }
 
@@ -295,6 +321,7 @@ public final class AutoColorSpace {
     public synchronized void changedByHand(int port, String mode, int hdr) {
         if (mode == null) return;
         memory.turnOff(mode);
+        lookPort = 0;                                                 // no event follows, and the label decides nothing here now
         if (port > 0 && hdr >= 0) memory.forget(Memory.slot(port, mode, hdr));
     }
 
@@ -302,5 +329,6 @@ public final class AutoColorSpace {
     public synchronized void switchedOn() {
         memory.turnOnAll();
         wroteEpoch = -1;
+        asked = null;
     }
 }

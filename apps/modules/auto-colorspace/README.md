@@ -43,7 +43,7 @@ already holds; no new vendor call). The module:
   counts as an event: the checks at 5, 10 and 20 s follow, so a look by itself writes nothing, and a label that the projector refuses is
   asked for once. A look is one call of the vendor (930 of them on that unit: half in under 1 ms, 99 of 100 within 9 ms, the slowest
   0.37 s), a check is twelve and the values of the menu. No look in HDR, whose changes have their event, over the apps, without a signal,
-  for an input with a choice of its own, and while a check is planned;
+  for an input with a choice of its own, in a picture mode that a pick by hand has taken, and while a check is planned;
 - decides **nothing while the signal is gone** (event 0 `status:1`, until `status:3`, an event 13 or another input): the vendor may still
   tell the old size then, but neither the HDR type nor the label, and that reads as SDR in BT.709;
 - **any new event cancels the pending checks** and starts over;
@@ -52,10 +52,15 @@ already holds; no new vendor call). The module:
 - **writes only when the colour space on screen differs** (every switch is a saved write plus a CCA reload), at most
   **once per event** (the 5, 10 and 20 s checks of one event share one write), and reads it back;
 - that one write is spent whatever became of it. So a menu that refuses, or a vendor that puts the old value back, is asked again by the
-  next event at the earliest. A write brings no event itself (in that log the next one came 38 s behind a write at the earliest,
-  but for one where the user left the input), so this cannot go round;
+  next event at the earliest;
+- an event **within 5 s behind a write** (`RELOAD_MS`) may be the vendor's own reload for that write and is no reason to repeat it: a write
+  that was refused or not kept waits for a later event, one that was on screen and that the reload took away is made once more and then
+  waits too. In the log of the TITAN Noir Max a write brought no event (the next one came 38 s behind it at the earliest, but for one where
+  the user left the input). What a Z9X or a Z9X HB sends there is not known, and without this rule each write could bring the next one. The
+  price: a real new signal in those 5 s, with the same HDR type and the same answer, does not repeat a refused write;
 - a write whose read-back is missing or belongs to another slot is **no refusal**: the user has left the input at that moment. It is
-  remembered as Auto's, with the value that the user had before it;
+  remembered as Auto's, with the value that the user had before it. Where Auto had written before, both of its values are remembered until
+  a write is seen again, because the slot may hold either;
 - never touches the internal player or the home screen (Core reports port 0 there, nothing is read or written).
 
 ### In a game
@@ -135,6 +140,7 @@ shows nothing. No new HAL call: the reads are the signal panel's, the write is t
 - HDR labelled BT.709 (HLG or HDR10) and HDR with no label; P3 and opRGB labels.
 - Built-in apps: untouched by design (no HDMI label, the decoder fallback is a guess); internal playback is never read or
   written.
+- Z9X, Z9X HB: whether the vendor's reload behind a write sends an event 13 there.
 - In a game: whether another value than Native stays through a new signal, HDR, the input lag with BT.709 or BT.2020 against Native, and
   whether anybody feels the look at the label. A write lands there, by the log of one TITAN Noir Max.
 - TV-led Dolby Vision, BT.2020 against Native with a meter (expected a small difference: the Titan's own Dolby target

@@ -199,6 +199,57 @@ public final class DriverTest {
         assertTrue(v.kv.getOrDefault("slots", "").isEmpty(), "a refused write leaves nothing remembered");
     }
 
+    /** The vendor answers each write with a reload of the picture and an event 13 a second later, which is no new signal: the minute that follows is quiet. */
+    private static int writesOfAMinute(Vendor v, Driver d, Runnable reload) {
+        long[] at = {Long.MAX_VALUE};
+        v.writes.clear();
+        v.behindWrite = () -> at[0] = v.now + 1_000;
+        for (long end = v.now + 60_000; v.now < end; v.now += 250) {
+            if (v.now >= at[0]) {
+                at[0] = Long.MAX_VALUE;
+                reload.run();
+                d.event("signal", "13:Hdrtype:" + v.hdr);
+            }
+            d.tick();
+        }
+        return v.writes.size();
+    }
+
+    @Test void theReloadBehindAWriteThatDidNotStayBringsNoOtherWrite() {
+        for (int hdr : new int[] {0, 1}) {
+            java.util.Map<String, java.util.function.Consumer<Vendor>> vendors = java.util.Map.of(
+                    "the menu refuses it", v -> v.refuse = "rules_office",
+                    "the vendor does not keep it", v -> v.takes = "no");
+            vendors.forEach((what, how) -> {
+                Vendor v = new Vendor(); v.hdr = hdr; v.label = 1;
+                how.accept(v);
+                Driver d = driver(v);
+                assertEquals(1, writesOfAMinute(v, d, () -> { }), what + ", HDR type " + hdr);
+                v.refuse = null;
+                v.takes = "yes";
+                d.event("signal", "13:Hdrtype:" + hdr);
+                d.tick();
+                assertEquals("bt2020", v.value, what + ": a new signal is tried again");
+            });
+            Vendor v = new Vendor(); v.hdr = hdr; v.label = 1;
+            assertEquals(2, writesOfAMinute(v, driver(v), () -> v.value = "native"), "on screen, and the reload loads the old one: once more, and no third time, HDR type " + hdr);
+        }
+    }
+
+    @Test void aGiveBackThatDoesNotStayIsNoLoopEither() {
+        Vendor v = new Vendor(); v.hdr = 1; v.label = 1;
+        Driver d = driver(v);
+        run(d, v, 21_000);
+        v.takes = "no";
+        v.enabled = false;
+        assertEquals(1, writesOfAMinute(v, d, () -> { }), "the vendor does not take the user's value back");
+        assertEquals("1.movie.1=native:bt2020", v.kv.get("slots"), "... it is still owed");
+        v.takes = "yes";
+        d.event("signal", "13:Hdrtype:1");
+        d.tick();
+        assertEquals("native", v.value, "... and given with the next signal");
+    }
+
     @Test void aColourSpacePickedByHandTurnsAutoOffForThatPictureMode() {
         // Auto remembers the value it replaced; the user's own change turns Auto off for that picture mode
         Vendor v = new Vendor(); v.hdr = 1; v.label = 1; v.value = "bt709";
@@ -498,7 +549,7 @@ public final class DriverTest {
     @Test void theMemoryIsBounded() {
         // the memory is bounded and reads only inputs 1..4
         Memory mem = new Memory(new Vendor());
-        for (int i = 0; i < 130; i++) mem.wrote("1.m" + i + ".0", "native", "bt2020");
+        for (int i = 0; i < 130; i++) mem.wrote("1.m" + i + ".0", "native", "bt2020", true);
         assertTrue(mem.slotCount() == Memory.MAX_SLOTS, "the slot memory keeps at most " + Memory.MAX_SLOTS);
         Vendor st = new Vendor();
         st.kv.put("inputs", "9=bt709,2=native_ext");
@@ -583,6 +634,7 @@ public final class DriverTest {
         java.util.Map<String, java.util.function.BiConsumer<Vendor, Driver>> until = java.util.Map.of(
                 "the signal goes", (v, d) -> d.event("signal", "0:status:1"),
                 "the user goes to the home screen", (v, d) -> { v.port = 0; d.event("source", "0"); },
+                "the user picks a colour space by hand", (v, d) -> { v.value = "p3"; d.event("feature", "picture.gamut=p3"); },
                 "the switch goes off", (v, d) -> v.enabled = false);
         until.forEach((what, how) -> {
             Vendor v = new Vendor(); v.label = 3; v.value = "bt709";
@@ -656,6 +708,52 @@ public final class DriverTest {
             d.tick();
             assertEquals("p3", v.value, "switched off: the user has his own back");
         }
+    }
+
+    /** Auto had written into that slot before: whether the write that nobody saw landed or not, the user has his own back. */
+    @Test void aWriteThatNobodySawDoesNotReplaceTheOneBefore() {
+        for (String takes : new String[] {"yes", "no"}) {
+            Vendor v = new Vendor(); v.label = 3;
+            Driver d = driver(v);
+            run(d, v, 21_000);
+            assertEquals("1.movie.0=native:bt709", v.kv.get("slots"), "(setup) BT.709 over the user's Native");
+            for (int time = 0; time < 2; time++) {
+                v.port = 1;
+                v.label = 1;
+                v.value = "bt709";
+                v.takes = takes;
+                v.behindWrite = () -> v.port = 0;
+                d.event("signal", "0:status:3");
+                run(d, v, 6_000);
+                assertEquals("1.movie.0=native:bt709.bt2020", v.kv.get("slots"), "nobody saw BT.2020: the slot holds one of the two");
+            }
+            v.takes = "yes";
+            v.behindWrite = null;
+            v.port = 1;
+            d.stop();
+            d = driver(v);                                         // a sleep between: the memory is read again
+            v.enabled = false;
+            run(d, v, 6_000);
+            assertEquals("native", v.value, "switched off, taken " + takes + ": the user's own is back");
+            assertTrue(v.kv.get("slots").isEmpty(), "... and nothing is owed");
+        }
+    }
+
+    @Test void aWriteThatWasSeenIsTheOnlyOneOfAuto() {
+        Vendor v = new Vendor(); v.label = 3;
+        Driver d = driver(v);
+        run(d, v, 21_000);
+        v.label = 1;
+        d.event("signal", "0:status:3");
+        run(d, v, 6_000);
+        assertEquals("1.movie.0=native:bt2020", v.kv.get("slots"), "BT.709 before, BT.2020 now, both seen");
+        v = new Vendor();
+        Memory m = new Memory(v);
+        m.wrote("1.movie.0", "native", "bt709", true);
+        m.wrote("1.movie.0", "bt709", "bt2020", false);
+        assertTrue(m.owns("1.movie.0", "bt709") && m.owns("1.movie.0", "bt2020") && !m.owns("1.movie.0", "native"), "one of the two");
+        m.wrote("1.movie.0", "bt709", "bt2020", true);
+        assertEquals("1.movie.0=native:bt2020", v.kv.get("slots"), "seen: BT.709 there would be the user's now");
     }
 
     @Test void aGiveBackThatNobodySawIsLookedAtAgain() {

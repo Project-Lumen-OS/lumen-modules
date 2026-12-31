@@ -54,10 +54,9 @@ final class Vendor implements Driver.Reads, Memory.Store, Driver.Out {
 
     @Override public Driver.Answer set(String token) {
         writes.add(port + ":" + mode + ":" + hdr + "=" + token);
-        if (refuse != null) return new Driver.Answer(refuse, null);
-        if ("yes".equals(takes)) value = token;
+        if (refuse == null && "yes".equals(takes)) value = token;
         if (behindWrite != null) behindWrite.run();
-        return new Driver.Answer(null, seen(true));
+        return new Driver.Answer(refuse, refuse == null ? seen(true) : null);
     }
 
     @Override public boolean enabled() { return enabled; }

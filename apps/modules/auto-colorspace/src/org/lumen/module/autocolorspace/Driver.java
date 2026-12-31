@@ -124,7 +124,7 @@ public final class Driver {
         ownToken = p.write;
         Answer done = r.set(p.write);
         AutoColorSpace.Seen after = done == null ? null : done.after();
-        AutoColorSpace.Wrote is = done != null && done.refused() != null ? auto.refused() : auto.applied(p, before, after);
+        AutoColorSpace.Wrote is = done != null && done.refused() != null ? auto.refused(p, r.nowMs()) : auto.applied(p, before, after, r.nowMs());
         if (is == AutoColorSpace.Wrote.REFUSED) ownToken = null;       // no echo of a write that did not take
         else ownAt = r.nowMs();                                        // a vendor that loads another input takes seconds, and the echo comes behind that
         out.line(why + ": " + p + " -> " + (done == null ? "no answer" : done.refused() != null ? "refused " + done.refused()

@@ -9,10 +9,10 @@
     after 6 to 16 seconds. It needs Core level 19 too.
   - A colour space picked by hand still turns Auto off for that picture mode, and now a line under the switch says so.
   - A write that nobody could see, because the user left the input at that moment, was taken for a refusal. The user's own colour space
-    of that input was not remembered then and did not come back when Auto was switched off.
+    of that input was not remembered then and did not come back when Auto was switched off. It comes back whether that write landed or not.
   - Nothing is decided while the signal is gone. With BT.2020 on screen a pause of more than 5 seconds could have written BT.709.
-  - After a refused write the next signal event counts at once. Before, the same value was closed for 30 seconds, longer than the checks
-    of that event.
+  - After a refused write the next signal event counts again. Before, the same value was closed for 30 seconds, longer than the checks
+    of that event. Only an event within 5 seconds behind the write does not repeat it: it may be the projector's own reload.
 - 1.1: with the switch off every input, picture mode and HDR type gets the colour space back that the user had there, the
   one on screen at once and the others as soon as they come on screen. Before, only the one on screen did, and the others
   kept what Auto had chosen. The line "Auto (BT.2020)" goes away wherever Auto decides nothing: on an input with an own

@@ -71,26 +71,44 @@ newer event ignored
 # one write per event, refusals, read-back
 write not counted
 -        wroteEpoch = epoch;
--        boolean seen
-+        boolean seen
 refusal not counted
--        wroteEpoch = epoch;
--        return Wrote.REFUSED;
-+        return Wrote.REFUSED;
+-        done(p, false, now);
+the reload behind a write is a new signal
+-if (now - askedAt >= RELOAD_MS) asked = null;
++asked = null;
+a refusal counts for ever
+-if (now - askedAt >= RELOAD_MS) asked = null;
+a write that the reload takes away for ever
+-spent = !taken || write.equals(asked);
++spent = !taken;
+a write that the reload takes away once
+-spent = !taken || write.equals(asked);
++spent = true;
+a refusal is made once more
+-spent = !taken || write.equals(asked);
++spent = write.equals(asked);
+give back for ever
+-if (notTaken(slot, manual)) return Plan.NONE.why("not given back a moment ago");
 same value written
 -s.options.contains(want) && !want.equals(s.value);
 +s.options.contains(want);
 readback ignored
--if (seen && !p.write.equals(after.value)) return Wrote.REFUSED;
+-if (seen && !p.write.equals(after.value)) return refused(p, now);
 unseen is refused
--if (seen && !p.write.equals(after.value)) return Wrote.REFUSED;
-+if (!seen || !p.write.equals(after.value)) return Wrote.REFUSED;
+-if (seen && !p.write.equals(after.value)) return refused(p, now);
++if (!seen || !p.write.equals(after.value)) return refused(p, now);
 another slot answers for this one
 -p.slot.equals(after.slot());
 +true;
 write not remembered
--if (!GIVE_BACK.equals(p.why)) memory.wrote(p.slot, before, p.write);
+-if (!GIVE_BACK.equals(p.why)) memory.wrote(p.slot, before, p.write, seen);
 +if (!GIVE_BACK.equals(p.why)) { }
+unseen write replaces the one before
+-memory.wrote(p.slot, before, p.write, seen);
++memory.wrote(p.slot, before, p.write, true);
+seen write beside the one before
+-memory.wrote(p.slot, before, p.write, seen);
++memory.wrote(p.slot, before, p.write, false);
 
 # the look at the label alone
 no look
@@ -116,6 +134,8 @@ change behind a write forgotten
 -if (other && wroteEpoch == epoch) return
 +if (other && wroteEpoch == epoch) answered = s.label;
 +        if (other && wroteEpoch == epoch) return
+look after a pick by hand
+-lookPort = 0;                                                 // no event follows, and the label decides nothing here now
 undecided event forgotten
 -        answered = UNREAD;
 -        immediate = false;
@@ -263,16 +283,19 @@ echo forever
 manual not kept
 -String manual = e != null && !e[0].isEmpty() ? e[0] : before == null ? "" : before;
 +String manual = "";
+unseen write twice in the memory
+-owns(slot, written) ? e[1] : e[1] + "." + written;
++e[1] + "." + written;
 manual overwritten
 -String manual = e != null && !e[0].isEmpty() ? e[0] : before == null ? "" : before;
 +String manual = before == null ? "" : before;
 
 == src/org/lumen/module/autocolorspace/AutoColorSpace.java
 restore over hand value
--if (!owned.equals(s.value)) {
+-if (!memory.owns(slot, s.value)) {
 +if (false) {
 restore unowned
--if (owned == null) return Plan.NONE.why("off for " + s.mode);
+-if (!memory.has(slot)) return Plan.NONE.why("off for " + s.mode);
 give back not forgotten
 -else if (seen) memory.forget(p.slot);
 give back that nobody saw is forgotten
