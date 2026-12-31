@@ -270,6 +270,7 @@ public final class DriverTest {
         d.event("signal", "13:Hdrtype:1");
         run(d, v, 25_000);
         assertTrue(v.writes.isEmpty(), "... and it writes nothing there any more");
+        assertTrue(v.log.get(v.log.size() - 1).endsWith("(off for movie)"), "... and its log says why: " + v.log.get(v.log.size() - 1));
         assertEquals("off", v.picks.get(v.picks.size() - 1), "... the line stays through the checks");
         v.mode = "standard";
         d.event("picture_mode", "standard");
