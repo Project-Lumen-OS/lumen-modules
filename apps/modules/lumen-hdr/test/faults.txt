@@ -108,6 +108,7 @@ an old Core is asked
 +does != null && !does.hdr10 ? Boolean.FALSE : hgig(core);
 the pause outlives the row
 -if (loader.paused()) loader.pause(false);
++if (loader.paused()) loader.pause(true);
 a late step takes it again
 -ended = true;
 the row is not asked
