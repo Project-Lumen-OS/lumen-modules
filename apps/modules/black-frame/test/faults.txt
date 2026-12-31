@@ -6,32 +6,47 @@
 #   +TEXT          what comes in its place, nothing without such a line
 
 == src/org/lumen/module/blackframe/Choice.java
-dark room is black
--level true_black 4 12 2000
-+level true_black 7 12 2000
-dim lamp is black
--level true_black 4 12 2000
-+level true_black 4 25 12000
-faint logo is black
--level true_black 4 12 2000
-+level true_black 4 15 4000
-grain is a picture
--level true_black 4 12 2000
-+level true_black 4 12 500
-one bright noise pixel is a picture
--level true_black 4 12 2000
-+level true_black 4 8 2000
+a very dark room is black
+-level true_black 1 4 9000
++level true_black 4 4 9000
+a faint light is black
+-level true_black 1 4 9000
++level true_black 1 5 9000
+a lamp at code 12 is black
+-level true_black 1 4 9000
++level true_black 1 12 2000
+a faint glow is black
+-level true_black 1 4 9000
++level true_black 1 4 9100
+the rounding of black is a picture
+-level true_black 1 4 9000
++level true_black 0 4 9000
+weak grain is too high
+-level true_black 1 4 9000
++level true_black 1 3 9000
+weak grain is too much
+-level true_black 1 4 9000
++level true_black 1 4 5000
 true black not chosen
 -, "preset true_black"
 near as dark
--level near_black 8 32 2000
+-level near_black 4 12 2000
 +level near_black 16 64 2000
+near takes a dark room
+-level near_black 4 12 2000
++level near_black 8 12 2000
+near takes a logo
+-level near_black 4 12 2000
++level near_black 4 15 4000
 near as black
--level near_black 8 32 2000
-+level near_black 4 32 2000
-near without noise
--level near_black 8 32 2000
-+level near_black 8 10 2000
+-level near_black 4 12 2000
++level near_black 1 4 9000
+near without grain
+-level near_black 4 12 2000
++level near_black 4 12 500
+near without one bright noise pixel
+-level near_black 4 12 2000
++level near_black 4 8 2000
 dark as near
 -"preset video_black"
 +"preset balanced"

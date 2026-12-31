@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <resources>
     <string name="bf_level">黒画面：感度</string>
-    <string name="bf_level_note">完全な黒のみ：画面全体が本当に黒いときだけ光源を消します。暗いシーン、ロゴ、字幕があれば点灯したままです。暗いシーンも：これまでと同じように消えます。</string>
+    <string name="bf_level_note">完全な黒のみ：画面に何もないときだけ光源を消します。かすかな光があれば点灯したままですが、ごく小さな光が1つだけだと見落とすことがあります。映画や配信の黒に粒子があると、フェード中も点灯したままのことがあります。「ほぼ黒も」なら、3.4と同じようにそこでも消します。暗いシーンも：とても暗い映像も黒とみなします。プロジェクター自体のDBLEが光源を消すこともあります。</string>
     <string name="bf_level_black">完全な黒のみ</string>
     <string name="bf_level_near">ほぼ黒も</string>
     <string name="bf_level_dark">暗いシーンも</string>

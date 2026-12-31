@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<!-- System monitor: its rows, and the card: a title of at most 32 characters and lines of at most 48, with the longest numbers (MonitorCardTest). -->
+<resources>
+    <string name="sysmon_title">System monitor</string>
+    <string name="sysmon_about">A card in a corner of the picture with the load of the processor, the free memory, the temperature and the network. Its title says what is short when a film stutters. Nothing leaves the projector.</string>
+    <string name="sysmon_small">Small</string>
+    <string name="sysmon_full">Full</string>
+    <string name="sysmon_place">System monitor: corner</string>
+    <string name="sysmon_pace">System monitor: refresh</string>
+    <string name="sysmon_1">Every second</string>
+    <string name="sysmon_2">Every 2 seconds</string>
+    <string name="sysmon_5">Every 5 seconds</string>
+    <string name="sysmon_fine">Nothing is short</string>
+    <string name="sysmon_memory_short">Memory is short</string>
+    <string name="sysmon_memory_was_short">Memory was short %1$s min ago</string>
+    <string name="sysmon_processor_full">The processor is at its limit</string>
+    <string name="sysmon_storage_slow">The storage is too slow</string>
+    <string name="sysmon_core_full">One core is at its limit</string>
+    <string name="sysmon_processor">Processor: %1$s</string>
+    <string name="sysmon_core">core %1$s</string>
+    <string name="sysmon_percent">%1$s%%</string>
+    <string name="sysmon_memory">Memory: %1$s</string>
+    <string name="sysmon_mb">%1$s MB</string>
+    <string name="sysmon_free">free %1$s</string>
+    <string name="sysmon_swap">swap %1$s</string>
+    <string name="sysmon_network">Network: %1$s</string>
+    <string name="sysmon_speed">↓ %1$s ↑ %2$s Mbit/s</string>
+    <string name="sysmon_storage">Storage wait %1$s</string>
+    <string name="sysmon_past">Peak in 5 min: %1$s</string>
+    <string name="sysmon_busiest">Busiest: %1$s</string>
+    <string name="sysmon_largest">Largest: %1$s</string>
+    <string name="sysmon_old_core">Needs a newer Lumen OS. Look for the update of Lumen Core in Lumen Store</string>
+    <string name="sysmon_other_card">The card of another add-on is on the screen. This one comes back when that one is closed</string>
+</resources>

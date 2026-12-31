@@ -11,4 +11,5 @@
     <string name="acs_fix_p3">Zawsze DCI-P3</string>
     <string name="acs_fix_bt709">Zawsze BT.709</string>
     <string name="acs_pick">Auto (%s)</string>
+    <string name="acs_off">Wyłączone w tym trybie obrazu: przestrzeń barw zmieniono ręcznie. Aby znów używać Auto, wyłącz je i włącz.</string>
 </resources>

@@ -1,0 +1,8 @@
+# Recipe of the Lumen Store module System monitor (apps/modules/system-monitor): a card over the picture with the load of the projector. The numbers come from Lumen Core
+# (capability system, Core API 19), which draws the card too (Core API 9). The builder of the card is the one of lumen-scopes. Signed by the Lumen module key.
+app       LumenModuleSystemMonitor
+module    lumen-module-api
+module    lumen-common-strings
+take      lumen-scopes src/org/lumen/scopes/Card.java src/org/lumen/scopes/Fmt.java src/org/lumen/scopes/Plot.java src/org/lumen/scopes/Words.java
+top       apps/modules/system-monitor
+skip      build/ store/ test/ tools/ *.apk CHANGES*.md CHANGELOG.md README*.md .DS_Store app.layers

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="sysmon_title">Systemmonitor</string>
+    <string name="sysmon_about">Eine Karte in einer Ecke des Bildes: Prozessorlast, freier Speicher, Temperatur und Netzwerk. Die Überschrift sagt, was knapp ist, wenn ein Film ruckelt. Nichts verlässt den Projektor.</string>
+    <string name="sysmon_small">Klein</string>
+    <string name="sysmon_full">Ausführlich</string>
+    <string name="sysmon_place">Systemmonitor: Ecke</string>
+    <string name="sysmon_pace">Systemmonitor: Aktualisierung</string>
+    <string name="sysmon_1">Jede Sekunde</string>
+    <string name="sysmon_2">Alle 2 Sekunden</string>
+    <string name="sysmon_5">Alle 5 Sekunden</string>
+    <string name="sysmon_fine">Es fehlt an nichts</string>
+    <string name="sysmon_memory_short">Speicher ist knapp</string>
+    <string name="sysmon_memory_was_short">Speicher war vor %1$s Min. knapp</string>
+    <string name="sysmon_processor_full">Prozessor am Limit</string>
+    <string name="sysmon_storage_slow">Disk zu langsam</string>
+    <string name="sysmon_core_full">Ein Kern am Limit</string>
+    <string name="sysmon_processor">Prozessor: %1$s</string>
+    <string name="sysmon_core">Kern %1$s</string>
+    <string name="sysmon_percent">%1$s %%</string>
+    <string name="sysmon_memory">Speicher: %1$s</string>
+    <string name="sysmon_mb">%1$s MB</string>
+    <string name="sysmon_free">frei %1$s</string>
+    <string name="sysmon_swap">Auslagerung %1$s</string>
+    <string name="sysmon_network">Netz: %1$s</string>
+    <string name="sysmon_speed">↓ %1$s ↑ %2$s Mbit/s</string>
+    <string name="sysmon_storage">Disk-Wartezeit %1$s</string>
+    <string name="sysmon_past">Spitze in 5 Min.: %1$s</string>
+    <string name="sysmon_busiest">Am aktivsten: %1$s</string>
+    <string name="sysmon_largest">Am größten: %1$s</string>
+    <string name="sysmon_old_core">Braucht ein neueres Lumen OS. Das Update von Lumen Core ist im Lumen Store</string>
+    <string name="sysmon_other_card">Die Karte eines anderen Moduls ist auf dem Bildschirm. Diese kommt zurück, wenn jene schließt</string>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="sysmon_title">Жүйе мониторы</string>
+    <string name="sysmon_about">Экран бұрышындағы карточка: процессор жүктемесі, бос жад, температура және желі. Фильм кідірсе, тақырыпта не жетіспейтіні жазылады. Деректер проектордан шықпайды.</string>
+    <string name="sysmon_small">Қысқаша</string>
+    <string name="sysmon_full">Толық</string>
+    <string name="sysmon_place">Жүйе мониторы: бұрыш</string>
+    <string name="sysmon_pace">Жүйе мониторы: жаңарту</string>
+    <string name="sysmon_1">Әр секунд</string>
+    <string name="sysmon_2">Әр 2 секунд</string>
+    <string name="sysmon_5">Әр 5 секунд</string>
+    <string name="sysmon_fine">Бәрі жеткілікті</string>
+    <string name="sysmon_memory_short">Жад жетіспейді</string>
+    <string name="sysmon_memory_was_short">%1$s мин бұрын жад жетпеді</string>
+    <string name="sysmon_processor_full">Процессор шегіне жетті</string>
+    <string name="sysmon_storage_slow">Диск үлгермейді</string>
+    <string name="sysmon_core_full">Бір ядро шегіне жетті</string>
+    <string name="sysmon_processor">Процессор: %1$s</string>
+    <string name="sysmon_core">ядро %1$s</string>
+    <string name="sysmon_percent">%1$s%%</string>
+    <string name="sysmon_memory">Жад: %1$s</string>
+    <string name="sysmon_mb">%1$s МБ</string>
+    <string name="sysmon_free">бос %1$s</string>
+    <string name="sysmon_swap">своп %1$s</string>
+    <string name="sysmon_network">Желі: %1$s</string>
+    <string name="sysmon_speed">↓ %1$s ↑ %2$s Мбит/с</string>
+    <string name="sysmon_storage">Диск күту %1$s</string>
+    <string name="sysmon_past">5 мин ішіндегі шыңы: %1$s</string>
+    <string name="sysmon_busiest">Жүктейді: %1$s</string>
+    <string name="sysmon_largest">Жад алады: %1$s</string>
+    <string name="sysmon_old_core">Жаңарақ Lumen OS керек. Lumen Core жаңартуы Lumen Store ішінде</string>
+    <string name="sysmon_other_card">Экранда басқа модульдің карточкасы тұр. Ол жабылғанда бұл қайтып келеді</string>
+</resources>

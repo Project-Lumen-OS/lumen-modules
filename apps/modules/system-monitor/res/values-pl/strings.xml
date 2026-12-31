@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="sysmon_title">Monitor systemu</string>
+    <string name="sysmon_about">Karta w rogu obrazu: obciążenie procesora, wolna pamięć, temperatura i sieć. Tytuł mówi, czego brakuje, gdy film się zacina. Nic nie opuszcza projektora.</string>
+    <string name="sysmon_small">Krótki</string>
+    <string name="sysmon_full">Pełny</string>
+    <string name="sysmon_place">Monitor systemu: róg</string>
+    <string name="sysmon_pace">Monitor systemu: odświeżanie</string>
+    <string name="sysmon_1">Co sekundę</string>
+    <string name="sysmon_2">Co 2 sekundy</string>
+    <string name="sysmon_5">Co 5 sekund</string>
+    <string name="sysmon_fine">Niczego nie brakuje</string>
+    <string name="sysmon_memory_short">Brakuje pamięci</string>
+    <string name="sysmon_memory_was_short">Brakowało pamięci %1$s min temu</string>
+    <string name="sysmon_processor_full">Procesor na granicy</string>
+    <string name="sysmon_storage_slow">Dysk nie nadąża</string>
+    <string name="sysmon_core_full">Jeden rdzeń na granicy</string>
+    <string name="sysmon_processor">Procesor: %1$s</string>
+    <string name="sysmon_core">rdzeń %1$s</string>
+    <string name="sysmon_percent">%1$s%%</string>
+    <string name="sysmon_memory">Pamięć: %1$s</string>
+    <string name="sysmon_mb">%1$s MB</string>
+    <string name="sysmon_free">wolne %1$s</string>
+    <string name="sysmon_swap">swap %1$s</string>
+    <string name="sysmon_network">Sieć: %1$s</string>
+    <string name="sysmon_speed">↓ %1$s ↑ %2$s Mb/s</string>
+    <string name="sysmon_storage">Czekanie na dysk %1$s</string>
+    <string name="sysmon_past">Szczyt z 5 min: %1$s</string>
+    <string name="sysmon_busiest">Obciążają: %1$s</string>
+    <string name="sysmon_largest">Zajmują: %1$s</string>
+    <string name="sysmon_old_core">Wymaga nowszego Lumen OS. Aktualizacja Lumen Core jest w Lumen Store</string>
+    <string name="sysmon_other_card">Na ekranie jest karta innego modułu. Ta wróci, gdy tamta się zamknie</string>
+</resources>

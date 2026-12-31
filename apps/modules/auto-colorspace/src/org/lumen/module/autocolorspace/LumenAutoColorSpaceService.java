@@ -31,6 +31,8 @@ public final class LumenAutoColorSpaceService extends ModuleService {
                 reads.pick(token, token == null ? null : text("acs_pick", name(token)));
             }
 
+            @Override public void off() { reads.pick(null, text("acs_off")); }
+
             @Override public void line(String s) { Log.i(tag(), s); }
         }, reads);
         d.begin();

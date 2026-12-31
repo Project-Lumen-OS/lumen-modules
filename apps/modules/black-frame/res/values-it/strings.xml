@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <resources>
     <string name="bf_level">Immagine nera: sensibilità</string>
-    <string name="bf_level_note">Solo nero vero: la luce si spegne solo quando tutta l\'immagine è davvero nera. Una scena scura, un logo o un sottotitolo la lasciano accesa. Anche scene scure: si spegne facilmente come prima.</string>
+    <string name="bf_level_note">Solo nero vero: la luce si spegne solo quando nell\'immagine non c\'è nulla. Una luce debole la tiene accesa, ma una sola piccolissima può sfuggire. Se il nero di un film o di uno stream ha grana, può restare accesa nelle dissolvenze: «Anche quasi nero» lì la spegne, come la versione 3.4. Anche scene scure: anche le immagini molto scure contano come nere. Anche il DBLE del proiettore può spegnere la luce.</string>
     <string name="bf_level_black">Solo nero vero</string>
     <string name="bf_level_near">Anche quasi nero</string>
     <string name="bf_level_dark">Anche scene scure</string>

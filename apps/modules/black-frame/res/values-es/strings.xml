@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <resources>
     <string name="bf_level">Imagen negra: sensibilidad</string>
-    <string name="bf_level_note">Solo negro real: la luz se apaga solo cuando toda la imagen es negra de verdad. Una escena oscura, un logotipo o un subtítulo la mantienen encendida. También escenas oscuras: se apaga con la misma facilidad que antes.</string>
+    <string name="bf_level_note">Solo negro real: la luz se apaga solo cuando no hay nada en la imagen. Una luz tenue la mantiene encendida, aunque una sola muy pequeña puede pasar inadvertida. Si el negro de una película o un stream tiene grano, puede seguir encendida en los fundidos: «También casi negro» la apaga ahí, como la versión 3.4. También escenas oscuras: las imágenes muy oscuras cuentan también como negro. El DBLE propio del proyector también puede apagar la luz.</string>
     <string name="bf_level_black">Solo negro real</string>
     <string name="bf_level_near">También casi negro</string>
     <string name="bf_level_dark">También escenas oscuras</string>

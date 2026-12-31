@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="sysmon_title">Монітор системи</string>
+    <string name="sysmon_about">Картка в кутку екрана: завантаження процесора, вільна пам’ять, температура й мережа. У заголовку написано, чого бракує, коли фільм пригальмовує. Дані не залишають проєктор.</string>
+    <string name="sysmon_small">Стисло</string>
+    <string name="sysmon_full">Докладно</string>
+    <string name="sysmon_place">Монітор системи: кут</string>
+    <string name="sysmon_pace">Монітор системи: оновлення</string>
+    <string name="sysmon_1">Щосекунди</string>
+    <string name="sysmon_2">Кожні 2 секунди</string>
+    <string name="sysmon_5">Кожні 5 секунд</string>
+    <string name="sysmon_fine">Усього вистачає</string>
+    <string name="sysmon_memory_short">Пам’яті не вистачає</string>
+    <string name="sysmon_memory_was_short">Пам’яті бракувало %1$s хв тому</string>
+    <string name="sysmon_processor_full">Процесор на межі</string>
+    <string name="sysmon_storage_slow">Диск не встигає</string>
+    <string name="sysmon_core_full">Одне ядро на межі</string>
+    <string name="sysmon_processor">Процесор: %1$s</string>
+    <string name="sysmon_core">ядро %1$s</string>
+    <string name="sysmon_percent">%1$s %%</string>
+    <string name="sysmon_memory">Пам’ять: %1$s</string>
+    <string name="sysmon_mb">%1$s МБ</string>
+    <string name="sysmon_free">вільно %1$s</string>
+    <string name="sysmon_swap">підкачка %1$s</string>
+    <string name="sysmon_network">Мережа: %1$s</string>
+    <string name="sysmon_speed">↓ %1$s ↑ %2$s Мбіт/с</string>
+    <string name="sysmon_storage">Чекання диска %1$s</string>
+    <string name="sysmon_past">Пік за 5 хв: %1$s</string>
+    <string name="sysmon_busiest">Навантажують: %1$s</string>
+    <string name="sysmon_largest">Займають: %1$s</string>
+    <string name="sysmon_old_core">Потрібна новіша Lumen OS. Оновлення Lumen Core є в Lumen Store</string>
+    <string name="sysmon_other_card">На екрані картка іншого модуля. Ця повернеться, коли та закриється</string>
+</resources>

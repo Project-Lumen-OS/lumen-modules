@@ -1,6 +1,11 @@
 # Lumen HDR (apps/modules/lumen-hdr): its row on the Picture page opens the module's own screen (grammar:
 # apps/core/lumen-module-api ModuleRows; the menu shows it while the module is installed, the user may put it on the
-# quick menu)
+# quick menu). Under it the switch of the pause with HGiG: while it
+# is on, Lumen Core runs the module's service.
 row	picture	lumen_hdr	screen	app_name	.MainActivity
 summary	lumen_hdr	info_body
 pin	lumen_hdr	quick
+row	picture	hgig_pause	toggle	hgig_name
+summary	hgig_pause	hgig_sum
+default	hgig_pause	on
+run	hgig_pause

@@ -11,4 +11,5 @@
     <string name="acs_fix_p3">دائمًا DCI-P3</string>
     <string name="acs_fix_bt709">دائمًا BT.709</string>
     <string name="acs_pick">تلقائي (%s)</string>
+    <string name="acs_off">متوقف في وضع الصورة هذا: غيّرت مساحة الألوان يدويًا. أوقف الوضع التلقائي ثم شغّله لاستخدامه من جديد.</string>
 </resources>

@@ -8,6 +8,7 @@
       "BT.2020 or BT.709 as the source labels it, for SDR and HDR alike. Dolby Vision labelled BT.709 gets BT.2020.",
       "No label: SDR gets BT.709, HDR gets BT.2020. DCI-P3 only when the source really sends it.",
       "Acts only after the projector's own picture reload, never on the internal player, and writes only when something differs.",
+      "Works in game mode too, where the projector's own game menu has the color space. This needs Lumen Core level 19, so a newer Lumen OS.",
       "Native (external 3D LUT) per input: Auto never changes it. A color space you pick yourself turns Auto off for that picture mode.",
       "Off until you turn it on. Turn it off, and every input gets the color space back that you had there."
     ],
@@ -15,6 +16,7 @@
       "BT.2020 или BT.709, как указывает источник, и для SDR, и для HDR. Dolby Vision с меткой BT.709 получает BT.2020.",
       "Без метки: SDR получает BT.709, HDR получает BT.2020. DCI-P3 только если источник его действительно передаёт.",
       "Срабатывает только после собственной перезагрузки картинки проектором, не трогает встроенный плеер, пишет только при отличии.",
+      "Работает и в игровом режиме, если цветовое пространство есть в игровом меню самого проектора. Для этого нужен Lumen Core уровня 19, то есть более новая Lumen OS.",
       "Native (внешний 3D LUT) для каждого входа: Auto его не меняет. Цветовое пространство, выбранное вами вручную, выключает Auto для этого режима картинки.",
       "Выключено, пока вы его не включите. Выключите, и каждый вход получит обратно ваше цветовое пространство."
     ]
