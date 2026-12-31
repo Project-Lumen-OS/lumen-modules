@@ -248,6 +248,7 @@ public final class MainActivity extends Activity {
             case NO_ANSWER -> R.string.t_no_answer;
             case REFUSED -> R.string.t_refused;
             case KERNEL_ERROR -> R.string.t_kernel_error;
+            case SETTING -> R.string.t_setting;
             case OLD_SYSTEM -> R.string.t_old_system;
             case DAMAGED -> R.string.e_apk;
             case NO_CORE -> R.string.t_no_core;

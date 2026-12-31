@@ -18,7 +18,7 @@ import org.lumen.modules.testkit.ModuleFiles;
 /** A tester saw "off" and no reason. Each word that the loader can say has a text about what to do. */
 class TroubleTest {
     @ParameterizedTest @CsvSource({"blocked,BLOCKED", "disabled,LOCKED", "loader,NO_ANSWER", "insmod,REFUSED", "busy,REFUSED", "oops,KERNEL_ERROR", "unknown_symbol,KERNEL_ERROR",
-            "no_loader,OLD_SYSTEM", "sha,DAMAGED", "param,DAMAGED", "not_ready,NO_CORE", "nobody_knows,OTHER", "'',OTHER"})
+            "no_loader,OLD_SYSTEM", "sha,DAMAGED", "param,SETTING", "not_ready,NO_CORE", "nobody_knows,OTHER", "'',OTHER"})
     void aReasonLeadsToWhatTheUserCanDo(String reason, Trouble trouble) { assertThat(Trouble.of(reason)).isEqualTo(trouble); }
 
     /** The words of the loader itself, read out of it: a failure after the files were in has a text of its own, and not the last resort. */

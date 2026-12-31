@@ -18,6 +18,8 @@ enum Trouble {
     REFUSED,
     /** It was in, the kernel logged an error, and the loader took it out again. */
     KERNEL_ERROR,
+    /** Files and kernel module were good, but one of its parameters is not there or did not take its value. A new download changes nothing. */
+    SETTING,
     /** The image has no loader. */
     OLD_SYSTEM,
     /** A file of the add-on is not the one that it names. */
@@ -33,9 +35,10 @@ enum Trouble {
             case CoreProtocol.KMOD_LOADER -> NO_ANSWER;
             case "insmod", "busy", "taken" -> REFUSED;
             case "oops", "bug", "cfi", "unknown_symbol", "disagrees" -> KERNEL_ERROR;
+            case CoreProtocol.KMOD_PARAM_KEY -> SETTING;
             case CoreProtocol.KMOD_NO_LOADER -> OLD_SYSTEM;
             case CoreProtocol.KMOD_SHA, CoreProtocol.KMOD_ELF, CoreProtocol.KMOD_MISSING, CoreProtocol.KMOD_NAME, CoreProtocol.KMOD_LICENSE, CoreProtocol.KMOD_VENDOR_IMPORT,
-                    CoreProtocol.KMOD_NAMESPACE, CoreProtocol.KMOD_PARAM_KEY, CoreProtocol.KMOD_CALLER -> DAMAGED;
+                    CoreProtocol.KMOD_NAMESPACE, CoreProtocol.KMOD_CALLER -> DAMAGED;
             case CoreProtocol.ERR_NOT_READY, CoreProtocol.ERR_FAILED, CoreProtocol.ERR_TIMEOUT -> NO_CORE;
             default -> OTHER;
         };

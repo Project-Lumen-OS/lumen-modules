@@ -36,6 +36,7 @@
     <string name="t_no_answer">Could not start: the projector did not answer in time. Restart it and try again.</string>
     <string name="t_refused">Could not start: the kernel of the projector did not take it. Restart the projector and try again.</string>
     <string name="t_kernel_error">Could not start: the kernel reported an error, so Lumen HDR was taken out again. Please send a problem report now.</string>
+    <string name="t_setting">Could not be set up: the projector did not take a setting of Lumen HDR. Please send a problem report now.</string>
     <string name="t_old_system">Could not start: this version of Lumen OS cannot load it. Update Lumen OS.</string>
     <string name="t_no_core">Could not start: Lumen Core does not answer. Wait a minute and try again.</string>
     <string name="t_other">Could not start. Please send a problem report now.</string>

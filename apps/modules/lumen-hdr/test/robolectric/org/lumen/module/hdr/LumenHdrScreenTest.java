@@ -119,7 +119,7 @@ public final class LumenHdrScreenTest {
             says("off", "", false);
             open();
             Object[][] all = {{"insmod", R.string.t_refused}, {"loader", R.string.t_no_answer}, {"disabled", R.string.t_locked}, {"oops", R.string.t_kernel_error},
-                    {"sha", R.string.e_apk}, {"no_loader", R.string.t_old_system}, {"kernel_log", R.string.t_other}};
+                    {"sha", R.string.e_apk}, {"param", R.string.t_setting}, {"no_loader", R.string.t_old_system}, {"kernel_log", R.string.t_other}};
             for (Object[] c : all) {
                 says("failed", (String) c[0], false);
                 whole(screen.getString((Integer) c[1]) + " (" + c[0] + ")");
