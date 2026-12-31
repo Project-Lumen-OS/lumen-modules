@@ -11,4 +11,5 @@
     <string name="acs_fix_p3">始终 DCI-P3</string>
     <string name="acs_fix_bt709">始终 BT.709</string>
     <string name="acs_pick">自动（%s）</string>
+    <string name="acs_off">在此图像模式下已停用：您手动更改了色彩空间。要重新使用，请将自动关闭后再打开。</string>
 </resources>

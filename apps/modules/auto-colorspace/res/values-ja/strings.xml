@@ -11,4 +11,5 @@
     <string name="acs_fix_p3">常に DCI-P3</string>
     <string name="acs_fix_bt709">常に BT.709</string>
     <string name="acs_pick">自動（%s）</string>
+    <string name="acs_off">この映像モードではオフです。色空間が手動で変更されました。もう一度使うには、自動をオフにしてからオンにしてください。</string>
 </resources>

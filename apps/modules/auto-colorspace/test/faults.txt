@@ -53,11 +53,11 @@ checks never due
 
 == src/org/lumen/module/autocolorspace/Driver.java
 hdr event any signal
--if (value != null && value.startsWith("13:")) auto.hdrEvent(now);
+-if (hdr) auto.hdrEvent(now);
 +if (value != null) auto.hdrEvent(now);
 hdr event never
--if (value != null && value.startsWith("13:")) auto.hdrEvent(now);
-+if (value != null && value.startsWith("x13:")) auto.hdrEvent(now);
+-if (hdr) auto.hdrEvent(now);
++if (false) auto.hdrEvent(now);
 single read
 -if (b == null || !same(a, b)) {
 +if (b == null) {
@@ -70,34 +70,116 @@ newer event ignored
 
 # one write per event, refusals, read-back
 write not counted
--wroteEpoch = epoch;
-+wroteEpoch = -1;
-refusal not blocked
--return f != null && want.equals(f[0]) && now - (Long) f[1] < BLOCK_MS && now >= (Long) f[1];
-+return false;
-block forever
--now - (Long) f[1] < BLOCK_MS && now >= (Long) f[1];
-+now >= (Long) f[1];
+-        wroteEpoch = epoch;
+-        boolean seen
++        boolean seen
+refusal not counted
+-        wroteEpoch = epoch;
+-        return Wrote.REFUSED;
++        return Wrote.REFUSED;
 same value written
--if (want.equals(s.value)) return new Plan(null, "same", null, AUTO.equals(choice) ? want : null);
+-s.options.contains(want) && !want.equals(s.value);
++s.options.contains(want);
 readback ignored
--if (p.write.equals(readBack)) {
-+if (true) {
+-if (seen && !p.write.equals(after.value)) return Wrote.REFUSED;
+unseen is refused
+-if (seen && !p.write.equals(after.value)) return Wrote.REFUSED;
++if (!seen || !p.write.equals(after.value)) return Wrote.REFUSED;
+another slot answers for this one
+-p.slot.equals(after.slot());
++true;
 write not remembered
--else memory.wrote(p.slot, before, p.write);
-+else { }
+-if (!GIVE_BACK.equals(p.why)) memory.wrote(p.slot, before, p.write);
++if (!GIVE_BACK.equals(p.why)) { }
+
+# the look at the label alone
+no look
+-        lookAt = now + LOOK_MS;
+-        return lookPort;
++        return 0;
+look all the time
+-        lookAt = now + LOOK_MS;
+-        return lookPort;
++        return lookPort;
+look before the check of an event
+-immediate || pending.length > 0 || now
++now
+look in hdr
+-if (AUTO.equals(choice) && s.hdr == HDR_SDR) {
++if (AUTO.equals(choice)) {
+look for a choice of the input
+-if (AUTO.equals(choice) && s.hdr == HDR_SDR) {
++if (s.hdr == HDR_SDR) {
+every look is an event
+-if (label == answered) return false;
+change behind a write forgotten
+-if (other && wroteEpoch == epoch) return
++if (other && wroteEpoch == epoch) answered = s.label;
++        if (other && wroteEpoch == epoch) return
+undecided event forgotten
+-        answered = UNREAD;
+-        immediate = false;
++        immediate = false;
+
+== src/org/lumen/module/autocolorspace/Driver.java
+look without a signal
+-else if (on && !gone) look
++else if (on) look
+look with the switch off
+-else if (on && !gone) look
++else if (!gone) look
+look over the apps
+-auto.nothingOnScreen();
+
+== src/org/lumen/module/autocolorspace/CoreReads.java
+label of another input
+-CorePort.i(r, CoreProtocol.KEY_PORT, 0) == port && label
++label
+
+== src/org/lumen/module/autocolorspace/AutoColorSpace.java
 
 # scope
 internal player written
 -if (s.port <= 0) return Plan.NONE.why("not an HDMI input");
 no signal written
 -if (!s.present) return Plan.NONE.why("no signal");
-game picture written
--if (s.game) return Plan.NONE.why("game picture");
+closed game written
+-if (s.closed) return Plan.NONE.why("game picture");
 off switch written
 -if (!enabled) return Plan.NONE.why("off");
 
+== src/org/lumen/module/autocolorspace/CoreReads.java
+every game closed
+- && !CorePort.b(r, CoreProtocol.KEY_IN_GAME)
+no game closed
+-CorePort.b(r, CoreProtocol.KEY_GAME) && !CorePort.b(r, CoreProtocol.KEY_IN_GAME)
++false
+
 == src/org/lumen/module/autocolorspace/Driver.java
+
+# the signal is gone
+gone not heard
+-if (value != null && value.startsWith(GONE)) gone = true;
+-            else if
++            if
+gone after hdr
+-else if (hdr || (value
++else if ((value
+gone after a stable signal
+-if (hdr || (value != null && value.startsWith(STABLE)))
++if (hdr)
+gone on another input
+-gone = false;                                  // another input
++// another input
+given back while gone
+-if (!gone) giveBack(
++giveBack(
+line stays while gone
+-            out.pick(null);
+-            out.line("check: the signal is gone");
++            out.line("check: the signal is gone");
+
+# the switch
 off switch never seen
 -if (sw != on) turn(sw);
 off looked at all the time
@@ -132,12 +214,12 @@ off choice not shown
 +return slots.isEmpty();
 
 == src/org/lumen/module/autocolorspace/AutoColorSpace.java
-off gives back in a game
--if (s.game || Boolean.FALSE.equals(s.switchable)) return Plan.NONE.why("not now");
+off gives back in a closed game
+-if (s.closed || Boolean.FALSE.equals(s.switchable)) return Plan.NONE.why("not now");
 +if (Boolean.FALSE.equals(s.switchable)) return Plan.NONE.why("not now");
 off gives back in boost
--if (s.game || Boolean.FALSE.equals(s.switchable)) return Plan.NONE.why("not now");
-+if (s.game) return Plan.NONE.why("not now");
+-if (s.closed || Boolean.FALSE.equals(s.switchable)) return Plan.NONE.why("not now");
++if (s.closed) return Plan.NONE.why("not now");
 
 == src/org/lumen/module/autocolorspace/Driver.java
 off at a bad moment forgotten
@@ -165,12 +247,14 @@ hand change all modes
 -memory.turnOff(mode);
 +memory.turnOff("movie"); memory.turnOff("standard");
 off mode still written
--if (memory.isOff(s.mode)) return restore(s, slot, owned, now);
+-if (memory.isOff(s.mode)) return restore(s, slot);
 
 == src/org/lumen/module/autocolorspace/Driver.java
 own echo is a hand change
 -if (val.equals(ownToken) && now - ownAt < ECHO_MS) ownToken = null;
 +if (false) ownToken = null;
+echo of a slow write is a hand change
+-else ownAt = r.nowMs();
 echo forever
 -if (val.equals(ownToken) && now - ownAt < ECHO_MS) ownToken = null;
 +if (val.equals(ownToken)) ownToken = null;
@@ -190,8 +274,10 @@ restore over hand value
 restore unowned
 -if (owned == null) return Plan.NONE.why("off for " + s.mode);
 give back not forgotten
--if ("give back".equals(p.why)) memory.forget(p.slot);
-+if ("give back".equals(p.why)) { }
+-else if (seen) memory.forget(p.slot);
+give back that nobody saw is forgotten
+-else if (seen) memory.forget(p.slot);
++else memory.forget(p.slot);
 switch on keeps off
 -memory.turnOnAll();
 
@@ -275,8 +361,13 @@ core stale after write
 core refusal dropped
 -if (why != null) return CoreCalls.refused(why);
 core verbs without row
--return unit.options().isEmpty() ? new String[0]
-+return false ? new String[0]
+-if (unit.options().isEmpty()) return new String[0];
+core label not answered
+-unit.labels() ? label() : null
++null
+core says in_game of every model
+-unit.inGame() ? true : null
++true
 
 == src/org/lumen/module/autocolorspace/AutoColorSpace.java
 
@@ -292,13 +383,27 @@ lens unknown blocks
 
 == src/org/lumen/module/autocolorspace/Driver.java
 pick kept where auto steers none
--out.pick(p.pick);
-+if (p.pick != null) out.pick(p.pick);
+-else out.pick(stands ? p.pick : null);
++else if (p.pick != null) out.pick(stands ? p.pick : null);
 pick kept without a signal
--if (a != null) out.pick(null);
+-                auto.nothingOnScreen();
+-                out.pick(null);
++                auto.nothingOnScreen();
 pick kept when refused
--out.pick(null);                                // refused
-+// refused
+-stands ? p.pick : null
++p.pick
+hand change not said
+-if (on) out.off();
+-        else out.pick(null);
++out.pick(null);
+hand change said with the switch off
+-if (on) out.off();
+-        else out.pick(null);
++out.off();
+line of the hand change goes with the next check
+-if (auto.memory().isOff(b.mode)) out.off();
+-        else out.pick(
++out.pick(
 
 == src/org/lumen/module/autocolorspace/CoreReads.java
 lens flag not read
@@ -307,8 +412,8 @@ lens flag not read
 
 == apps/core/lumen-core/src/org/lumen/core/ColorSpaceCap.java
 core lens flag dropped
--, CoreProtocol.KEY_SWITCHABLE, f.switchable);
-+);
+-CoreProtocol.KEY_SWITCHABLE, f.switchable,
++CoreProtocol.KEY_SWITCHABLE, null,
 
 == src/org/lumen/module/autocolorspace/CoreReads.java
 mark not sent

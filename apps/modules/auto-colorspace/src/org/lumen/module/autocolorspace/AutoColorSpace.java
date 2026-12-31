@@ -2,8 +2,6 @@
 package org.lumen.module.autocolorspace;
 
 import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * "Auto colour space" for the HDMI input: the projector's colour space follows the colour space the source labels in
@@ -24,8 +22,12 @@ import java.util.Map;
  * ({@link #hdrEvent}: a check now, its HDR number is never used); every signal event (type 0, an input or picture mode
  * change) only starts the safety checks at 5, 10 and 20 s ({@link #CHECKS_MS}); any new event cancels the pending ones
  * and starts over. The status 3 event (the signal is stable) is not a trigger: it comes before the reload. At most one
- * write per event ({@link #epoch}); a write is only made when the colour space on screen differs; a write the vendor or
- * the menu refused or did not keep is not tried again with the same value for {@link #BLOCK_MS}.
+ * write per event ({@link #epoch}), whatever became of it, so a vendor or a menu that refuses it or puts the old value back
+ * is asked again by the next event at the earliest; a write is only made when the colour space on screen differs.
+ *
+ * <p>An SDR source that changes only its colour space comes without an event. So while the label decides what an SDR input
+ * shows and no check is planned, the driver looks at the label alone every {@link #LOOK_MS} ({@link #lookDue}). Another one than
+ * the last decision stands on ({@link #looked}) counts as an event, with its checks: a look by itself never writes.
  *
  * <p>Whose value it is: Auto remembers, per slot (input, picture mode, HDR type) the value the user had before its first
  * write ({@link Memory}) and the value it wrote. A different value on screen than the one it wrote means the user changed
@@ -46,13 +48,27 @@ public final class AutoColorSpace {
 
     /** The checks after any signal event: after the longest reload measured (3.1 s), then two safety checks. */
     public static final long[] CHECKS_MS = {5_000L, 10_000L, 20_000L};
-    /** A write that did not take is not repeated with the same value inside this time. */
-    public static final long BLOCK_MS = 30_000L;
+    /** Between two looks at the label alone: one short vendor call in ten seconds, also while a game runs. */
+    public static final long LOOK_MS = 10_000L;
+    /** A label that Core could not read in time, for one while the vendor loads a picture mode. */
+    public static final int UNREAD = Integer.MIN_VALUE;
+    private static final String GIVE_BACK = "give back";
+
+    /** What became of a write. */
+    public enum Wrote {
+        /** It is on screen. */
+        KEPT,
+        /** The menu refused it, or the vendor did not keep it. */
+        REFUSED,
+        /** Done, and nobody saw it: the user left the input at that moment, or another slot is on screen. */
+        UNSEEN
+    }
 
     /** What one check saw (the driver's two equal reads and the value read after them). */
     public static final class Seen {
         public final int port, hdr, label;
-        public final boolean present, game;
+        /** {@code closed}: a game is on, and the projector's own game menu has no colour space, or Core is too old to say so. */
+        public final boolean present, closed;
         /** The row's tokens on this unit, the colour space on screen and the picture mode token (null: unread). */
         public final Collection<String> options;
         public final String value, mode;
@@ -62,16 +78,16 @@ public final class AutoColorSpace {
          */
         public final Boolean switchable;
 
-        public Seen(int port, boolean present, boolean game, int hdr, int label, Collection<String> options, String value,
+        public Seen(int port, boolean present, boolean closed, int hdr, int label, Collection<String> options, String value,
                     String mode) {
-            this(port, present, game, hdr, label, options, value, mode, null);
+            this(port, present, closed, hdr, label, options, value, mode, null);
         }
 
-        public Seen(int port, boolean present, boolean game, int hdr, int label, Collection<String> options, String value,
+        public Seen(int port, boolean present, boolean closed, int hdr, int label, Collection<String> options, String value,
                     String mode, Boolean switchable) {
             this.port = port;
             this.present = present;
-            this.game = game;
+            this.closed = closed;
             this.hdr = hdr;
             this.label = label;
             this.options = options;
@@ -79,6 +95,9 @@ public final class AutoColorSpace {
             this.mode = mode;
             this.switchable = switchable;
         }
+
+        /** The vendor's slot that this was seen in, null when a part of it was not read. */
+        String slot() { return port <= 0 || mode == null || hdr < 0 ? null : Memory.slot(port, mode, hdr); }
     }
 
     /** What to do now. */
@@ -109,8 +128,10 @@ public final class AutoColorSpace {
     private boolean immediate;
     private long epoch;
     private long wroteEpoch = -1;
-    /** slot -> {the value that did not take, when} */
-    private final Map<String, Object[]> failed = new HashMap<>();
+    /** The SDR input whose label Auto follows now, 0 none, when to look at it next, and the label of the last decision since the last event. */
+    private int lookPort;
+    private long lookAt;
+    private int answered = UNREAD;
 
     public AutoColorSpace(Memory.Store store) { this.memory = new Memory(store); }
 
@@ -120,6 +141,7 @@ public final class AutoColorSpace {
     /** Any signal event but the HDR type: cancels what was pending and plans the checks at 5, 10 and 20 s. */
     public synchronized void signalEvent(long now) {
         epoch++;
+        answered = UNREAD;
         immediate = false;
         pending = new long[CHECKS_MS.length];
         for (int i = 0; i < pending.length; i++) pending[i] = now + CHECKS_MS[i];
@@ -148,6 +170,23 @@ public final class AutoColorSpace {
         return any;
     }
 
+    /** The input whose label is to be looked at now, 0 for none. The checks of an event read it themselves. */
+    public synchronized int lookDue(long now) {
+        if (lookPort == 0 || immediate || pending.length > 0 || now < lookAt) return 0;
+        lookAt = now + LOOK_MS;
+        return lookPort;
+    }
+
+    /** What a look saw. True: no decision stands on this label, and its checks are planned as after an event of the vendor. */
+    public synchronized boolean looked(int label, long now) {
+        if (label == answered) return false;
+        signalEvent(now);
+        return true;
+    }
+
+    /** No HDMI picture is on screen: there is no label to look at. */
+    public synchronized void nothingOnScreen() { lookPort = 0; }
+
     /** Changes with every event: a check that began before the latest event does not write. */
     public synchronized long epoch() { return epoch; }
 
@@ -174,36 +213,42 @@ public final class AutoColorSpace {
 
     /** The checks' decision for what was seen; {@code now} is the clock of the driver. */
     public synchronized Plan evaluate(boolean enabled, Seen s, long now) {
+        lookPort = 0;
         if (!enabled) return Plan.NONE.why("off");
         if (s.port <= 0) return Plan.NONE.why("not an HDMI input");
         if (!s.present) return Plan.NONE.why("no signal");
-        if (s.game) return Plan.NONE.why("game picture");
+        if (s.closed) return Plan.NONE.why("game picture");
         if (s.mode == null || s.value == null) return Plan.NONE.why("colour space or picture mode not read");
         if (s.hdr < 0) return Plan.NONE.why("HDR type not read");
         // the lens mode (dispcomm.ini LensDispSupportColorSpace {1, 0}): the vendor does not switch the colour space in the
         // 5-segment Boost mode and keeps one per lens mode; a write there would be refused or lost, so none is made
         if (Boolean.FALSE.equals(s.switchable)) return Plan.NONE.why("colour space not switchable in this lens mode");
-        String slot = Memory.slot(s.port, s.mode, s.hdr);
-        String owned = memory.owned(slot);
-        if (memory.isOff(s.mode)) return restore(s, slot, owned, now);
+        String slot = s.slot();
+        if (memory.isOff(s.mode)) return restore(s, slot);
         // Not the value Auto wrote (the vendor loaded another, or the user changed it): not told to be the user's here. Only
         // the colour space row's own event ({@link #changedByHand}) turns Auto off for a picture mode, so a vendor reload
         // that shows another value for a moment never switches Auto off by itself; the write below is once per event.
         String choice = memory.choice(s.port);
+        if (AUTO.equals(choice) && s.hdr == HDR_SDR) {
+            lookPort = s.port;
+            lookAt = now + LOOK_MS;
+        }
         String want;
         if (AutoColorSpace.NATIVE_EXTERNAL.equals(choice)) want = NATIVE;
         else if (AUTO.equals(choice)) want = pick(s.hdr, s.label, s.options);
         else want = choice;
-        if (want == null || !s.options.contains(want)) return Plan.NONE.why("no change for label " + s.label);
-        if (want.equals(s.value)) return new Plan(null, "same", null, AUTO.equals(choice) ? want : null);
-        if (wroteEpoch == epoch) return Plan.NONE.why("one write per event");
-        if (blocked(slot, want, now)) return Plan.NONE.why("refused a moment ago");
+        boolean other = want != null && s.options.contains(want) && !want.equals(s.value);
+        // a source that changes once more behind the write of this event: the decision stands on the label of before, so the next look finds this one
+        if (other && wroteEpoch == epoch) return Plan.NONE.why("one write per event");
+        answered = s.label;
+        if (want == null || !s.options.contains(want)) return Plan.NONE.why(s.label == UNREAD ? "label not read" : "no change for label " + s.label);
+        if (!other) return new Plan(null, "same", null, AUTO.equals(choice) ? want : null);
         return new Plan(want, "label " + s.label + " hdr " + s.hdr, slot, AUTO.equals(choice) ? want : null);
     }
 
     /** The slot is the user's again: give back what Auto replaced, only while the value on screen is Auto's own. */
-    private Plan restore(Seen s, String slot, String owned, long now) {
-        String manual = memory.manual(slot);
+    private Plan restore(Seen s, String slot) {
+        String manual = memory.manual(slot), owned = memory.owned(slot);
         if (owned == null) return Plan.NONE.why("off for " + s.mode);
         if (!owned.equals(s.value)) {
             memory.forget(slot);
@@ -214,38 +259,36 @@ public final class AutoColorSpace {
             return Plan.NONE.why("nothing to give back");
         }
         if (wroteEpoch == epoch) return Plan.NONE.why("one write per event");
-        if (blocked(slot, manual, now)) return Plan.NONE.why("refused a moment ago");
-        return new Plan(manual, "give back", slot, null);
+        return new Plan(manual, GIVE_BACK, slot, null);
     }
 
     /** The switch is off: the slot on screen gets its value back now, when Auto had replaced it. */
-    public synchronized Plan giveBack(Seen s, long now) {
-        if (s == null || s.port <= 0 || !s.present || s.mode == null || s.value == null || s.hdr < 0) return Plan.NONE.why("not read");
-        if (s.game || Boolean.FALSE.equals(s.switchable)) return Plan.NONE.why("not now");       // a later check of the slot
-        String slot = Memory.slot(s.port, s.mode, s.hdr);
+    public synchronized Plan giveBack(Seen s) {
+        if (s == null || !s.present || s.value == null || s.slot() == null) return Plan.NONE.why("not read");
+        if (s.closed || Boolean.FALSE.equals(s.switchable)) return Plan.NONE.why("not now");     // a later check of the slot
         wroteEpoch = -1;                                              // the user's own act: not one of the event's writes
-        return restore(s, slot, memory.owned(slot), now);
-    }
-
-    private boolean blocked(String slot, String want, long now) {
-        Object[] f = failed.get(slot);
-        return f != null && want.equals(f[0]) && now - (Long) f[1] < BLOCK_MS && now >= (Long) f[1];
+        return restore(s, s.slot());
     }
 
     /**
-     * The driver's report of a write: {@code readBack} the colour space read after it (null: refused or unread). One
-     * write per event is spent whatever the answer.
+     * The driver's report of a write that was done, and {@code after}, what is on screen behind it (null: not read). One write
+     * per event is spent whatever the answer. A write that nobody saw is kept in mind as Auto's, or the value that the user had
+     * there would be lost: {@link #restore} compares with the screen before it gives anything back, so nothing is lost if the
+     * vendor did not take it.
      */
-    public synchronized void applied(Plan p, String before, String readBack, long now) {
-        if (p.write == null) return;
+    public synchronized Wrote applied(Plan p, String before, Seen after) {
         wroteEpoch = epoch;
-        if (p.write.equals(readBack)) {
-            failed.remove(p.slot);
-            if ("give back".equals(p.why)) memory.forget(p.slot);
-            else memory.wrote(p.slot, before, p.write);
-        } else {
-            failed.put(p.slot, new Object[] {p.write, now});
-        }
+        boolean seen = after != null && after.value != null && p.slot.equals(after.slot());
+        if (seen && !p.write.equals(after.value)) return Wrote.REFUSED;
+        if (!GIVE_BACK.equals(p.why)) memory.wrote(p.slot, before, p.write);
+        else if (seen) memory.forget(p.slot);
+        return seen ? Wrote.KEPT : Wrote.UNSEEN;
+    }
+
+    /** The driver's report of a write that the menu or the vendor refused. */
+    public synchronized Wrote refused() {
+        wroteEpoch = epoch;
+        return Wrote.REFUSED;
     }
 
     /** The user wrote the colour space row himself (not Auto): Auto is off for that picture mode, nothing is given back. */
@@ -258,7 +301,6 @@ public final class AutoColorSpace {
     /** The row's switch went on: Auto is on for every picture mode again, nothing is waiting from before. */
     public synchronized void switchedOn() {
         memory.turnOnAll();
-        failed.clear();
         wroteEpoch = -1;
     }
 }

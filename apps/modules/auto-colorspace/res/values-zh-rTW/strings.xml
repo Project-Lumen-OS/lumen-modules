@@ -11,4 +11,5 @@
     <string name="acs_fix_p3">一律 DCI-P3</string>
     <string name="acs_fix_bt709">一律 BT.709</string>
     <string name="acs_pick">自動（%s）</string>
+    <string name="acs_off">在此影像模式下已停用：您手動變更了色彩空間。要重新使用，請將自動關閉後再開啟。</string>
 </resources>

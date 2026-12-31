@@ -10,7 +10,8 @@ package org.lumen.module.autocolorspace;
  * Core's per-input row follows the input on screen; the user's pick on it is that input's choice. A write of the user's
  * own on the colour space row turns Auto off for that picture mode. With the switch off Auto decides nothing, and every
  * slot whose value it had replaced gets the user's back: the one on screen at once, the others at the check after they
- * come on screen (the vendor writes only the slot on screen).
+ * come on screen (the vendor writes only the slot on screen). While the signal is gone (the vendor's event "status:1") nothing
+ * is read or decided: the vendor may still tell the size of the old picture then, without its HDR type and its label.
  */
 public final class Driver {
     /** Between the two reads of a check (Core answers a faster read with the last one). */
@@ -18,6 +19,8 @@ public final class Driver {
     /** An EV_FEATURE of the colour space row that follows a write of Auto's own within this time is its own echo. */
     static final long ECHO_MS = 3_000;
     static final String ROW_GAMUT = "picture.gamut";
+    /** The vendor's signal events (GmTvManager 0): the signal is stable, or it is gone. */
+    private static final String STABLE = "0:status:3", GONE = "0:status:1";
     /** With the switch off it is looked at this often (each answer of Core also says whether there are new events). */
     static final long OFF_LOOK_MS = 1_000;
 
@@ -31,8 +34,11 @@ public final class Driver {
         /** One fresh read of the input on screen; with {@code withValue} also the colour space and picture mode; null: none. */
         AutoColorSpace.Seen read(boolean withValue);
 
-        /** Writes a token: {null, value read back} when done, {reason, value read back or null} when refused. */
-        String[] set(String token);
+        /** The label of the HDMI input {@code port} alone; null: not read, another input is on screen, or this Core cannot (before level 19). */
+        Integer label(int port);
+
+        /** Writes a token; null: Core did not answer. */
+        Answer set(String token);
 
         /** The switch row (the module's own), true = on. */
         boolean enabled();
@@ -41,10 +47,16 @@ public final class Driver {
         void showChoice(String choice);
     }
 
+    /** Core's answer to a write: why it was {@code refused} (null: it is done), and what is on screen {@code after} it, null or in parts when it was not read. */
+    public record Answer(String refused, AutoColorSpace.Seen after) { }
+
     /** Where the notices and the log lines go. */
     public interface Out {
         /** What Auto stands for now ("Auto (BT.2020)" under the row), null = nothing to show. */
         void pick(String token);
+
+        /** Auto is on and does nothing in this picture mode, because the user picked a colour space by hand there. */
+        void off();
 
         void line(String s);
     }
@@ -53,10 +65,12 @@ public final class Driver {
     private final Out out;
     private final AutoColorSpace auto;
     private volatile boolean handPending;
-    private String ownToken;
-    private long ownAt = -1_000_000;
+    private volatile String ownToken;
+    private volatile long ownAt = -1_000_000;
     /** The choice that the driver itself had the row of the input show: the event of that is no pick of the user. */
     private volatile String shownChoice;
+    /** The vendor said that the signal is gone, and nothing since. */
+    private volatile boolean gone;
     /** The switch as the driver last saw it, and when it looked. */
     private boolean on;
     private long lookedAt;
@@ -95,36 +109,42 @@ public final class Driver {
         }
         auto.memory().markSwitchedOff();                  // not the sleep: the next start is a fresh one
         out.pick(null);
-        giveBack(r.read(true), "switched off");
+        if (!gone) giveBack(r.read(true), "switched off");
     }
 
     /** The slot {@code s} gets the user's value back when Auto had replaced it. */
     private void giveBack(AutoColorSpace.Seen s, String why) {
-        AutoColorSpace.Plan p = auto.giveBack(s, r.nowMs());
-        if (p.write != null) out.line(why + ": " + write(p, s.value));
+        AutoColorSpace.Plan p = auto.giveBack(s);
+        if (p.write != null) write(p, s.value, why);
     }
 
-    /** One write and its read-back; the log's words for it. */
-    private String write(AutoColorSpace.Plan p, String before) {
-        ownToken = p.write;
+    /** One write and its read-back, said in the log behind {@code why}. True: it is seen on screen. */
+    private boolean write(AutoColorSpace.Plan p, String before, String why) {
         ownAt = r.nowMs();
-        String[] done = r.set(p.write);
-        String back = done == null || done[0] != null || done.length < 2 ? null : done[1];
-        auto.applied(p, before, back, r.nowMs());
-        if (!p.write.equals(back)) {
-            ownToken = null;
-            out.pick(null);                                // refused: what is on screen is not Auto's
-        }
-        return p + " -> " + (done == null ? "no answer" : done[0] != null ? "refused " + done[0] : "now " + done[1]);
+        ownToken = p.write;
+        Answer done = r.set(p.write);
+        AutoColorSpace.Seen after = done == null ? null : done.after();
+        AutoColorSpace.Wrote is = done != null && done.refused() != null ? auto.refused() : auto.applied(p, before, after);
+        if (is == AutoColorSpace.Wrote.REFUSED) ownToken = null;       // no echo of a write that did not take
+        else ownAt = r.nowMs();                                        // a vendor that loads another input takes seconds, and the echo comes behind that
+        out.line(why + ": " + p + " -> " + (done == null ? "no answer" : done.refused() != null ? "refused " + done.refused()
+                : is == AutoColorSpace.Wrote.UNSEEN ? "done, not seen" : "now " + after.value));
+        return is == AutoColorSpace.Wrote.KEPT;
     }
 
     /** A Core event (the module service's watcher thread): only marks state, never reads. */
     public void event(String name, String value) {
         long now = r.nowMs();
         if ("signal".equals(name)) {
-            if (value != null && value.startsWith("13:")) auto.hdrEvent(now);
+            boolean hdr = value != null && value.startsWith("13:");
+            if (value != null && value.startsWith(GONE)) gone = true;
+            else if (hdr || (value != null && value.startsWith(STABLE))) gone = false;
+            if (hdr) auto.hdrEvent(now);
             else auto.signalEvent(now);
-        } else if ("source".equals(name) || "picture_mode".equals(name)) {
+        } else if ("source".equals(name)) {
+            gone = false;                                  // another input: nobody has said anything of its signal
+            auto.signalEvent(now);
+        } else if ("picture_mode".equals(name)) {
             auto.signalEvent(now);
         } else if ("feature".equals(name) && value != null) {
             feature(value, now);
@@ -166,6 +186,13 @@ public final class Driver {
             byHand();
         }
         if (auto.due(now) && (on || !auto.memory().empty())) check();     // off and nothing of its own: nothing is read
+        else if (on && !gone) look(auto.lookDue(now));
+    }
+
+    /** The label of input {@code port} alone (0: no look now), since a source that changes only its colour space comes without an event. */
+    private void look(int port) {
+        Integer label = port == 0 ? null : r.label(port);
+        if (label != null && auto.looked(label, r.nowMs())) out.line("label " + label + " without an event");
     }
 
     /** The user's pick for the input on screen; false: Core gave no fresh read now, and the pick waits. */
@@ -192,19 +219,28 @@ public final class Driver {
         AutoColorSpace.Seen s = r.read(true);
         if (s == null || s.mode == null) return;
         auto.changedByHand(s.port, s.mode, s.hdr);
-        out.pick(null);
+        if (on) out.off();
+        else out.pick(null);
         out.line("colour space changed by hand: off for " + s.mode);
     }
 
     private static boolean same(AutoColorSpace.Seen a, AutoColorSpace.Seen b) {
-        return a.port == b.port && a.hdr == b.hdr && a.label == b.label && a.present == b.present && a.game == b.game;
+        return a.port == b.port && a.hdr == b.hdr && a.label == b.label && a.present == b.present && a.closed == b.closed;
     }
 
     private void check() {
+        if (gone) {
+            out.pick(null);
+            out.line("check: the signal is gone");
+            return;
+        }
         long ep = auto.epoch();
         AutoColorSpace.Seen a = r.read(false);
         if (a == null || a.port <= 0 || !a.present) {
-            if (a != null) out.pick(null);                 // the home screen, the player, no signal: Auto stands for nothing
+            if (a != null) {                               // the home screen, the player, no signal: Auto stands for nothing
+                auto.nothingOnScreen();
+                out.pick(null);
+            }
             out.line("check: no HDMI signal");
             return;
         }
@@ -222,9 +258,11 @@ public final class Driver {
             return;
         }
         AutoColorSpace.Plan p = auto.evaluate(r.enabled(), b, r.nowMs());
-        out.pick(p.pick);                                  // null: Auto steers none here (Native, a fixed choice, game, Boost)
-        out.line("check port " + b.port + " " + b.mode + " hdr " + b.hdr + " label " + b.label + ": "
-                + (p.write == null ? p : write(p, b.value)));
+        String at = "check port " + b.port + " " + b.mode + " hdr " + b.hdr + " label " + (b.label == AutoColorSpace.UNREAD ? "not read" : b.label);
+        boolean stands = p.write == null || write(p, b.value, at);
+        if (p.write == null) out.line(at + ": " + p);
+        if (auto.memory().isOff(b.mode)) out.off();
+        else out.pick(stands ? p.pick : null);             // null: Auto steers none here (Native, a fixed choice, a game, Boost), or its write is not on screen
     }
 
     /**

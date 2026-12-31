@@ -2,7 +2,6 @@
 package org.lumen.module.autocolorspace;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -34,7 +33,7 @@ public final class RowsAndTextsTest {
 
     @Test void everyLanguageOfTheMenuHasEveryText() throws Exception {
         Set<String> english = ModuleFiles.strings("res/values/strings.xml").keySet();
-        assertEquals(Set.of("acs_name", "acs_note", "acs_in_name", "acs_in_note", "acs_in_auto", "acs_in_native", "acs_fix_bt2020", "acs_fix_p3", "acs_fix_bt709", "acs_pick"), english, "the texts that the rows and the line name");
+        assertEquals(Set.of("acs_name", "acs_note", "acs_in_name", "acs_in_note", "acs_in_auto", "acs_in_native", "acs_fix_bt2020", "acs_fix_p3", "acs_fix_bt709", "acs_pick", "acs_off"), english, "the texts that the rows and the line name");
         try (Stream<Path> folders = Files.list(ModuleFiles.tree("apps/core/lumen-common-strings/res"))) {
             for (String values : folders.map(p -> p.getFileName().toString()).toList()) {
                 Map<String, String> texts = ModuleFiles.strings("res/" + values + "/strings.xml");

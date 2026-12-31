@@ -69,7 +69,7 @@ public final class Memory {
         if (slots.remove(slot) != null) save();
     }
 
-    boolean isOff(String mode) { return off.contains(safe(mode)); }
+    boolean isOff(String mode) { return mode != null && off.contains(safe(mode)); }
 
     /** Auto is off for this picture mode from now on. */
     void turnOff(String mode) {

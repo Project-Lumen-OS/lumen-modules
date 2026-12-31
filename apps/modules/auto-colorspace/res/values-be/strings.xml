@@ -11,4 +11,5 @@
     <string name="acs_fix_p3">Заўсёды DCI-P3</string>
     <string name="acs_fix_bt709">Заўсёды BT.709</string>
     <string name="acs_pick">Аўта (%s)</string>
+    <string name="acs_off">Выключана для гэтага рэжыму выявы: вы змянілі каляровую прастору ўручную. Каб зноў карыстацца Аўта, выключыце яго і ўключыце.</string>
 </resources>
