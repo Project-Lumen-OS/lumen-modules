@@ -14,6 +14,7 @@
     <string name="sysmon_memory_short">Пам’яті не вистачає</string>
     <string name="sysmon_memory_was_short">Пам’яті бракувало %1$s хв тому</string>
     <string name="sysmon_processor_full">Процесор на межі</string>
+    <string name="sysmon_storage_slow">Диск не встигає</string>
     <string name="sysmon_core_full">Одне ядро на межі</string>
     <string name="sysmon_processor">Процесор: %1$s</string>
     <string name="sysmon_core">ядро %1$s</string>
@@ -24,7 +25,7 @@
     <string name="sysmon_swap">підкачка %1$s</string>
     <string name="sysmon_network">Мережа: %1$s</string>
     <string name="sysmon_speed">↓ %1$s ↑ %2$s Мбіт/с</string>
-    <string name="sysmon_storage">чекає диск %1$s</string>
+    <string name="sysmon_storage">Чекання диска %1$s</string>
     <string name="sysmon_past">Пік за 5 хв: %1$s</string>
     <string name="sysmon_busiest">Навантажують: %1$s</string>
     <string name="sysmon_largest">Займають: %1$s</string>

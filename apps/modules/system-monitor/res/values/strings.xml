@@ -15,6 +15,7 @@
     <string name="sysmon_memory_short">Memory is short</string>
     <string name="sysmon_memory_was_short">Memory was short %1$s min ago</string>
     <string name="sysmon_processor_full">The processor is at its limit</string>
+    <string name="sysmon_storage_slow">The storage is too slow</string>
     <string name="sysmon_core_full">One core is at its limit</string>
     <string name="sysmon_processor">Processor: %1$s</string>
     <string name="sysmon_core">core %1$s</string>
@@ -25,7 +26,7 @@
     <string name="sysmon_swap">swap %1$s</string>
     <string name="sysmon_network">Network: %1$s</string>
     <string name="sysmon_speed">↓ %1$s ↑ %2$s Mbit/s</string>
-    <string name="sysmon_storage">disk wait %1$s</string>
+    <string name="sysmon_storage">Storage wait %1$s</string>
     <string name="sysmon_past">Peak in 5 min: %1$s</string>
     <string name="sysmon_busiest">Busiest: %1$s</string>
     <string name="sysmon_largest">Largest: %1$s</string>

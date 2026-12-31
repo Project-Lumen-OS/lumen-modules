@@ -33,7 +33,7 @@
     "zh-rTW": "系統監視器 (beta)"
   },
   "summary": {
-    "en": "A small card in a corner over films, HDMI and apps shows what the projector is short of when a film stutters: processor, memory, temperature, network. The full card adds the peak of the last 5 minutes and the apps that take the most. It changes nothing, and nothing leaves the projector. Off until you choose its look in General.",
-    "ru": "Небольшая карточка в углу поверх фильмов, HDMI и приложений показывает, чего не хватает проектору, когда фильм подтормаживает: процессор, память, температура, сеть. Подробный вид добавляет пик за 5 минут и приложения, которые берут больше всего. Ничего не меняет, данные не покидают проектор. Выключена, пока вы не выберете вид в разделе «Общие»."
+    "en": "A small card in a corner over films, HDMI and apps shows what the projector is short of when a film stutters: processor, memory, storage, temperature, network. The full card adds the peak of the last 5 minutes and the apps that take the most. It changes nothing, and nothing leaves the projector. Off until you choose its look in General.",
+    "ru": "Небольшая карточка в углу поверх фильмов, HDMI и приложений показывает, чего не хватает проектору, когда фильм подтормаживает: процессор, память, диск, температура, сеть. Подробный вид добавляет пик за 5 минут и приложения, которые берут больше всего. Ничего не меняет, данные не покидают проектор. Выключена, пока вы не выберете вид в разделе «Общие»."
   }
 }

@@ -14,6 +14,7 @@
     <string name="sysmon_memory_short">Bellek yetersiz</string>
     <string name="sysmon_memory_was_short">%1$s dk önce bellek yetmedi</string>
     <string name="sysmon_processor_full">İşlemci sınırda</string>
+    <string name="sysmon_storage_slow">Disk çok yavaş</string>
     <string name="sysmon_core_full">Bir çekirdek sınırda</string>
     <string name="sysmon_processor">İşlemci: %1$s</string>
     <string name="sysmon_core">çekirdek %1$s</string>
@@ -24,7 +25,7 @@
     <string name="sysmon_swap">takas %1$s</string>
     <string name="sysmon_network">Ağ: %1$s</string>
     <string name="sysmon_speed">↓ %1$s ↑ %2$s Mbps</string>
-    <string name="sysmon_storage">disk bekleme %1$s</string>
+    <string name="sysmon_storage">Disk bekleme %1$s</string>
     <string name="sysmon_past">5 dk içindeki tepe: %1$s</string>
     <string name="sysmon_busiest">En yoğun: %1$s</string>
     <string name="sysmon_largest">En büyük: %1$s</string>

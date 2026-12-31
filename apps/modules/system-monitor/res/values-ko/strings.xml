@@ -14,6 +14,7 @@
     <string name="sysmon_memory_short">메모리 부족</string>
     <string name="sysmon_memory_was_short">%1$s분 전 메모리 부족</string>
     <string name="sysmon_processor_full">프로세서가 한계입니다</string>
+    <string name="sysmon_storage_slow">디스크가 너무 느립니다</string>
     <string name="sysmon_core_full">코어 하나가 한계입니다</string>
     <string name="sysmon_processor">프로세서: %1$s</string>
     <string name="sysmon_core">코어 %1$s</string>

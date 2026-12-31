@@ -14,6 +14,7 @@
     <string name="sysmon_memory_short">内存不足</string>
     <string name="sysmon_memory_was_short">%1$s 分钟前内存不足</string>
     <string name="sysmon_processor_full">处理器已达极限</string>
+    <string name="sysmon_storage_slow">磁盘速度太慢</string>
     <string name="sysmon_core_full">一个核心已达极限</string>
     <string name="sysmon_processor">处理器：%1$s</string>
     <string name="sysmon_core">核心 %1$s</string>

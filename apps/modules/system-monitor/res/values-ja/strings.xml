@@ -14,6 +14,7 @@
     <string name="sysmon_memory_short">メモリ不足です</string>
     <string name="sysmon_memory_was_short">%1$s分前にメモリ不足</string>
     <string name="sysmon_processor_full">プロセッサーが限界です</string>
+    <string name="sysmon_storage_slow">ディスクが遅すぎます</string>
     <string name="sysmon_core_full">1つのコアが限界です</string>
     <string name="sysmon_processor">プロセッサー: %1$s</string>
     <string name="sysmon_core">コア %1$s</string>

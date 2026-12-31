@@ -64,11 +64,13 @@ final class Monitor {
         if (first) return AGAIN_MS;
         load = r;
         past.add(now, r);
+        if (!show()) return AGAIN_MS;
+        // behind the card: when the memory is short Android may take seconds for this answer, and it comes with the next card
         if (FULL.equals(look) && (apps.isEmpty() || now - appsAt >= APPS_MS)) {
             apps = core.call(APPS);
             appsAt = now;
         }
-        return show() ? paceMs : AGAIN_MS;
+        return paceMs;
     }
 
     /** The user has changed one of the rows: the card on the screen follows at once. */

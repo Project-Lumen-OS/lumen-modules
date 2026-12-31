@@ -14,6 +14,7 @@
     <string name="sysmon_memory_short">الذاكرة لا تكفي</string>
     <string name="sysmon_memory_was_short">لم تكفِ الذاكرة قبل %1$s د</string>
     <string name="sysmon_processor_full">المعالج عند حده الأقصى</string>
+    <string name="sysmon_storage_slow">القرص بطيء جدًا</string>
     <string name="sysmon_core_full">نواة واحدة عند حدها الأقصى</string>
     <string name="sysmon_processor">المعالج: %1$s</string>
     <string name="sysmon_core">نواة %1$s</string>

@@ -4,7 +4,6 @@ package org.lumen.module.systemmonitor;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -31,7 +30,7 @@ final class MonitorCard {
         Card c = new Card().title(title(load, past.memoryWasShort(now)));
         c.line(line("sysmon_processor", percent(load, CoreProtocol.KEY_CPU), core(CorePort.i(load, CoreProtocol.KEY_CORE, -1)), degrees(CorePort.i(load, CoreProtocol.KEY_TEMP_SOC, -1))));
         c.line(memory(load, apps != null));
-        c.line(line("sysmon_network", network(load), apps == null ? null : storage(load)));
+        c.line(joined(" \u00b7 ", line("sysmon_network", network(load)), apps == null ? null : storage(load)));
         if (apps == null) return c;
         c.line(line("sysmon_past", percent(past.most(Past.Moment::cpu)), core(past.most(Past.Moment::core)), degrees(past.most(Past.Moment::temp))));
         c.line(who("sysmon_busiest", apps, CoreProtocol.KEY_CPU_APPS, CoreProtocol.KEY_CPU_SHARES, "sysmon_percent"));
@@ -42,14 +41,20 @@ final class MonitorCard {
     private String title(Map<String, Object> load, int minutes) {
         if (Shortage.memory(load)) return words.text("sysmon_memory_short");
         if (Shortage.processor(load)) return words.text("sysmon_processor_full");
+        if (Shortage.storage(load)) return words.text("sysmon_storage_slow");
         if (Shortage.core(load)) return words.text("sysmon_core_full");
         return minutes > 0 ? words.text("sysmon_memory_was_short", String.valueOf(minutes)) : words.text("sysmon_fine");
     }
 
     /** The parts that there are in the text {@code name}, null without one. */
     private String line(String name, String... parts) {
+        String said = joined(", ", parts);
+        return said == null ? null : words.text(name, said);
+    }
+
+    private static String joined(String by, String... parts) {
         List<String> there = Arrays.stream(parts).filter(Objects::nonNull).toList();
-        return there.isEmpty() ? null : words.text(name, String.join(", ", there));
+        return there.isEmpty() ? null : String.join(by, there);
     }
 
     private String percent(Map<String, Object> load, String key) { return percent(CorePort.i(load, key, -1)); }
@@ -77,7 +82,8 @@ final class MonitorCard {
         return down < 0 || up < 0 ? null : words.text("sysmon_speed", megabits(down), megabits(up));
     }
 
-    private static String megabits(int kbits) { return kbits < 99_950 ? String.format(Locale.ROOT, "%.1f", kbits / 1_000.0) : String.valueOf(Math.round(kbits / 1_000.0)); }
+    /** Whole ones: a tenth says nothing about a film, and each language writes it in its own way. */
+    private static String megabits(int kbits) { return kbits > 0 && kbits < 1_000 ? "<1" : String.valueOf(Math.round(kbits / 1_000.0)); }
 
     private String storage(Map<String, Object> load) {
         int waits = CorePort.i(load, CoreProtocol.KEY_DISK_WAIT, -1);

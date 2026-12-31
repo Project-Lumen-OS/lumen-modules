@@ -33,6 +33,8 @@ final class Projector implements CorePort, SystemCap.Unit, ModuleSettings.Store 
     /** Percent: what each core does, what waits for memory and for the storage. */
     int[] cores = {20, 20, 20, 20};
     int memoryWaits, storageWaits;
+    /** Percent of waiting for memory at which this projector closes apps. */
+    int closesAppsAt = 7;
     int free = 1_200, swapped = 100, celsius = 61, downKbit = 8_000, upKbit = 250;
     boolean low, answers = true;
     long now = 100_000;
@@ -138,6 +140,8 @@ final class Projector implements CorePort, SystemCap.Unit, ModuleSettings.Store 
 
     // ------------------------------------------------------------------ Android
     @Override public boolean lowMemory() { return low; }
+
+    @Override public int closesAppsAt() { return closesAppsAt; }
 
     @Override public String processes() {
         return "    Proc # 1: fg     T/A/TOP  LCMNFUA  t: 0 4321:org.lumen.play/u0a123 (top-activity)\n        state: cur=TOP  set=TOP  lastPss=512MB lastSwapPss=0.00\n"

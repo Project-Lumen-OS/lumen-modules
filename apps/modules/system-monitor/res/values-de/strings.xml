@@ -14,6 +14,7 @@
     <string name="sysmon_memory_short">Speicher ist knapp</string>
     <string name="sysmon_memory_was_short">Speicher war vor %1$s Min. knapp</string>
     <string name="sysmon_processor_full">Prozessor am Limit</string>
+    <string name="sysmon_storage_slow">Disk zu langsam</string>
     <string name="sysmon_core_full">Ein Kern am Limit</string>
     <string name="sysmon_processor">Prozessor: %1$s</string>
     <string name="sysmon_core">Kern %1$s</string>
@@ -24,7 +25,7 @@
     <string name="sysmon_swap">Auslagerung %1$s</string>
     <string name="sysmon_network">Netz: %1$s</string>
     <string name="sysmon_speed">↓ %1$s ↑ %2$s Mbit/s</string>
-    <string name="sysmon_storage">Disk-Warten %1$s</string>
+    <string name="sysmon_storage">Disk-Wartezeit %1$s</string>
     <string name="sysmon_past">Spitze in 5 Min.: %1$s</string>
     <string name="sysmon_busiest">Am aktivsten: %1$s</string>
     <string name="sysmon_largest">Am größten: %1$s</string>

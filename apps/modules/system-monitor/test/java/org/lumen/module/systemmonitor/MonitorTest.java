@@ -25,7 +25,7 @@ class MonitorTest {
         p.cores = new int[] {60, 40, 20, 40};
         p.run(3_000);
         assertThat(p.title()).isEqualTo("Nothing is short");
-        assertThat(p.lines()).containsExactly("Processor: 40%, core 60%, 61 \u00b0C", "Memory: free 1200 MB", "Network: \u2193 8.0 \u2191 0.3 Mbit/s").inOrder();
+        assertThat(p.lines()).containsExactly("Processor: 40%, core 60%, 61 \u00b0C", "Memory: free 1200 MB", "Network: \u2193 8 \u2191 <1 Mbit/s").inOrder();
         for (Map<String, Object> card : p.cards) assertWithMessage("no card before there is a load to say").that(CorePort.texts(card, CoreProtocol.KEY_TEXT)).hasLength(3);
         assertWithMessage("who takes the most costs more, and nobody sees it here").that(p.count(APPS)).isEqualTo(0);
     }
@@ -33,8 +33,8 @@ class MonitorTest {
     @Test void theFullCardAlsoSaysWhatWasAndWhoItIs() throws Exception {
         Projector p = new Projector("full");
         p.storageWaits = 12;
-        p.run(8_000);
-        assertThat(p.lines()).containsExactly("Processor: 20%, core 20%, 61 \u00b0C", "Memory: 1750 MB, free 1200, swap 100", "Network: \u2193 8.0 \u2191 0.3 Mbit/s, disk wait 12%",
+        p.run(10_000);
+        assertThat(p.lines()).containsExactly("Processor: 20%, core 20%, 61 \u00b0C", "Memory: 1750 MB, free 1200, swap 100", "Network: \u2193 8 \u2191 <1 Mbit/s \u00b7 Storage wait 12%",
                 "Peak in 5 min: 20%, core 20%, 61 \u00b0C", "Busiest: Lumen Play 12%", "Largest: Lumen Play 512 MB, Lampa 310 MB").inOrder();
     }
 
@@ -43,6 +43,12 @@ class MonitorTest {
         p.cores = new int[] {100, 10, 10, 10};
         p.run(4_000);
         assertThat(p.title()).isEqualTo("One core is at its limit");
+        p.storageWaits = 49;
+        p.run(4_000);
+        assertThat(p.title()).isEqualTo("One core is at its limit");
+        p.storageWaits = 50;
+        p.run(4_000);
+        assertWithMessage("a slow USB stick, on the small card too").that(p.title()).isEqualTo("The storage is too slow");
         p.cores = new int[] {100, 95, 90, 95};
         p.run(4_000);
         assertThat(p.title()).isEqualTo("The processor is at its limit");
@@ -58,6 +64,18 @@ class MonitorTest {
         assertThat(p.title()).isEqualTo("Nothing is short");
         p.low = true;
         p.run(3_000);
+        assertThat(p.title()).isEqualTo("Memory is short");
+    }
+
+    /** A projector with little memory waits for some of it all the time, and Android does nothing about it before a fifth of the time is gone. */
+    @Test void aProjectorWithLittleMemoryIsNotShortOfItAllTheTime() throws Exception {
+        Projector p = new Projector("small");
+        p.closesAppsAt = 20;
+        p.memoryWaits = 15;
+        p.run(5_000);
+        assertThat(p.title()).isEqualTo("Nothing is short");
+        p.memoryWaits = 20;
+        p.run(5_000);
         assertThat(p.title()).isEqualTo("Memory is short");
     }
 
@@ -102,6 +120,13 @@ class MonitorTest {
         p.calls.clear();
         p.run(60_000);
         assertThat(p.count(APPS)).isEqualTo(12);
+    }
+
+    /** When the memory is short Android may take seconds for its list, and just then the card has to be there. */
+    @Test void theCardDoesNotWaitForTheListOfAndroid() throws Exception {
+        Projector p = new Projector("full");
+        p.run(2_000);
+        assertThat(p.calls.indexOf(APPS)).isGreaterThan(p.calls.indexOf(SHOW));
     }
 
     @Test void nothingIsLookedAtWhileAMenuCoversTheCard() throws Exception {

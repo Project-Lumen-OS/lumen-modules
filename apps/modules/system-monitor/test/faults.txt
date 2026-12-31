@@ -23,6 +23,10 @@ who takes the most is asked for the small card too
 who takes the most is asked with every look
 -now - appsAt >= APPS_MS
 +true
+the card waits for the list of Android
+-        if (!show()) return AGAIN_MS;
++        if (FULL.equals(look) && apps.isEmpty()) apps = core.call(APPS);
+        if (!show()) return AGAIN_MS;
 an older Core is asked for ever
 -return STOP;
 +return AGAIN_MS;
@@ -59,13 +63,15 @@ minutes that have not ended are dropped
 +(now - last) / 60_000
 
 == src/org/lumen/module/systemmonitor/Shortage.java
-the word of Android does not count
--CorePort.b(load, CoreProtocol.KEY_MEM_LOW) || 
-the waiting does not count
-- || CorePort.i(load, CoreProtocol.KEY_MEM_WAIT, 0) >= WAITS
-a little waiting is a shortage
--WAITS = 7;
-+WAITS = 6;
+a little waiting is a shortage on every projector
+-return CorePort.b(load, CoreProtocol.KEY_MEM_LOW);
++return CorePort.i(load, CoreProtocol.KEY_MEM_WAIT, 0) >= 7;
+a slow storage is no news
+-CorePort.i(load, CoreProtocol.KEY_DISK_WAIT, 0) >= STORAGE
++false
+a storage that works is a slow one
+-STORAGE = 50;
++STORAGE = 49;
 a full core is no news
 -CorePort.i(load, CoreProtocol.KEY_CORE, 0) >= CORE
 +false
@@ -85,6 +91,11 @@ the small card has all
 the storage is on the small card too
 -apps == null ? null : storage(load)
 +storage(load)
+the network waits for the storage
+-joined(" \u00b7 ", line("sysmon_network", network(load)), apps == null ? null : storage(load))
++line("sysmon_network", network(load), apps == null ? null : storage(load))
+a little traffic is none
+-kbits > 0 && kbits < 1_000 ? "<1" : 
 a zero for what nobody has said
 -return n < 0 ? null : words.text("sysmon_percent", String.valueOf(n));
 +return words.text("sysmon_percent", String.valueOf(Math.max(0, n)));
@@ -109,7 +120,7 @@ the peak is the load of now
 
 == res/values-de/strings.xml
 a translation that does not fit
-->Disk-Warten %1$s<
+->Disk-Wartezeit %1$s<
 +>Warten auf den Datenträger %1$s<
 
 == assets/lumen_module/rows.tsv

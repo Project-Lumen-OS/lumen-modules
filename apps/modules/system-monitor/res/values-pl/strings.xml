@@ -14,6 +14,7 @@
     <string name="sysmon_memory_short">Brakuje pamięci</string>
     <string name="sysmon_memory_was_short">Brakowało pamięci %1$s min temu</string>
     <string name="sysmon_processor_full">Procesor na granicy</string>
+    <string name="sysmon_storage_slow">Dysk nie nadąża</string>
     <string name="sysmon_core_full">Jeden rdzeń na granicy</string>
     <string name="sysmon_processor">Procesor: %1$s</string>
     <string name="sysmon_core">rdzeń %1$s</string>
@@ -24,7 +25,7 @@
     <string name="sysmon_swap">swap %1$s</string>
     <string name="sysmon_network">Sieć: %1$s</string>
     <string name="sysmon_speed">↓ %1$s ↑ %2$s Mb/s</string>
-    <string name="sysmon_storage">czeka na dysk %1$s</string>
+    <string name="sysmon_storage">Czekanie na dysk %1$s</string>
     <string name="sysmon_past">Szczyt z 5 min: %1$s</string>
     <string name="sysmon_busiest">Obciążają: %1$s</string>
     <string name="sysmon_largest">Zajmują: %1$s</string>

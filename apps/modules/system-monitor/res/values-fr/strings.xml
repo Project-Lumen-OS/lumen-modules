@@ -14,6 +14,7 @@
     <string name="sysmon_memory_short">Mémoire insuffisante</string>
     <string name="sysmon_memory_was_short">Mémoire à court il y a %1$s min</string>
     <string name="sysmon_processor_full">Processeur à sa limite</string>
+    <string name="sysmon_storage_slow">Disque trop lent</string>
     <string name="sysmon_core_full">Un cœur à sa limite</string>
     <string name="sysmon_processor">Processeur : %1$s</string>
     <string name="sysmon_core">cœur %1$s</string>
@@ -24,7 +25,7 @@
     <string name="sysmon_swap">swap %1$s</string>
     <string name="sysmon_network">Réseau : %1$s</string>
     <string name="sysmon_speed">↓ %1$s ↑ %2$s Mbit/s</string>
-    <string name="sysmon_storage">att. disque %1$s</string>
+    <string name="sysmon_storage">Att. disque %1$s</string>
     <string name="sysmon_past">Pic sur 5 min : %1$s</string>
     <string name="sysmon_busiest">Plus actifs : %1$s</string>
     <string name="sysmon_largest">Plus gros : %1$s</string>

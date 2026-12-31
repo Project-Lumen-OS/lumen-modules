@@ -14,6 +14,7 @@
     <string name="sysmon_memory_short">Жад жетіспейді</string>
     <string name="sysmon_memory_was_short">%1$s мин бұрын жад жетпеді</string>
     <string name="sysmon_processor_full">Процессор шегіне жетті</string>
+    <string name="sysmon_storage_slow">Диск үлгермейді</string>
     <string name="sysmon_core_full">Бір ядро шегіне жетті</string>
     <string name="sysmon_processor">Процессор: %1$s</string>
     <string name="sysmon_core">ядро %1$s</string>
@@ -24,7 +25,7 @@
     <string name="sysmon_swap">своп %1$s</string>
     <string name="sysmon_network">Желі: %1$s</string>
     <string name="sysmon_speed">↓ %1$s ↑ %2$s Мбит/с</string>
-    <string name="sysmon_storage">диск күту %1$s</string>
+    <string name="sysmon_storage">Диск күту %1$s</string>
     <string name="sysmon_past">5 мин ішіндегі шыңы: %1$s</string>
     <string name="sysmon_busiest">Жүктейді: %1$s</string>
     <string name="sysmon_largest">Жад алады: %1$s</string>
