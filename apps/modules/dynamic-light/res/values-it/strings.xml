@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <resources>
+    <string name="dl_about">Per i video SDR. Nelle scene scure il laser dà meno luce per un nero più profondo; in quelle chiare torna la tua luminosità, mai di più. Il livello più scuro lascia ancora circa un terzo della luce, quindi l\'effetto è moderato; si vede meglio con Nero profondo e luminosità da 8 a 10. Va in pausa con HDR, con il 3D e in modalità gioco, con Boost, con l\'apertura dinamica e a F5, F5.5 e F7, e anche se attivi il nero dinamico del proiettore (DBLE) mentre è al lavoro; altrimenti nel frattempo è spento. A volte un video protetto non si può misurare, allora la luce resta come impostata. Non usarlo insieme a XgimiDynamicEngine o a un altro programma che controlla il laser.</string>
     <string name="dl_note_hdr">In pausa: con HDR la luce resta normale.</string>
     <string name="dl_note_3d">In pausa: con il 3D la luce resta normale.</string>
     <string name="dl_note_game">In pausa: in modalità gioco la luce resta normale.</string>
+    <string name="dl_note_boost">In pausa: Boost è attivo. Disattivalo e il laser dinamico riprende.</string>
+    <string name="dl_note_iris">In pausa: con l\'apertura dinamica e a F5, F5.5 e F7 il proiettore regola la luce da solo. Scegli un\'altra apertura e il laser dinamico riprende.</string>
     <string name="dl_note_dble">In pausa: il nero dinamico del proiettore è attivo. Disattivalo e il laser dinamico riprende.</string>
     <string name="dl_note_frames">In attesa: ora l\'immagine non si può misurare, per esempio perché il video è protetto. La luce resta come impostata.</string>
     <string name="dl_note_busy">In attesa: un altro componente controlla ora la luce.</string>

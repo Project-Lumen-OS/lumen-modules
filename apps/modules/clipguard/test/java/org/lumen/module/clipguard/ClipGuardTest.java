@@ -417,10 +417,10 @@ public final class ClipGuardTest {
         assertFalse(s.fresh(), "per frame model: the same frame again is not a new frame");
     }
 
-    /** 1.4: the screen's one switch: on = the picked rule (FenceMan's highlight rule when none), off = nothing runs. */
+    /** 1.4: the screen's one switch: on = the picked rule (DBLE only in dark scenes when none, 1.7), off = nothing runs. */
     @Test void oneSwitch() {
         assertTrue(Guard.Mode.switched(false, Guard.Mode.DARK) == Guard.Mode.OFF, "switch off: nothing runs");
-        assertTrue(Guard.Mode.switched(true, Guard.Mode.OFF) == Guard.Mode.CUT, "switch on, nothing picked: the highlight rule");
+        assertTrue(Guard.Mode.switched(true, Guard.Mode.OFF) == Guard.Mode.DARK, "switch on, nothing picked: the dark scene rule");
         assertTrue(Guard.Mode.switched(true, Guard.Mode.CUT) == Guard.Mode.CUT, "switch on: the highlight rule kept");
         assertTrue(Guard.Mode.switched(true, Guard.Mode.DARK) == Guard.Mode.DARK, "switch on: the dark scene rule kept");
     }

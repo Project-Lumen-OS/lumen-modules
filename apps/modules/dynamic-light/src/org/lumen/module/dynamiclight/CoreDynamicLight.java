@@ -16,8 +16,7 @@ import org.lumen.moduleapi.ModuleLink;
  * (org.lumen.aipq.DynamicLightRun, the one engine) as Core calls. Frames: "frames.stats" with this module's bar luma
  * and subtitle band, the numbers of the frame on screen (never the frame). Light: "light.user", "light.dim" (Core clamps
  * to its floor and to the user's own light and limits the rate; a dim it did not apply is a failed write, so the rule
- * gives the light back), "light.back", and "light.state" for the pause (HDR, 3D, game, the light off, the vendor's dynamic
- * black). What Core answers is noted for the module's page ({@link Status}). The journal of a dimmed light lives in Core
+ * gives the light back), "light.back", and "light.state" for the pause and its reason. What Core answers is noted for the module's page ({@link Status}). The journal of a dimmed light lives in Core
  * (its RAM mark and kill switch), so the module's own is memory only. Plain Java: host tests run it against Core itself.
  */
 public final class CoreDynamicLight {
@@ -105,10 +104,11 @@ public final class CoreDynamicLight {
             if (!CorePort.ok(r)) throw new IllegalStateException("light back: " + r);
         }
 
+        /** No answer is a pause too: the light is left alone. */
         @Override public boolean paused() {
             Map<String, Object> r = link.call(CoreProtocol.CAP_LIGHT + ".state");
             boolean paused = !CorePort.ok(r) || CorePort.b(r, CoreProtocol.KEY_PAUSED);
-            status.paused(paused);
+            status.paused(paused ? Status.Why.of(CorePort.s(r, CoreProtocol.KEY_REASON)) : Status.Why.WORKS);
             return paused;
         }
     }
@@ -116,7 +116,7 @@ public final class CoreDynamicLight {
     /**
      * The vendor's dynamic black off while the rule ACTS ({@link DynamicLightRun#active}: its session runs and the
      * family did not pause it), through Core's dble lease as its owner (the rule drives the laser itself: another
-     * module's off is busy meanwhile); a pause (HDR, 3D, game, Full frame to black, a DBLE turned on) or the end gives it
+     * module's off is busy meanwhile); a pause or the end gives it
      * back, so the user's DBLE works wherever the rule does not. Called often: Core is asked on a change and renewed
      * every {@link #RENEW_MS}.
      */

@@ -16,7 +16,7 @@ refusal not told
 -: Status.Why.REFUSED);
 +: Status.Why.WORKS);
 pause not told
--status.paused(paused);
+-status.paused(paused ? Status.Why.of(CorePort.s(r, CoreProtocol.KEY_REASON)) : Status.Why.WORKS);
 frames not told
 -status.frame(came);
 user light not told
@@ -29,20 +29,24 @@ a moment counts
 works again waits too
 -if (seen == Why.WORKS || ms - seenAt >= HOLD_MS)
 +if (ms - seenAt >= HOLD_MS)
-asked in every look
--if (ms - askedAt >= ASK_MS) {
-+if (true) {
-asked once for good
--askedAt = Long.MIN_VALUE / 2;                          // the next
-+askedAt = Long.MAX_VALUE / 2;                          // the next
-only hdr10 is hdr
--KEY_HDR_TYPE, 0) > 0
-+KEY_HDR_TYPE, 0) == 1
+boost is dble
+-LIGHT_BOOST -> BOOST
++LIGHT_BOOST -> DBLE
+iris is dble
+-LIGHT_IRIS -> IRIS
++LIGHT_IRIS -> DBLE
 game is dble
--if (CorePort.b(s, CoreProtocol.KEY_GAME)) return Why.GAME;
+-LIGHT_GAME -> GAME
++LIGHT_GAME -> DBLE
 stereo is dble
--? Why.STEREO : Why.DBLE
-+? Why.DBLE : Why.DBLE
+-LIGHT_3D -> STEREO
++LIGHT_3D -> DBLE
+an unknown reason is dble
+-default -> REFUSED
++default -> DBLE
+a pause behind a frame that did not come
+-if (pause != Why.WORKS) return pause;
++if (pause != Why.WORKS && frames) return pause;
 lowest not told
 -user == 0 ? Why.LOWEST : Why.WORKS
 +Why.WORKS

@@ -25,11 +25,12 @@ final class Guard {
 
         /**
          * The screen's one switch (1.4): on = the rule picked under Rules and values ({@code rule}; FenceMan's
-         * highlight rule when none was picked), with his default values; off = nothing runs.
+         * DBLE only in dark scenes when none was picked, 1.7), with his default values; off = nothing runs. At a cut the switch
+         * of the vendor comes too late: it takes more than half a second, and nobody can look ahead.
          */
         static Mode switched(boolean on, Mode rule) {
             if (!on) return OFF;
-            return rule == DARK ? DARK : CUT;
+            return rule == CUT ? CUT : DARK;
         }
     }
 
@@ -168,6 +169,12 @@ final class Guard {
         }
         return off;
     }
+
+    /** DBLE is off for this module now. */
+    boolean off() { return off; }
+
+    /** The rules want DBLE off, and Core has not done it. */
+    boolean refused() { return busyUntil != Long.MIN_VALUE; }
 
     /** The last {@link #tick} got a new frame (else the caller waits a little before the next). */
     boolean fresh() { return fresh; }

@@ -20,8 +20,8 @@ import android.widget.Switch;
 import android.widget.TextView;
 
 /**
- * The module's screen (its Picture menu row opens it): one switch (1.4, off by default: on = FenceMan's highlight rule
- * with his values), what it needs (DBLE on, Dynamic laser off), then Rules and values, hidden until asked for: the two
+ * The module's screen (its Picture menu row opens it): one switch (1.4, off by default: on = FenceMan's DBLE only in dark
+ * scenes with his values), what ClipGuard does now ({@link Status}), what it needs (DBLE on, Dynamic laser off), then Rules and values, hidden until asked for: the two
  * model rules with their values (DBLE back on after, Dark scene below: his current defaults and ranges), FenceMan's two
  * scene rules (a bright scene gate with its level and measure, a hold at cuts with its frames; both off by default);
  * what it does, the credit. The column scrolls (a ScrollView: at 1920x1080 and 240 dpi the window is 720 dp high, the column is
@@ -30,6 +30,10 @@ import android.widget.TextView;
  * GPL, so this GPL module links none of it.
  */
 public final class SettingsActivity extends Activity {
+    /** How often the line about what ClipGuard does now is looked at. */
+    private static final long LOOK_MS = 500L;
+    private TextView now;
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         TypedValue tv = new TypedValue();
@@ -43,7 +47,7 @@ public final class SettingsActivity extends Activity {
         title.setText(R.string.clipguard_row);
         title.setTextAppearance(android.R.style.TextAppearance_DeviceDefault_Large);
         col.addView(title);
-        // 1.4: one switch to start (FenceMan's highlight rule with his values), everything else under Rules and values
+        // 1.4: one switch to start (the default rule with FenceMan's values), everything else under Rules and values
         Switch on = new Switch(this);
         on.setText(R.string.clipguard_switch);
         on.setTextAppearance(android.R.style.TextAppearance_DeviceDefault_Medium);
@@ -56,6 +60,10 @@ public final class SettingsActivity extends Activity {
             quiet[0] = false;
         };
         col.addView(on);
+        now = new TextView(this);
+        now.setTextAppearance(android.R.style.TextAppearance_DeviceDefault_Medium);
+        now.setPadding(0, pad / 2, 0, 0);
+        col.addView(now);
         TextView needs = new TextView(this);
         needs.setText(R.string.clipguard_needs);
         needs.setTextAppearance(android.R.style.TextAppearance_DeviceDefault_Small);
@@ -71,8 +79,7 @@ public final class SettingsActivity extends Activity {
         col.addView(adv);
         RadioGroup g = new RadioGroup(this);
         SharedPreferences p = getSharedPreferences(GuardService.PREFS, MODE_PRIVATE);
-        Guard.Mode rule = Guard.Mode.switched(true,
-                Guard.Mode.of(p.getString(GuardService.RULE, GuardService.mode(this).token)));
+        Guard.Mode rule = GuardService.rule(this);
         int[] labels = {R.string.clipguard_cut, R.string.clipguard_dark};
         Guard.Mode[] rules = {Guard.Mode.CUT, Guard.Mode.DARK};
         for (int i = 0; i < rules.length; i++) {
@@ -156,6 +163,27 @@ public final class SettingsActivity extends Activity {
         scroll.setFillViewport(true);
         scroll.addView(col);
         setContentView(scroll);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        GuardService.watched(true);
+        tell();
+    }
+
+    @Override protected void onPause() {
+        now.removeCallbacks(again);
+        GuardService.watched(false);
+        super.onPause();
+    }
+
+    private final Runnable again = this::tell;
+
+    private void tell() {
+        Status.Why why = GuardService.on(this) ? GuardService.status() : null;
+        now.setVisibility(why == null ? View.GONE : View.VISIBLE);
+        if (why != null) now.setText(GuardService.text(why));
+        now.postDelayed(again, LOOK_MS);
     }
 
     /** A value row for the remote: its label, the value, minus and plus (by {@code step} within min..max). */

@@ -43,7 +43,7 @@ public final class BlackFrameOnCoreTest {
 
         @Override public boolean userOff() { return userOff; }
 
-        @Override public boolean paused() { return paused; }
+        @Override public String pause() { return paused ? CoreProtocol.LIGHT_HDR : null; }
     }
 
     static final class Marks implements LightGovernor.Journal {

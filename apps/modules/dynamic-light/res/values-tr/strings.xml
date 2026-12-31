@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <resources>
+    <string name="dl_about">SDR video içindir. Karanlık sahnelerde lazer daha derin siyah için daha az ışık verir, aydınlık sahnelerde parlaklığınız geri gelir, asla fazlası değil. En karanlık basamakta bile ışığın yaklaşık üçte biri kalır, bu yüzden etki sınırlıdır; en iyi Derin siyah ile, parlaklık 8 ile 10 arasındayken görülür. HDR, 3D ve oyun modunda, Boost açıkken, IRIS dinamikken ve F5, F5.5 ve F7\'de duraklar; çalışırken projektörün kendi dinamik siyahını (DBLE) açarsanız da duraklar, açmazsanız o sırada kapalıdır. Korumalı video bazen ölçülemez, o zaman ışık ayarlandığı gibi kalır. XgimiDynamicEngine veya lazeri yöneten başka bir programla birlikte kullanmayın.</string>
     <string name="dl_note_hdr">Duraklatıldı: HDR videoda ışık normal kalır.</string>
     <string name="dl_note_3d">Duraklatıldı: 3D görüntüde ışık normal kalır.</string>
     <string name="dl_note_game">Duraklatıldı: oyun modunda ışık normal kalır.</string>
+    <string name="dl_note_boost">Duraklatıldı: Boost açık. Onu kapatın, Dinamik lazer devam eder.</string>
+    <string name="dl_note_iris">Duraklatıldı: IRIS dinamikken ve F5, F5.5 ve F7\'de ışığı projektör kendisi yönetir. Başka bir IRIS ayarı seçin, Dinamik lazer devam eder.</string>
     <string name="dl_note_dble">Duraklatıldı: projektörün kendi dinamik siyahı açık. Onu kapatın, Dinamik lazer devam eder.</string>
     <string name="dl_note_frames">Bekliyor: görüntü şu anda ölçülemiyor, örneğin video korumalı. Işık ayarlandığı gibi kalır.</string>
     <string name="dl_note_busy">Bekliyor: ışığı şu anda başka bir eklenti yönetiyor.</string>

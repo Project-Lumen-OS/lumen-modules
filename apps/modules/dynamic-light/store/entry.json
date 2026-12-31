@@ -6,8 +6,8 @@
     "host"
   ],
   "core": {
-    "level": 13,
-    "why": "an older one sends the laser level with color levels of zero, and the light stays at its lowest step"
+    "level": 18,
+    "why": "an older one takes a 2D picture for 3D and keeps the module paused for good, and it gives the light back at its lowest step"
   },
   "name": {
     "en": "Dynamic laser (beta)",
@@ -30,7 +30,7 @@
     "zh-rTW": "動態雷射 (beta)"
   },
   "summary": {
-    "en": "Dark scenes get less laser light for deeper black, bright scenes get your brightness back. On with the Balanced preset once installed; its own row on the Picture page (Off or another preset), also on the quick menu or a remote key. Remove it to go back to the stock light.",
-    "ru": "В тёмных сценах лазер светит слабее и чёрный глубже, в светлых возвращается ваша яркость. После установки включён с режимом Сбалансированный; своя строка на странице Изображение (Выкл или другой режим), её можно вынести в быстрое меню или на кнопку пульта. Удалите модуль, чтобы вернуть стоковый свет."
+    "en": "For SDR video: dark scenes get less laser light for a deeper black, bright ones get your brightness back. The effect is modest: the darkest step is about a third of the light. Best with Deep black at brightness 8 to 10. Pauses in HDR, 3D, game mode, with Boost, DBLE and the iris at Dynamic, F5, F5.5 or F7. Never worked before: a fault in Lumen Core. On once installed. Not with XgimiDynamicEngine.",
+    "ru": "Для SDR: в тёмных сценах лазер светит слабее и чёрный глубже, в светлых возвращается ваша яркость. Эффект умеренный: на самой тёмной ступени около трети света. Лучше виден с Глубоким чёрным при яркости 8-10. Пауза в HDR, 3D, игровом режиме, с Boost, DBLE, динамической диафрагмой и на F5, F5.5 и F7. Раньше не работал из-за ошибки в Lumen Core. Сразу включён. Не вместе с XgimiDynamicEngine."
   }
 }

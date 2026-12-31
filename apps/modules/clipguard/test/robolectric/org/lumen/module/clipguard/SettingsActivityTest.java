@@ -5,6 +5,9 @@ import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 import static org.robolectric.Shadows.shadowOf;
 
+import android.content.Context;
+import android.content.Intent;
+import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -13,16 +16,19 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.modules.testkit.Beside;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ServiceController;
 import org.robolectric.annotation.Config;
 
 /** The module's screen on Android 14 with its own texts: a user with the remote sees one switch, and reaches the end of the column. */
@@ -62,7 +68,7 @@ public final class SettingsActivityTest {
         assertThat(all).hasSize(1);
         assertWithMessage("off until the user wants it").that(all.get(0).isChecked()).isFalse();
         all.get(0).performClick();
-        assertThat(GuardService.mode(screen)).isEqualTo(Guard.Mode.CUT);
+        assertWithMessage("the rule of a new installation").that(GuardService.mode(screen)).isEqualTo(Guard.Mode.DARK);
         assertThat(shadowOf(RuntimeEnvironment.getApplication()).getNextStartedService().getComponent().getClassName()).isEqualTo(GuardService.class.getName());
         all.get(0).performClick();
         assertThat(GuardService.on(screen)).isFalse();
@@ -75,10 +81,40 @@ public final class SettingsActivityTest {
         assertThat(shown(RadioGroup.class)).hasSize(2);
     }
 
-    @Test public void theHelpStandsOnTheScreen() {
+    private List<String> texts() {
         List<String> texts = new ArrayList<>();
         for (TextView t : shown(TextView.class)) texts.add(t.getText().toString());
-        assertThat(texts).contains(screen.getString(R.string.clipguard_help));
-        assertThat(texts).contains(screen.getString(R.string.clipguard_needs));
+        return texts;
+    }
+
+    @Test public void theHelpStandsOnTheScreen() {
+        assertThat(texts()).contains(screen.getString(R.string.clipguard_help));
+        assertThat(texts()).contains(screen.getString(R.string.clipguard_needs));
+    }
+
+    /** A user whose DBLE is off sees it here, and the line follows while the screen is open. */
+    @Test public void theScreenSaysWhatClipGuardDoesNow() throws Exception {
+        String off = screen.getString(R.string.clipguard_status_off), works = screen.getString(R.string.clipguard_status_works);
+        assertWithMessage("ClipGuard is off").that(texts()).containsNoneOf(off, works);
+        PlayedCore.menu = "off";
+        PlayedCore.film = true;
+        screen.getSharedPreferences(GuardService.PREFS, Context.MODE_PRIVATE).edit().putString(GuardService.MODE, "dark").commit();
+        ServiceController<GuardService> service = Robolectric.buildService(GuardService.class, new Intent(screen, GuardService.class)).create().startCommand(0, 1);
+        try {
+            line(off);
+            PlayedCore.happens("feature", "picture.db_page.switch=on");
+            line(works);
+        } finally {
+            service.destroy();
+            Beside.until(() -> GuardService.status() == null, () -> GuardService.status());
+        }
+    }
+
+    /** The loop of the service is a thread of its own, so the line comes with one of the next looks. */
+    private void line(String text) throws InterruptedException {
+        Beside.until(() -> {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500));
+            return texts().contains(text);
+        }, this::texts);
     }
 }

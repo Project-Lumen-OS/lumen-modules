@@ -11,19 +11,21 @@ import org.lumen.moduleapi.ModuleLink;
 
 /**
  * Why Dynamic laser does not move the light now: the module says it under its row and on the picture HUD, so nobody takes a
- * pause for a fault. The rule's frame source and light ({@link CoreDynamicLight}) note here what Core answered them;
- * {@link #look} turns that into one reason. Only for a pause Core is asked more (what it is, once a second at most). A
- * reason counts when it has held for {@link #HOLD_MS} (a black frame, a cut or one late frame is none); that the rule
- * works again counts at once. Plain Java, any thread.
+ * pause for a fault. The rule's frame source and light ({@link CoreDynamicLight}) note here what Core answered them, the
+ * reason of a pause too; {@link #look} turns that into one reason. It counts when it has held for {@link #HOLD_MS} (a black
+ * frame, a cut or one late frame is none); that the rule works again counts at once. Plain Java, any thread.
  */
 public final class Status {
-    /** The reason: its line on the HUD and the text under the row (res/values/strings.xml), null: it works. */
+    /** The reason: its line on the HUD, null: it works, and the text under the row (res/values/strings.xml), null: the row's own, for nobody reads one without light. */
     public enum Why {
         WORKS(null, null),
         HDR("PAUSE HDR", "dl_note_hdr"),
         STEREO("PAUSE 3D", "dl_note_3d"),
         GAME("PAUSE GAME", "dl_note_game"),
+        BOOST("PAUSE BOOST", "dl_note_boost"),
+        IRIS("PAUSE IRIS", "dl_note_iris"),
         DBLE("PAUSE DBLE", "dl_note_dble"),
+        OFF("LIGHT OFF", null),
         NO_FRAMES("NO FRAMES", "dl_note_frames"),
         BUSY("BUSY", "dl_note_busy"),
         REFUSED("REFUSED", "dl_note_refused"),
@@ -36,16 +38,29 @@ public final class Status {
             this.hud = hud;
             this.note = note;
         }
+
+        /** Core's word for a pause (CoreProtocol.LIGHT_IRIS and the others). One that this version does not know, and none: the light stays as set, and no more is said. */
+        static Why of(String word) {
+            return switch (word == null ? "" : word) {
+                case CoreProtocol.LIGHT_HDR -> HDR;
+                case CoreProtocol.LIGHT_3D -> STEREO;
+                case CoreProtocol.LIGHT_GAME -> GAME;
+                case CoreProtocol.LIGHT_BOOST -> BOOST;
+                case CoreProtocol.LIGHT_IRIS -> IRIS;
+                case CoreProtocol.LIGHT_DBLE -> DBLE;
+                case CoreProtocol.LIGHT_OFF -> OFF;
+                default -> REFUSED;
+            };
+        }
     }
 
-    static final long HOLD_MS = 3000L, ASK_MS = 1000L;
+    static final long HOLD_MS = 3000L;
 
     private final ModuleLink link;
     private Boolean able;
-    private boolean frames = true, paused;
+    private boolean frames = true;
     private int user = -1;
-    private Why write = Why.WORKS, pause = Why.DBLE;
-    private long askedAt = Long.MIN_VALUE / 2;
+    private Why write = Why.WORKS, pause = Why.WORKS;
     private Why now = Why.WORKS, seen = Why.WORKS;
     private long seenAt;
 
@@ -54,10 +69,10 @@ public final class Status {
     /** A frame's numbers came or did not. */
     synchronized void frame(boolean came) { frames = came; }
 
-    /** The family said whether the rule must leave the light alone. */
-    synchronized void paused(boolean p) {
-        paused = p;
-        if (p) write = Why.WORKS;                              // what the last write met is over
+    /** Why Core says that the rule must leave the light alone, WORKS while it need not. */
+    synchronized void paused(Why why) {
+        pause = why;
+        if (why != Why.WORKS) write = Why.WORKS;               // what the last write met is over
     }
 
     /** The user's own light, per mille of the full scale; negative: it cannot be read, so the rule changes nothing. */
@@ -75,7 +90,7 @@ public final class Status {
 
     /** One look at {@code ms}, a few times a second: the reason that counts now. */
     public synchronized Why look(long ms) {
-        Why w = why(ms);
+        Why w = why();
         if (w != seen) {
             seen = w;
             seenAt = ms;
@@ -84,18 +99,11 @@ public final class Status {
         return now;
     }
 
-    private Why why(long ms) {
+    private Why why() {
         if (able == null) able = able();
         if (Boolean.FALSE.equals(able)) return Why.NO_LIGHT;
+        if (pause != Why.WORKS) return pause;                  // nobody captures a frame now, so the last one says nothing any more
         if (!frames) return Why.NO_FRAMES;
-        if (paused) {
-            if (ms - askedAt >= ASK_MS) {
-                askedAt = ms;
-                pause = pause();
-            }
-            return pause;
-        }
-        askedAt = Long.MIN_VALUE / 2;                          // the next pause is asked for at once
         if (write != Why.WORKS) return write;
         return user == 0 ? Why.LOWEST : Why.WORKS;
     }
@@ -106,17 +114,5 @@ public final class Status {
         if (!CorePort.ok(r)) return null;
         List<String> names = Arrays.asList(CorePort.texts(r, CoreProtocol.KEY_NAMES));
         return names.contains(CoreProtocol.CAP_LIGHT) && names.contains(CoreProtocol.CAP_FRAMES);
-    }
-
-    /**
-     * What Core's pause is (light.state says only that there is one): the signal and the 3D mode are read, and what is
-     * left is the projector's own dynamic black that the user turned on.
-     */
-    private Why pause() {
-        Map<String, Object> s = link.call(CoreProtocol.CAP_SIGNAL + ".info");
-        if (CorePort.i(s, CoreProtocol.KEY_HDR_TYPE, 0) > 0) return Why.HDR;
-        if (CorePort.b(s, CoreProtocol.KEY_GAME)) return Why.GAME;
-        String mode = CorePort.s(link.call(CoreProtocol.CAP_STEREO + "." + CoreProtocol.STEREO_INFO), CoreProtocol.KEY_VALUE);
-        return mode != null && !CoreProtocol.STEREO_OFF.equals(mode) ? Why.STEREO : Why.DBLE;
     }
 }

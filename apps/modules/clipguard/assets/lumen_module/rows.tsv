@@ -2,5 +2,5 @@
 # apps/core/lumen-module-api ModuleRows; the menu shows it while the module is installed, the user may put it on the
 # quick menu)
 row	picture	clipguard	screen	clipguard_row	.SettingsActivity
-summary	clipguard	clipguard_help
+summary	clipguard	clipguard_about
 pin	clipguard	quick

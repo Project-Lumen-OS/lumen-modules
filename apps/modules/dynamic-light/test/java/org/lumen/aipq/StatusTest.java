@@ -32,7 +32,7 @@ import org.lumen.modules.testkit.ModuleFiles;
 /**
  * Dynamic laser that does nothing says why, and one that works does not flash: the module's rule, light and page on Lumen
  * Core (its light with the limits of every projector that has one, its rows and its live line) over a projector whose
- * signal, 3D mode, frames and light the test plays, and whose answers take a different time in every step.
+ * reason for a pause, frames and light the test plays, and whose answers take a different time in every step.
  */
 class StatusTest {
     private static final String PKG = "org.lumen.module.dynamiclight", ROW = "dynamic_light";
@@ -53,9 +53,10 @@ class StatusTest {
         final Status status = new Status(link);
         final DynamicLightRun run;
         long now = 100_000, reads;
-        int user = 800, hdr, luma = 20;
-        boolean game, dble, frames = true, refuses;
-        String stereo = "off";
+        int user = 800, luma = 20;
+        boolean frames = true, refuses;
+        /** What the projector says of its light, a LIGHT_ word of CoreProtocol, null: a module may dim it. */
+        String pause;
         Status.Why told;
 
         Unit() throws Exception {
@@ -76,8 +77,6 @@ class StatusTest {
             caps.put(CoreProtocol.CAP_LIGHT, governor);
             caps.put(CoreProtocol.CAP_ROWS, values);
             caps.put(CoreProtocol.CAP_SETTINGS, new ModuleSettings(store));
-            caps.put(CoreProtocol.CAP_SIGNAL, (verb, a, c) -> new HashMap<>(Map.of(CoreProtocol.KEY_HDR_TYPE, hdr, CoreProtocol.KEY_GAME, game)));
-            caps.put(CoreProtocol.CAP_STEREO, (verb, a, c) -> new HashMap<>(Map.of(CoreProtocol.KEY_VALUE, stereo)));
             caps.put(CoreProtocol.CAP_FRAMES, (verb, a, c) -> {
                 if (!"stats".equals(verb) || !frames) return new HashMap<>();
                 governor.renew(c);
@@ -116,9 +115,9 @@ class StatusTest {
         @Override public boolean userOff() { return false; }
 
         /** The projector's reads for the pause: 5 ms, and 70 in every third step. */
-        @Override public boolean paused() {
+        @Override public String pause() {
             now += ++reads % 3 == 0 ? 70 : 5;
-            return hdr != 0 || game || dble || !stereo.equals("off");
+            return pause;
         }
 
         /** The module works for {@code ms}: its loop, and the service's look at the state four times a second. */
@@ -126,8 +125,8 @@ class StatusTest {
             long end = now + ms, look = now;
             while (now < end) {
                 long began = now, wait = run.step();
+                now = Math.max(now, began + wait);                 // the service looks on while the rule waits
                 for (; look <= now; look += 250) page(look);
-                now = Math.max(now, began + wait);
             }
         }
 
@@ -151,10 +150,13 @@ class StatusTest {
         /** What makes the module stand still for this reason, or lets it go on. */
         void meets(Status.Why why, boolean on) {
             switch (why) {
-                case HDR -> hdr = on ? 1 : 0;
-                case GAME -> game = on;
-                case STEREO -> stereo = on ? "sbs" : "off";
-                case DBLE -> dble = on;
+                case HDR -> pause = on ? CoreProtocol.LIGHT_HDR : null;
+                case STEREO -> pause = on ? CoreProtocol.LIGHT_3D : null;
+                case GAME -> pause = on ? CoreProtocol.LIGHT_GAME : null;
+                case BOOST -> pause = on ? CoreProtocol.LIGHT_BOOST : null;
+                case IRIS -> pause = on ? CoreProtocol.LIGHT_IRIS : null;
+                case DBLE -> pause = on ? CoreProtocol.LIGHT_DBLE : null;
+                case OFF -> pause = on ? CoreProtocol.LIGHT_OFF : null;
                 case NO_FRAMES -> frames = !on;
                 case REFUSED -> refuses = on;
                 case LOWEST -> user = on ? 0 : 800;
@@ -182,7 +184,18 @@ class StatusTest {
         for (int k = 1; k < u.dims.size(); k++) closest = Math.min(closest, u.dims.get(k) - u.dims.get(k - 1));
         assertWithMessage("ms between two changes, as Core allows").that(closest).isAtLeast(80);
         assertWithMessage("the line of a rule that works").that(u.line()).isNull();
-        assertWithMessage("nobody asks for a reason").that(u.calls).containsNoneOf("signal.info", "stereo.info");
+    }
+
+    /** A still picture in the dark: the vendor may send a level of its own meanwhile, so the dim is told to the light again, and Core lets it through. */
+    @Test void aDimThatStaysIsToldAgainEverySecond() throws Exception {
+        Unit u = new Unit();
+        u.run(20_000);
+        u.light.clear();
+        u.run(10_000);
+        assertThat(u.light.size()).isAtLeast(8);
+        assertThat(u.light.size()).isAtMost(11);
+        assertWithMessage("one level, and never the user's in between").that(u.light.stream().distinct().toList()).hasSize(1);
+        assertThat(u.light.get(0)).startsWith("dim ");
     }
 
     @ParameterizedTest @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = {"WORKS", "NO_LIGHT"})
@@ -190,14 +203,12 @@ class StatusTest {
         Unit u = new Unit();
         u.run(5000);
         assertWithMessage("it works at first").that(u.line()).isNull();
-        u.calls.clear();
         u.meets(why, true);
         u.film(1500);
         assertWithMessage("a moment is no reason").that(u.line()).isNull();
         u.film(6000);
         assertWithMessage("the line under the row").that(u.line()).isEqualTo(why.note);
         assertWithMessage("the reason for the HUD").that(u.status.now()).isEqualTo(why);
-        assertWithMessage("the reason is asked for once a second at most").that(u.count("signal.info")).isAtMost(9);
         u.meets(why, false);
         u.luma = 60;
         u.run(3500);
@@ -205,12 +216,38 @@ class StatusTest {
         assertWithMessage("and the light follows the scene again").that(u.light.get(u.light.size() - 1)).startsWith("dim ");
     }
 
-    @ParameterizedTest @ValueSource(ints = {1, 2, 4, 5, 6})
-    void everyKindOfHdrIsOne(int kind) throws Exception {
+    /** The projector does not answer, or a newer Core has a reason that this version does not know: the module says that the light stays, and names no setting that is not the reason. */
+    @ParameterizedTest @ValueSource(strings = {CoreProtocol.LIGHT_UNREAD, "a new one"})
+    void aPauseThatNobodyCanNameBlamesNoSetting(String word) throws Exception {
         Unit u = new Unit();
-        u.hdr = kind;
+        u.pause = word;
         u.run(4500);
-        assertThat(u.status.now()).isEqualTo(Status.Why.HDR);
+        assertThat(u.line()).isEqualTo(Status.Why.REFUSED.note);
+    }
+
+    /** The user closes the iris while Boost is on: the reason under the row is the one of now. */
+    @Test void aPauseThatGoesOnForAnotherReasonSaysTheNewOne() throws Exception {
+        Unit u = new Unit();
+        u.meets(Status.Why.BOOST, true);
+        u.run(6000);
+        assertThat(u.line()).isEqualTo(Status.Why.BOOST.note);
+        u.meets(Status.Why.IRIS, true);
+        u.run(6000);
+        assertThat(u.line()).isEqualTo(Status.Why.IRIS.note);
+    }
+
+    /** A protected video, then a film in HDR: in a pause nobody asks for a frame, so the one that did not come before it is no reason any more. */
+    @Test void aPauseIsNamedAfterAVideoThatNobodyMayCapture() throws Exception {
+        Unit u = new Unit();
+        u.meets(Status.Why.NO_FRAMES, true);
+        u.run(6000);
+        assertThat(u.status.now()).isEqualTo(Status.Why.NO_FRAMES);
+        u.meets(Status.Why.HDR, true);
+        u.run(8000);
+        assertThat(u.line()).isEqualTo(Status.Why.HDR.note);
+        long asked = u.count("frames.stats");
+        u.run(5000);
+        assertWithMessage("frames that are asked for in a pause").that(u.count("frames.stats")).isEqualTo(asked);
     }
 
     /** A projector whose Core gives no light or no frames (every family but one): the module says that it can do nothing. */
