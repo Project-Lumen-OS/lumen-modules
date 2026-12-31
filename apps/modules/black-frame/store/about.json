@@ -7,18 +7,18 @@
     "en": [
       "Fades to black and dark pauses between scenes become truly black, not grey.",
       "The light comes back with the very first frame that has a picture.",
-      "Only true black by default, so dark scenes keep their light. You choose how sensitive it is, and whether the light fades or goes at once.",
+      "Only true black by default: the faintest light in the picture keeps it on. For a grainy film there is Almost black too, and you choose whether the light fades or goes at once.",
       "On once installed. Its row on the Picture page can go on the quick menu or a remote key.",
       "Remove it and the stock light is back at once.",
-      "Do not run it together with XgimiDynamicEngine or another program that drives the laser."
+      "The projector's own DBLE may switch the light off as well, whatever is set here. Do not run it together with XgimiDynamicEngine or another program that drives the laser."
     ],
     "ru": [
       "Затемнения и чёрные паузы между сценами становятся по-настоящему чёрными, а не серыми.",
       "Свет возвращается с первым же кадром, в котором есть картинка.",
-      "По умолчанию только чистый чёрный, поэтому тёмные сцены остаются со светом. Чувствительность выбираете вы, как и то, гаснет свет плавно или мгновенно.",
+      "По умолчанию только чистый чёрный: даже самый слабый огонёк в кадре оставляет свет включённым. Для фильмов с зерном есть «И почти чёрный», а гаснет свет плавно или мгновенно, выбираете вы.",
       "После установки включён. Его строку на странице Изображение можно вынести в быстрое меню или на кнопку пульта.",
       "Удалите модуль, и стоковый свет сразу вернётся.",
-      "Не запускайте вместе с XgimiDynamicEngine или другой программой, которая управляет лазером."
+      "Собственный DBLE проектора тоже может гасить свет, что бы вы здесь ни выбрали. Не запускайте вместе с XgimiDynamicEngine или другой программой, которая управляет лазером."
     ]
   }
 }
