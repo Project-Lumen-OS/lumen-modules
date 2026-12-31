@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="sysmon_title">Monitor del sistema</string>
+    <string name="sysmon_about">Una tarjeta en una esquina de la imagen: carga del procesador, memoria libre, temperatura y red. El título dice qué falta cuando una película va a tirones. Nada sale del proyector.</string>
+    <string name="sysmon_small">Compacto</string>
+    <string name="sysmon_full">Completo</string>
+    <string name="sysmon_place">Monitor del sistema: esquina</string>
+    <string name="sysmon_pace">Monitor del sistema: actualización</string>
+    <string name="sysmon_1">Cada segundo</string>
+    <string name="sysmon_2">Cada 2 segundos</string>
+    <string name="sysmon_5">Cada 5 segundos</string>
+    <string name="sysmon_fine">No falta nada</string>
+    <string name="sysmon_memory_short">Falta memoria</string>
+    <string name="sysmon_memory_was_short">Faltó memoria hace %1$s min</string>
+    <string name="sysmon_processor_full">Procesador al límite</string>
+    <string name="sysmon_storage_slow">El disco es demasiado lento</string>
+    <string name="sysmon_core_full">Un núcleo al límite</string>
+    <string name="sysmon_processor">Procesador: %1$s</string>
+    <string name="sysmon_core">núcleo %1$s</string>
+    <string name="sysmon_percent">%1$s %%</string>
+    <string name="sysmon_memory">Memoria: %1$s</string>
+    <string name="sysmon_mb">%1$s MB</string>
+    <string name="sysmon_free">libre %1$s</string>
+    <string name="sysmon_swap">swap %1$s</string>
+    <string name="sysmon_network">Red: %1$s</string>
+    <string name="sysmon_speed">↓ %1$s ↑ %2$s Mbps</string>
+    <string name="sysmon_storage">Espera de disco %1$s</string>
+    <string name="sysmon_past">Pico en 5 min: %1$s</string>
+    <string name="sysmon_busiest">Más activos: %1$s</string>
+    <string name="sysmon_largest">Más grandes: %1$s</string>
+    <string name="sysmon_old_core">Necesita un Lumen OS más nuevo. La actualización de Lumen Core está en Lumen Store</string>
+    <string name="sysmon_other_card">En la pantalla está la tarjeta de otro módulo. Esta vuelve cuando aquella se cierre</string>
+</resources>

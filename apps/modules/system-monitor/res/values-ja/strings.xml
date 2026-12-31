@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="sysmon_title">システムモニター</string>
+    <string name="sysmon_about">画面の隅のカードに、プロセッサーの負荷、空きメモリ、温度、ネットワークを表示します。映画がカクつくとき、何が足りないかをタイトルが示します。データはプロジェクターの外に出ません。</string>
+    <string name="sysmon_small">簡易</string>
+    <string name="sysmon_full">詳細</string>
+    <string name="sysmon_place">システムモニター: 位置</string>
+    <string name="sysmon_pace">システムモニター: 更新間隔</string>
+    <string name="sysmon_1">1秒ごと</string>
+    <string name="sysmon_2">2秒ごと</string>
+    <string name="sysmon_5">5秒ごと</string>
+    <string name="sysmon_fine">不足はありません</string>
+    <string name="sysmon_memory_short">メモリ不足です</string>
+    <string name="sysmon_memory_was_short">%1$s分前にメモリ不足</string>
+    <string name="sysmon_processor_full">プロセッサーが限界です</string>
+    <string name="sysmon_storage_slow">ディスクが遅すぎます</string>
+    <string name="sysmon_core_full">1つのコアが限界です</string>
+    <string name="sysmon_processor">プロセッサー: %1$s</string>
+    <string name="sysmon_core">コア %1$s</string>
+    <string name="sysmon_percent">%1$s%%</string>
+    <string name="sysmon_memory">メモリ: %1$s</string>
+    <string name="sysmon_mb">%1$s MB</string>
+    <string name="sysmon_free">空き %1$s</string>
+    <string name="sysmon_swap">スワップ %1$s</string>
+    <string name="sysmon_network">ネットワーク: %1$s</string>
+    <string name="sysmon_speed">↓ %1$s ↑ %2$s Mbps</string>
+    <string name="sysmon_storage">ディスク待ち %1$s</string>
+    <string name="sysmon_past">5分間の最大: %1$s</string>
+    <string name="sysmon_busiest">負荷が高い: %1$s</string>
+    <string name="sysmon_largest">メモリが多い: %1$s</string>
+    <string name="sysmon_old_core">新しい Lumen OS が必要です。Lumen Core の更新は Lumen Store にあります</string>
+    <string name="sysmon_other_card">別のモジュールのカードが表示中です。それが閉じると戻ります</string>
+</resources>

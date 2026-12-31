@@ -61,3 +61,6 @@ mcpcm/mcpcm	the end of sound	kd11cn kd21cn
 picture-hud/picture_hud	beside picture.noise (page picture.pro)	g0058 g0130 g0147
 picture-hud/picture_hud	beside picture.super_res (page picture.settings)	g0100 g0104 g0109 g0110 g0111 g0114 g0115 g0124 g0125 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063 kd11cn kd21cn
 picture-hud/picture_hud	beside picture.super_res (section picture)	g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092
+system-monitor/system_monitor	beside settings.advanced (section general)	g0058 g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0100 g0104 g0109 g0110 g0111 g0114 g0115 g0124 g0125 g0130 g0147 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063 kd11cn kd21cn
+system-monitor/system_monitor_pace	beside settings.advanced (section general)	g0058 g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0100 g0104 g0109 g0110 g0111 g0114 g0115 g0124 g0125 g0130 g0147 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063 kd11cn kd21cn
+system-monitor/system_monitor_place	beside settings.advanced (section general)	g0058 g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0100 g0104 g0109 g0110 g0111 g0114 g0115 g0124 g0125 g0130 g0147 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063 kd11cn kd21cn

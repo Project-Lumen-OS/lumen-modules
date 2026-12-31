@@ -1,0 +1,11 @@
+# System monitor (apps/modules/system-monitor): its rows on the General page (grammar: apps/core/lumen-module-api ModuleRows). The first one is the switch and the look in one, so a key of
+# the remote goes from off to the small card, to the full one and back to off.
+row	general	system_monitor	choice	sysmon_title	off=lumen_off	small=sysmon_small	full=sysmon_full
+summary	system_monitor	sysmon_about
+default	system_monitor	off
+pin	system_monitor	quick	keys
+run	system_monitor
+row	general	system_monitor_place	choice	sysmon_place	tr=lumen_top_right	tl=lumen_top_left	br=lumen_bottom_right	bl=lumen_bottom_left
+default	system_monitor_place	tr
+row	general	system_monitor_pace	choice	sysmon_pace	1=sysmon_1	2=sysmon_2	5=sysmon_5
+default	system_monitor_pace	2

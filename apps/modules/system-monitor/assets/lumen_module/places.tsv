@@ -1,0 +1,4 @@
+# Where the rows of System monitor stand (grammar: apps/core/lumen-module-api ModuleRows places): on the General page itself, after Advanced settings.
+beside	system_monitor	settings.advanced
+beside	system_monitor_place	settings.advanced
+beside	system_monitor_pace	settings.advanced
