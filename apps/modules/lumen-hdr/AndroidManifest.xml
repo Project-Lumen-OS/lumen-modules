@@ -4,7 +4,8 @@
   Lumen HDR (org.lumen.module.hdr, apps/modules/lumen-hdr): Lumen's own HDR10 tone curve, a free Lumen Store module
   (level optional, off until the user switches it on). Its row on the Picture page opens its one screen. The curve is a
   kernel module, a client of the Lumen kernel hub: Lumen Core loads it (capability kmod, Core API 7) through the image's
-  root loader and again after every power-on until Off. Off or removing the module = the stock picture.
+  root loader and again after every power-on until Off. Off or removing the module = the stock picture. Its second row, Pause with
+  HGiG, has a service: it takes the curve out of the picture while HGiG is on in the game menu (signal.info, Core API 19).
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.module.hdr"
@@ -35,5 +36,14 @@
             android:permission="org.lumen.permission.MODULE_HOST"
             android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode" />
+        <!-- bound by Lumen Core (only this image's platform-signed apps hold MODULE_HOST) while the row is on and Android is awake -->
+        <service
+            android:name=".LumenHdrService"
+            android:exported="true"
+            android:permission="org.lumen.permission.MODULE_HOST">
+            <intent-filter>
+                <action android:name="org.lumen.module.action.RUN" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

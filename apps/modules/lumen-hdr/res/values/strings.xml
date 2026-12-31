@@ -6,10 +6,12 @@
     <string name="version_line">Lumen HDR %1$s</string>
     <string name="st_off">Off: the stock picture</string>
     <string name="st_on">On, screen peak %1$d nits</string>
+    <string name="st_paused">Paused: HGiG is on</string>
     <string name="st_busy">Please wait…</string>
     <string name="now_hdr10_active">HDR10 video now: the Lumen curve is working</string>
     <string name="now_hdr10_wait">HDR10 video now: the curve starts in a moment</string>
     <string name="now_not_hdr10">No HDR10 video now: the picture stays stock</string>
+    <string name="now_paused">The console maps the tones now. Lumen HDR comes back when HGiG is off. To keep it on with HGiG, turn off Pause with HGiG in the menu.</string>
     <string name="now_works_only">Works only in HDR10 video. Dolby Vision, HLG, SDR and the menus stay stock.</string>
     <string name="btn_200">On: 200 nits (brighter)</string>
     <string name="btn_level">On: %1$d nits</string>
@@ -17,16 +19,29 @@
     <string name="btn_off">@string/lumen_turn_off</string>
     <string name="btn_check">Check this projector</string>
     <string name="step_check">Checking model, kernel and display drivers</string>
+    <string name="step_start">Checking the projector, then starting. This can take half a minute.</string>
     <string name="check_ok">Supported: this projector runs the firmware Lumen HDR was proven on</string>
     <string name="unsupported">Not supported on this projector (%1$s). Lumen HDR runs only on the projector firmware it was proven on.</string>
     <string name="why_model">other model</string>
     <string name="why_kernel">other kernel</string>
     <string name="why_driver">other display drivers</string>
     <string name="why_modules">module loading is off</string>
-    <string name="e_start">Could not start: %1$s</string>
     <string name="e_apk">Lumen HDR is damaged (module check failed). Remove it in Lumen Store and install it again.</string>
     <string name="info_body">Lumen\'s own HDR10 tone curve: mid tones a little brighter, highlights rolled off smoothly up to the film\'s own peak (MaxCLL), so bright sky, sun and lamps keep their detail. HDR10 video only. Fewer nits: brighter middle tones. More nits: closer to the film, darker middle tones. Back to the stock picture any time: Off or removing Lumen HDR in Lumen Store.</string>
     <string name="info_kmod_title">How it starts</string>
     <string name="info_kmod_body">Lumen Core loads it into the projector\'s kernel, and again after every power-on until you press Off. No debugging settings are needed.</string>
     <string name="e_blocked">Lumen HDR was stopped after a fault on this projector and stays off until it is updated.</string>
+    <!-- Why it did not start. Behind each of these stands our own word for it, in brackets. -->
+    <string name="t_locked">Could not start: loading is switched off after two crashes at the start of the projector. A newer Lumen Core from Lumen Store switches it on again.</string>
+    <string name="t_no_answer">Could not start: the projector did not answer in time. Restart it and try again.</string>
+    <string name="t_refused">Could not start: the kernel of the projector did not take it. Restart the projector and try again.</string>
+    <string name="t_kernel_error">Could not start: the kernel reported an error, so Lumen HDR was taken out again. Please send a problem report now.</string>
+    <string name="t_old_system">Could not start: this version of Lumen OS cannot load it. Update Lumen OS.</string>
+    <string name="t_no_core">Could not start: Lumen Core does not answer. Wait a minute and try again.</string>
+    <string name="t_other">Could not start. Please send a problem report now.</string>
+    <!-- The row of the menu that pauses Lumen HDR with HGiG -->
+    <string name="hgig_name">Pause with HGiG</string>
+    <string name="hgig_sum">With HGiG on in the game menu the console maps the tones itself, so Lumen HDR waits until it is off. Game mode alone does not pause it.</string>
+    <string name="hgig_paused">HGiG is on: Lumen HDR is paused</string>
+    <string name="hgig_core">Does nothing yet: it needs a newer Lumen Core from Lumen Store</string>
 </resources>

@@ -2,45 +2,41 @@
 package org.lumen.module.hdr;
 
 import android.app.Activity;
-import android.content.SharedPreferences;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.lumen.moduleapi.CoreClient;
 import org.lumen.moduleapi.CorePort;
 import org.lumen.ui.LumenTheme;
-import org.lumen.ui.page.PaneProgress;
 import org.lumen.ui.page.PaneRow;
 import org.lumen.ui.page.TwoPane;
 
 /**
  * Lumen HDR (beta), a free Lumen Store module: its row on the Picture page opens this one screen, the Lumen two-pane
- * page (lumen-ui TwoPane). The guide: what it does, the state now (updated every second), the version. The pane: the
- * switches, the progress of the last step with its message, how it starts. Lumen Core loads the kernel module and does it
- * again after every power-on ({@link KmodLoader}). The table of where it may load comes from the APK's assets
- * ({@link Support#ASSET_DIR}).
+ * page (lumen-ui TwoPane). The guide: what it does, the state now (updated every second) or what the last press has come
+ * to, the version. The pane: Off and the levels with a mark on the one in force, how it starts; it scrolls, so nothing
+ * that has to be seen stands there. Lumen Core loads the kernel module and does it again after every power-on
+ * ({@link KmodLoader}). The table of where it may load comes from the APK's assets ({@link Support#ASSET_DIR}).
  */
 public final class MainActivity extends Activity {
     static final String TAG = "LumenHDR";
     /** The level the user turned on through Core (the status line's screen peak); Core keeps the parameters. */
-    private static final String PREFS = "lumen_hdr", PREF_LEVEL = "level", PREF_HANDED = "handed";
+    private static final String PREF_LEVEL = "level";
+    /** The choice beside the levels. */
+    private static final String OFF = "off";
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final ExecutorService status = Executors.newSingleThreadExecutor();
@@ -50,13 +46,14 @@ public final class MainActivity extends Activity {
     private CorePort core;
     private volatile KmodLoader.State kstate;
     private volatile KmodLoader.Now know;
+    private volatile boolean paused, busy;
     private TwoPane page;
-    private PaneProgress progress;
-    /** The row of each level, by its nits. */
-    private final Map<String, PaneRow> levels = new LinkedHashMap<>();
-    private CharSequence stepNow = "";
-    private float stepDone;
-    private volatile boolean busy;
+    /** The rows to choose from: {@link #OFF}, and each level by its nits. */
+    private final Map<String, PaneRow> choices = new LinkedHashMap<>();
+    /** The one with the mark. */
+    private String marked;
+    /** What a press does now, and what the last one has come to: null when the state says it. */
+    private volatile String doing, said;
 
     private final Runnable poll = new Runnable() {
         @Override public void run() {
@@ -71,15 +68,15 @@ public final class MainActivity extends Activity {
         super.onCreate(b);
         core = CoreClient.port(this);
         setContentView(layout());
-        note(getString(R.string.version_line, version()));
+        Log.i(TAG, getString(R.string.version_line, version()));
         try {
             table = Support.load(asset(Support.TABLE));
         } catch (IOException | IllegalArgumentException e) {
             Log.w(TAG, "support table", e);
-            note(getString(R.string.e_apk));
+            say(getString(R.string.e_apk));
         }
         worker.execute(this::forget);
-        levels.get(prefs().contains(PREF_LEVEL) ? String.valueOf(levelNits()) : "200").requestFocus();
+        choices.get(AppSide.prefs(this).contains(PREF_LEVEL) ? level() : "200").requestFocus();
     }
 
     @Override
@@ -138,15 +135,22 @@ public final class MainActivity extends Activity {
         page.guide(getString(R.string.hdr_path), getString(R.string.app_name), getString(R.string.info_body));
         page.footer(icon(org.lumen.icons.R.drawable.lumen_ic_info), getString(R.string.version_line, version()));
         page.clear(false);
-        action(org.lumen.icons.R.drawable.lumen_ic_power, getString(R.string.btn_off), this::off);
+        choices.put(OFF, action(org.lumen.icons.R.drawable.lumen_ic_power, getString(R.string.btn_off), this::off));
         for (String l : KmodLoader.LEVELS) {
-            levels.put(l, action(org.lumen.icons.R.drawable.lumen_ic_brightness, label(l), () -> level(l)));
+            choices.put(l, action(org.lumen.icons.R.drawable.lumen_ic_brightness, label(l), () -> level(l)));
         }
+        mark("");
         action(org.lumen.icons.R.drawable.lumen_ic_check_circle, getString(R.string.btn_check), this::check);
-        progress = page.progress();
         page.section(getString(R.string.info_kmod_title));
         page.item(icon(org.lumen.icons.R.drawable.lumen_ic_info), getString(R.string.info_kmod_body), false);
         return page;
+    }
+
+    /** {@code choice} is in force: its radio button is the full one. */
+    private void mark(String choice) {
+        if (choice.equals(marked)) return;
+        marked = choice;
+        choices.forEach((c, row) -> row.withMark(icon(c.equals(choice) ? org.lumen.icons.R.drawable.lumen_ic_radio_on : org.lumen.icons.R.drawable.lumen_ic_radio_off)));
     }
 
     // ---- state ------------------------------------------------------------------------------------------------------
@@ -157,9 +161,12 @@ public final class MainActivity extends Activity {
         try {
             status.execute(() -> {
                 try {
-                    KmodLoader.State s = kmod().state();
+                    KmodLoader k = kmod();
+                    KmodLoader.State s = k.state();
+                    know = s.loaded() ? AppSide.now() : null;
+                    paused = s.loaded() && k.paused();
+                    if (s.loaded() && kstate != null && !kstate.loaded()) said = null;      // Core got it in after all
                     kstate = s;
-                    know = s.loaded() ? KmodLoader.now(text(KmodLoader.STATS)) : null;
                 } finally {
                     statusBusy.set(false);
                 }
@@ -169,44 +176,32 @@ public final class MainActivity extends Activity {
         }
     }
 
-    /** A small file of the kernel, null when it cannot be read. */
-    private static String text(String file) {
-        try {
-            return new String(Files.readAllBytes(Paths.get(file)), StandardCharsets.UTF_8);
-        } catch (IOException | RuntimeException e) {
-            return null;
-        }
-    }
-
-    /** The state now, in the guide: what is in force (label) and what it does with the picture on screen (value). */
+    /** The state now, in the guide: what is in force (label), and what the last press has come to, why it is off, or what it does with the picture on screen (value). */
     private void refresh() {
         KmodLoader.State s = kstate;
-        KmodLoader.Now n = know;
         boolean on = s != null && s.loaded() && s.on;
-        String st;
-        if (busy) st = getString(R.string.st_busy);
-        else if (on) st = getString(R.string.st_on, levelNits());
-        else st = getString(R.string.st_off);
-        String now;
-        if (s != null && s.blocked()) {
-            now = getString(R.string.e_blocked);
-        } else if (on && n != null) {
-            now = getString(!n.hdr10 ? R.string.now_not_hdr10 : n.active ? R.string.now_hdr10_active
-                    : R.string.now_hdr10_wait);
-        } else {
-            now = getString(R.string.now_works_only);
-        }
-        page.meta(st, now);
+        String state = getString(busy ? R.string.st_busy : on ? paused ? R.string.st_paused : R.string.st_on : R.string.st_off, Integer.parseInt(level()));
+        String last = said;
+        page.meta(state, busy ? doing : last != null ? last : now(s, on));
+        mark(s == null ? "" : on ? level() : OFF);
     }
 
-    private SharedPreferences prefs() { return getSharedPreferences(PREFS, MODE_PRIVATE); }
+    private String now(KmodLoader.State s, boolean on) {
+        if (!on) return s == null || s.trouble().isEmpty() ? getString(R.string.now_works_only) : why(s.trouble());
+        if (paused) return getString(R.string.now_paused);
+        KmodLoader.Now n = know;
+        if (n == null) return getString(R.string.now_works_only);
+        return getString(!n.hdr10 ? R.string.now_not_hdr10 : n.active ? R.string.now_hdr10_active : R.string.now_hdr10_wait);
+    }
 
-    private int levelNits() { return Integer.parseInt(KmodLoader.level(prefs().getString(PREF_LEVEL, null))); }
+    /** The level that the user has turned on last. */
+    private String level() { return KmodLoader.level(AppSide.prefs(this).getString(PREF_LEVEL, null)); }
 
-    /** The last message (for the log and the progress line of the pane). */
-    private void note(String line) {
-        Log.i(TAG, line);
-        ui.post(() -> progress.set(stepNow, line, stepDone));
+    /** What a press has come to: in the guide until the next press, and in the log. */
+    private void say(String line) {
+        said = line;
+        if (line != null) Log.i(TAG, line);
+        ui.post(this::refresh);
     }
 
     // ---- actions ----------------------------------------------------------------------------------------------------
@@ -215,22 +210,24 @@ public final class MainActivity extends Activity {
         void run() throws Exception;
     }
 
-    private void op(Op o) {
+    private void op(int step, Op o) {
         if (busy) return;
         if (table == null) {
-            note(getString(R.string.e_apk));
+            say(getString(R.string.e_apk));
             return;
         }
+        said = null;
+        doing = getString(step);
         busy = true;
         refresh();
         worker.execute(() -> {
             try {
                 o.run();
             } catch (KmodLoader.Failure f) {
-                note(failure(f));
+                say(f.verdict != null ? getString(R.string.unsupported, why(f.verdict)) : why(f.reason));
             } catch (Exception e) {
                 Log.w(TAG, "failed", e);
-                note(getString(R.string.e_start, String.valueOf(e.getMessage())));
+                say(why(String.valueOf(e.getMessage())));
             } finally {
                 busy = false;
                 ui.post(this::refresh);
@@ -240,46 +237,23 @@ public final class MainActivity extends Activity {
 
     // ---- through Lumen Core --------------------------------------------------------------------------------------------
 
-    private KmodLoader kmod() {
-        return new KmodLoader(core, table, MainActivity::shell, key -> text(KmodLoader.LIVE + key), new KmodLoader.Handed() {
-            @Override public String get() { return prefs().getString(PREF_HANDED, ""); }
+    private KmodLoader kmod() { return AppSide.loader(this, core, table); }
 
-            @Override public void put(String params) { prefs().edit().putString(PREF_HANDED, params).commit(); }
+    /** Why it is not on, for {@code reason}, the word of Core or of the root loader, which stands behind it: with it we know what a user has read to us. */
+    private String why(String reason) {
+        Support.Verdict v = KmodLoader.verdictOf(reason);
+        String text = v != null ? getString(R.string.unsupported, why(v)) : getString(switch (Trouble.of(reason)) {
+            case BLOCKED -> R.string.e_blocked;
+            case LOCKED -> R.string.t_locked;
+            case NO_ANSWER -> R.string.t_no_answer;
+            case REFUSED -> R.string.t_refused;
+            case KERNEL_ERROR -> R.string.t_kernel_error;
+            case OLD_SYSTEM -> R.string.t_old_system;
+            case DAMAGED -> R.string.e_apk;
+            case NO_CORE -> R.string.t_no_core;
+            case OTHER -> R.string.t_other;
         });
-    }
-
-    /** This app's own shell, no root: the Support probe. */
-    static String shell(String cmd) throws IOException {
-        Process p = new ProcessBuilder("/system/bin/sh", "-c", cmd).redirectErrorStream(true).start();
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        try (InputStream in = p.getInputStream()) {
-            byte[] buf = new byte[8192];
-            int n;
-            while ((n = in.read(buf)) > 0 && out.size() < 65536) out.write(buf, 0, n);
-        }
-        try {
-            if (!p.waitFor(20, TimeUnit.SECONDS)) p.destroyForcibly();
-        } catch (InterruptedException e) {
-            p.destroyForcibly();
-            Thread.currentThread().interrupt();
-            throw new IOException("interrupted");
-        }
-        return out.toString(StandardCharsets.UTF_8.name());
-    }
-
-    private String failure(KmodLoader.Failure f) {
-        if (f.verdict != null) return getString(R.string.unsupported, why(f.verdict));
-        if (KmodLoader.BLOCKED.equals(f.reason)) return getString(R.string.e_blocked);
-        Support.Verdict v = KmodLoader.verdictOf(f.reason);
-        if (v != null) return getString(R.string.unsupported, why(v));
-        return getString(R.string.e_start, f.reason.isEmpty() ? "?" : f.reason);
-    }
-
-    private void show(KmodLoader.State s) {
-        kstate = s;
-        if (s.loaded() && s.on) note(getString(R.string.st_on, levelNits()));
-        else if (s.blocked()) note(getString(R.string.e_blocked));
-        else note(getString(R.string.st_off));
+        return reason.isEmpty() ? text : text + " (" + reason + ")";
     }
 
     private String why(Support.Verdict v) {
@@ -294,31 +268,27 @@ public final class MainActivity extends Activity {
     // ---- the switches -------------------------------------------------------------------------------------------------
 
     private void level(String level) {
-        op(() -> {
-            stepNow = getString(R.string.step_check);
-            stepDone = 0.5f;
-            note(stepNow.toString());
+        op(R.string.step_start, () -> {
             KmodLoader k = kmod();
-            KmodLoader.State s;
             try {
-                s = k.on(level);
+                kstate = k.on(level, HgigPause.due(core));
             } finally {
                 if (k.facts != null) Log.i(TAG, k.facts.summary());
             }
-            if (s.loaded()) prefs().edit().putString(PREF_LEVEL, level).apply();
-            stepDone = 1f;
-            show(s);
+            if (kstate.loaded()) AppSide.prefs(this).edit().putString(PREF_LEVEL, level).apply();
+            paused = kstate.loaded() && k.paused();
+            Log.i(TAG, level + " nits: " + kstate.state + (paused ? ", paused" : ""));
         });
     }
 
-    private void off() { op(() -> show(kmod().off())); }
+    private void off() { op(R.string.now_works_only, () -> kstate = kmod().off()); }
 
     private void check() {
-        op(() -> {
+        op(R.string.step_check, () -> {
             KmodLoader k = kmod();
             Support.Verdict v = k.check().verdict;
-            note(k.facts.summary());
-            note(v == Support.Verdict.OK ? getString(R.string.check_ok) : getString(R.string.unsupported, why(v)));
+            Log.i(TAG, k.facts.summary());
+            say(v == Support.Verdict.OK ? getString(R.string.check_ok) : getString(R.string.unsupported, why(v)));
         });
     }
 

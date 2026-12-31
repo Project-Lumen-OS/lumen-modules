@@ -6,10 +6,12 @@
     <string name="version_line">Lumen HDR %1$s</string>
     <string name="st_off">Выключен: стоковая картинка</string>
     <string name="st_on">Включён, пик экрана %1$d нит</string>
+    <string name="st_paused">На паузе: включён HGiG</string>
     <string name="st_busy">Подождите…</string>
     <string name="now_hdr10_active">Сейчас HDR10: работает кривая Lumen</string>
     <string name="now_hdr10_wait">Сейчас HDR10: кривая сейчас включится</string>
     <string name="now_not_hdr10">Сейчас не HDR10: картинка стоковая</string>
+    <string name="now_paused">Сейчас тона преобразует консоль. Lumen HDR вернётся, когда HGiG будет выключен. Чтобы он работал и с HGiG, выключите в меню «Пауза при HGiG».</string>
     <string name="now_works_only">Работает только в видео HDR10. Dolby Vision, HLG, обычное видео и меню остаются стоковыми.</string>
     <string name="btn_200">Включить: 200 нит (ярче)</string>
     <string name="btn_level">Включить: %1$d нит</string>
@@ -17,16 +19,29 @@
     <string name="btn_off">@string/lumen_turn_off</string>
     <string name="btn_check">Проверить проектор</string>
     <string name="step_check">Проверяю модель, ядро и драйверы изображения</string>
+    <string name="step_start">Проверяю проектор, затем запускаю. Это может занять полминуты.</string>
     <string name="check_ok">Поддерживается: на проекторе прошивка, на которой Lumen HDR проверен</string>
     <string name="unsupported">Не поддерживается на этом проекторе (%1$s). Lumen HDR работает только на той прошивке проектора, на которой он проверен.</string>
     <string name="why_model">другая модель</string>
     <string name="why_kernel">другое ядро</string>
     <string name="why_driver">другие драйверы изображения</string>
     <string name="why_modules">загрузка модулей выключена</string>
-    <string name="e_start">Не удалось запустить: %1$s</string>
     <string name="e_apk">Lumen HDR повреждён (проверка модуля не прошла). Удалите его в Lumen Store и установите заново.</string>
     <string name="info_body">Своя тон-кривая HDR10 от Lumen: средние тона немного ярче, блики плавно сжимаются до пика самого фильма (MaxCLL), поэтому яркое небо, солнце и лампы не теряют деталей. Только видео HDR10. Меньше нит: средние тона ярче. Больше нит: ближе к фильму, средние тона темнее. Вернуть стоковую картинку можно всегда: «Выключить» или удаление Lumen HDR в Lumen Store.</string>
     <string name="info_kmod_title">Как он запускается</string>
     <string name="info_kmod_body">Lumen Core загружает его в ядро проектора и снова после каждого включения, пока вы не нажмёте «Выключить». Настройки отладки не нужны.</string>
     <string name="e_blocked">Lumen HDR остановлен после сбоя на этом проекторе и останется выключенным до обновления.</string>
+    <!-- Почему не запустился. За каждым из этих текстов в скобках стоит наше слово для этой причины. -->
+    <string name="t_locked">Не удалось запустить: загрузка отключена после двух сбоев при включении проектора. Её снова включит более новый Lumen Core из Lumen Store.</string>
+    <string name="t_no_answer">Не удалось запустить: проектор не ответил вовремя. Перезагрузите его и попробуйте ещё раз.</string>
+    <string name="t_refused">Не удалось запустить: ядро проектора его не приняло. Перезагрузите проектор и попробуйте ещё раз.</string>
+    <string name="t_kernel_error">Не удалось запустить: ядро сообщило об ошибке, и Lumen HDR был снова выгружен. Пожалуйста, отправьте сейчас отчёт о проблеме.</string>
+    <string name="t_old_system">Не удалось запустить: эта версия Lumen OS не умеет его загружать. Обновите Lumen OS.</string>
+    <string name="t_no_core">Не удалось запустить: Lumen Core не отвечает. Подождите минуту и попробуйте ещё раз.</string>
+    <string name="t_other">Не удалось запустить. Пожалуйста, отправьте сейчас отчёт о проблеме.</string>
+    <!-- Строка меню, которая ставит Lumen HDR на паузу при HGiG -->
+    <string name="hgig_name">Пауза при HGiG</string>
+    <string name="hgig_sum">Когда в игровом меню включён HGiG, тона преобразует сама консоль, поэтому Lumen HDR ждёт, пока его выключат. Один игровой режим паузы не вызывает.</string>
+    <string name="hgig_paused">HGiG включён: Lumen HDR на паузе</string>
+    <string name="hgig_core">Пока не действует: нужен более новый Lumen Core из Lumen Store</string>
 </resources>

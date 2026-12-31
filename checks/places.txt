@@ -46,6 +46,11 @@ dynamic-light/dynamic_light	beside picture.dynamic_contrast (page picture.pro)	g
 dynamic-light/dynamic_light	beside picture.dynamic_contrast (page picture.settings)	kd11cn kd21cn
 dynamic-light/dynamic_light	beside picture.dynamic_contrast (section picture)	g0058
 fan/fan	beside settings.advanced (section general)	g0058 g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0100 g0104 g0109 g0110 g0111 g0114 g0115 g0124 g0125 g0130 g0147 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063 kd11cn kd21cn
+lumen-hdr/hgig_pause	beside picture.hdr (page picture.pro)	g0070
+lumen-hdr/hgig_pause	beside picture.hdr (page picture.settings)	g0100 g0104 g0109 g0110 g0111 g0114 g0115 g0124 g0125 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063
+lumen-hdr/hgig_pause	beside picture.hdr_auto (page picture.pro)	g0058
+lumen-hdr/hgig_pause	beside picture.hdr_auto (page picture.settings)	kd11cn kd21cn
+lumen-hdr/hgig_pause	beside picture.hdr_mapping (page picture.pro)	g0063 g0067 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130 g0147
 lumen-hdr/lumen_hdr	beside picture.hdr (page picture.pro)	g0070
 lumen-hdr/lumen_hdr	beside picture.hdr (page picture.settings)	g0100 g0104 g0109 g0110 g0111 g0114 g0115 g0124 g0125 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063
 lumen-hdr/lumen_hdr	beside picture.hdr_auto (page picture.pro)	g0058
