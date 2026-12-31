@@ -213,6 +213,20 @@ class StatusTest {
         assertThat(u.status.now()).isEqualTo(Status.Why.HDR);
     }
 
+    /** A protected video, then a film in HDR: in a pause nobody asks for a frame, so the one that did not come before it is no reason any more. */
+    @Test void aPauseIsNamedAfterAVideoThatNobodyMayCapture() throws Exception {
+        Unit u = new Unit();
+        u.meets(Status.Why.NO_FRAMES, true);
+        u.run(6000);
+        assertThat(u.status.now()).isEqualTo(Status.Why.NO_FRAMES);
+        u.meets(Status.Why.HDR, true);
+        u.run(8000);
+        assertThat(u.line()).isEqualTo(Status.Why.HDR.note);
+        long asked = u.count("frames.stats");
+        u.run(5000);
+        assertWithMessage("frames that are asked for in a pause").that(u.count("frames.stats")).isEqualTo(asked);
+    }
+
     /** A projector whose Core gives no light or no frames (every family but one): the module says that it can do nothing. */
     @ParameterizedTest @ValueSource(strings = {CoreProtocol.CAP_LIGHT, CoreProtocol.CAP_FRAMES})
     void aProjectorThatGivesNoLightIsTold(String missing) throws Exception {

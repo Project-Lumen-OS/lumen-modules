@@ -43,6 +43,9 @@ game is dble
 stereo is dble
 -? Why.STEREO : Why.DBLE
 +? Why.DBLE : Why.DBLE
+a pause behind a frame that did not come
+-if (paused) {                                          // nobody
++if (paused && frames) {                                // nobody
 lowest not told
 -user == 0 ? Why.LOWEST : Why.WORKS
 +Why.WORKS

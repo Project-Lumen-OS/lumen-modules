@@ -87,14 +87,14 @@ public final class Status {
     private Why why(long ms) {
         if (able == null) able = able();
         if (Boolean.FALSE.equals(able)) return Why.NO_LIGHT;
-        if (!frames) return Why.NO_FRAMES;
-        if (paused) {
+        if (paused) {                                          // nobody captures a frame now, so the last one says nothing any more
             if (ms - askedAt >= ASK_MS) {
                 askedAt = ms;
                 pause = pause();
             }
             return pause;
         }
+        if (!frames) return Why.NO_FRAMES;
         askedAt = Long.MIN_VALUE / 2;                          // the next pause is asked for at once
         if (write != Why.WORKS) return write;
         return user == 0 ? Why.LOWEST : Why.WORKS;
