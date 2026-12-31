@@ -126,8 +126,8 @@ class StatusTest {
             long end = now + ms, look = now;
             while (now < end) {
                 long began = now, wait = run.step();
+                now = Math.max(now, began + wait);                 // the service looks on while the rule waits
                 for (; look <= now; look += 250) page(look);
-                now = Math.max(now, began + wait);
             }
         }
 
