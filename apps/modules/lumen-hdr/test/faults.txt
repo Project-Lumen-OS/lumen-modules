@@ -96,16 +96,22 @@ stats any file
 == src/org/lumen/module/hdr/HgigPause.java
 # the pause with HGiG
 one look is enough
--if (!twice) return LOOK_MS;
+-if (!twice) return want == null ? LOOK_MS : SURE_MS;
 silence is a no
 -instanceof Boolean on ? on : null;
 +instanceof Boolean on ? on : Boolean.FALSE;
 asked without a film
--!says || does != null && !does.hdr10 ? Boolean.FALSE : hgig(core);
+-!says || idle ? Boolean.FALSE : hgig(core);
 +!says ? Boolean.FALSE : hgig(core);
 an old Core is asked
--!says || does != null && !does.hdr10 ? Boolean.FALSE : hgig(core);
-+does != null && !does.hdr10 ? Boolean.FALSE : hgig(core);
+-!says || idle ? Boolean.FALSE : hgig(core);
++idle ? Boolean.FALSE : hgig(core);
+the menu of the console ends the pause
+-!does.hdr10 && !paused;
++!does.hdr10;
+the whole signal is asked for
+-core.call(SIGNAL, CoreProtocol.KEY_WANT, new String[] {CoreProtocol.KEY_HGIG});
++core.call(SIGNAL);
 the pause outlives the row
 -if (loader.paused()) loader.pause(false);
 +if (loader.paused()) loader.pause(true);
@@ -125,6 +131,9 @@ a loader without an answer is asked all the time
 # the reason in words
 a word that nobody knows
 -case "insmod", "busy", "taken" -> REFUSED;
+a setting is a broken file
+-case CoreProtocol.KMOD_PARAM_KEY -> SETTING;
++case CoreProtocol.KMOD_PARAM_KEY -> DAMAGED;
 
 == src/org/lumen/module/hdr/MainActivity.java
 # the screen

@@ -13,8 +13,9 @@ import org.lumen.moduleapi.ModuleRows;
  * Lumen HDR stands aside while HGiG is on in the game menu of the projector (plain Java over Lumen Core, host tested). With HGiG the console
  * maps the tones for the screen, so a curve of ours on top of that would map them twice. Game mode alone changes nothing.
  * <ul>
- *   <li>It looks only while the kernel module is loaded and HDR10 plays: the vendor is asked for nothing else. Without HDR10 there is no pause,
- *       so the next film begins with the curve.</li>
+ *   <li>A pause begins only while the kernel module is loaded and HDR10 plays, and nobody is asked before that. Then it lasts until HGiG is off: the menu of a console is
+ *       often SDR between two HDR10 games, and a curve that came back there would lie over the next game until the pause has begun again.</li>
+ *   <li>It asks Core for HGiG and nothing else, which is one call of the vendor for each look.</li>
  *   <li>Each change starts the root loader once, so only what two looks say counts. What Core does not say changes nothing.</li>
  *   <li>Core keeps the last word for the next load. So a pause that was left behind by a power cut ends at the start, and the end of the
  *       service, which is also the row turned off, ends the pause.</li>
@@ -27,8 +28,8 @@ final class HgigPause {
     static final String SIGNAL = CoreProtocol.CAP_SIGNAL + ".info";
     /** The first Core that says it. */
     static final int SINCE = 19;
-    /** Between two looks, while nothing is loaded, and after the root loader has refused. */
-    static final long LOOK_MS = 2_000L, IDLE_MS = 10_000L, AGAIN_MS = 30_000L;
+    /** Between two looks, before the second one that a change needs, while nothing is loaded, and after the root loader has refused. */
+    static final long LOOK_MS = 4_000L, SURE_MS = 2_000L, IDLE_MS = 10_000L, AGAIN_MS = 30_000L;
     /** The lines under the row, names of texts of this module. */
     static final String PAUSED = "hgig_paused", OLD_CORE = "hgig_core";
 
@@ -58,7 +59,7 @@ final class HgigPause {
 
     /** HGiG is on; null when Core does not say. */
     private static Boolean hgig(CorePort core) {
-        Map<String, Object> signal = core.call(SIGNAL);
+        Map<String, Object> signal = core.call(SIGNAL, CoreProtocol.KEY_WANT, new String[] {CoreProtocol.KEY_HGIG});
         return CorePort.ok(signal) && signal.get(CoreProtocol.KEY_HGIG) instanceof Boolean on ? on : null;
     }
 
@@ -72,14 +73,15 @@ final class HgigPause {
         }
         KmodLoader.Now does = now.get();
         if (does == null && !loader.state().loaded()) return rests(false, IDLE_MS);
-        Boolean want = !says || does != null && !does.hdr10 ? Boolean.FALSE : hgig(core);
-        if (want != null && want == loader.paused()) return rests(want, LOOK_MS);
+        boolean paused = loader.paused(), idle = does != null && !does.hdr10 && !paused;
+        Boolean want = !says || idle ? Boolean.FALSE : hgig(core);
+        if (want != null && want == paused) return rests(want, LOOK_MS);
         boolean twice = want != null && want.equals(seen);
         seen = twice ? null : want;
-        if (!twice) return LOOK_MS;
+        if (!twice) return want == null ? LOOK_MS : SURE_MS;
         try {
             loader.pause(want);
-            return LOOK_MS;
+            return rests(want, LOOK_MS);
         } catch (KmodLoader.Failure f) {
             return AGAIN_MS;
         }

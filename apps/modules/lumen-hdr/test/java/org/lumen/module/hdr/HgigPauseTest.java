@@ -41,6 +41,7 @@ class HgigPauseTest {
             case "rows.value": return ok(CoreProtocol.KEY_VALUE, row);
             case "signal.info":
                 asked++;
+                assertWithMessage("one call of the vendor, and no more").that(CorePort.texts(a, CoreProtocol.KEY_WANT)).asList().containsExactly("hgig");
                 return ok(CoreProtocol.KEY_HGIG, api < 19 ? null : hgig);
             case "kmod.info":
                 return ok(CoreProtocol.KEY_NAMES, new String[] {KmodLoader.NAME}, CoreProtocol.KEY_STATES, new String[] {loaded ? "loaded" : "off"},
@@ -116,15 +117,50 @@ class HgigPauseTest {
         assertThat(curve()).isTrue();
     }
 
-    /** The next HDR10 film begins with the curve, and nobody asks the vendor before it. */
-    @Test void withoutHdr10ThereIsNoPauseAndNoQuestion() {
+    @Test void withoutHdr10NoPauseBeginsAndNobodyIsAsked() {
+        hgig = true;
+        hdr10 = false;
+        looks(5);
+        assertThat(curve()).isTrue();
+        assertThat(asked + starts).isEqualTo(0);
+    }
+
+    /** A game in HDR10, the menu of the console in SDR, the next game: the curve would lie over its first seconds. */
+    @Test void thePauseOutlastsTheMenuOfAConsole() throws Exception {
+        hgig = true;
+        looks(3);
+        for (int game = 0; game < 3; game++) {
+            hdr10 = !hdr10;
+            looks(5);
+            assertThat(curve()).isFalse();
+        }
+        loader.on("300", HgigPause.due(core));
+        looks(3);
+        assertWithMessage("a level that is chosen in that menu").that(curve()).isFalse();
+        assertThat(starts).isEqualTo(2);
+    }
+
+    /** The vendor drops HGiG with the game mode and with the input. That is heard without HDR10 too, so the next film begins with the curve. */
+    @Test void hgigThatGoesOffWithoutHdr10EndsThePause() {
         hgig = true;
         looks(3);
         hdr10 = false;
-        int before = asked;
-        looks(3);
+        hgig = false;
+        looks(2);
         assertThat(curve()).isTrue();
-        assertThat(asked).isEqualTo(before);
+        assertThat(line).isNull();
+    }
+
+    /** Two looks close to each other, and a long while between those that find nothing new. */
+    @Test void aFilmIsLookedAtSeldom() {
+        assertThat(rule.step()).isEqualTo(HgigPause.LOOK_MS);
+        hgig = true;
+        assertThat(rule.step()).isEqualTo(HgigPause.SURE_MS);
+        assertThat(rule.step()).isEqualTo(HgigPause.LOOK_MS);
+        assertThat(rule.step()).isEqualTo(HgigPause.LOOK_MS);
+        hgig = null;
+        assertWithMessage("a vendor that says nothing").that(rule.step()).isEqualTo(HgigPause.LOOK_MS);
+        assertThat(HgigPause.LOOK_MS).isGreaterThan(HgigPause.SURE_MS);
     }
 
     @Test void nothingIsAskedWhileLumenHdrIsOff() {
@@ -177,7 +213,7 @@ class HgigPauseTest {
         looks(1);
         hgig = true;
         answers = false;
-        assertThat(rule.step()).isEqualTo(HgigPause.LOOK_MS);
+        assertThat(rule.step()).isEqualTo(HgigPause.SURE_MS);
         assertThat(rule.step()).isEqualTo(HgigPause.AGAIN_MS);
         answers = true;
         looks(3);

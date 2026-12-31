@@ -21,10 +21,10 @@ no root of this app.
 
 ## The pause with HGiG
 The row Pause with HGiG (`hgig_pause`, on by default) has a service, `LumenHdrService`, and its rule is `HgigPause`: while HDR10 plays it
-asks Core every two seconds whether HGiG is on (`hgig` in `signal.info`, Core API 19). Two looks that say the same set the parameter
-`enable` of the kernel module to 0 or back to 1, so the projector's own picture is there without an unload. Without HDR10 there is no
-pause. Core keeps a parameter for the next load. So the service sets it back to 1 when it ends, which is also the row turned off, and at its start
-when a power cut has left a 0 behind. A level that is chosen during the pause does not end it (`HgigPause.due`). An older Core
+asks Core every four seconds whether HGiG is on (`signal.info` with `want` = `hgig`, Core API 19: one call of the vendor and nothing else). A change needs a
+second look two seconds later. Then the parameter `enable` of the kernel module goes to 0 or back to 1, so the projector's own picture is there without an unload.
+A pause begins only with HDR10 and lasts until HGiG is off, also through the SDR menu of a console between two games. Core keeps a parameter for the next load. So the service sets
+it back to 1 when it ends, which is also the row turned off, and at its start when a power cut has left a 0 behind. A level that is chosen during the pause does not end it (`HgigPause.due`). An older Core
 does not know the word: nothing pauses, and the row says why.
 
 The Store gives this version only to images with that loader (`min_core` 7 and more). For older ones it keeps version 1.0, which loaded its kernel module with root over the
