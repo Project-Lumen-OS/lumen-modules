@@ -1,5 +1,6 @@
 # preset subtle
 paused
+paused
 user
 dim 800
 paused
@@ -159,8 +160,6 @@ paused
 paused
 paused
 paused
-paused
-paused
 user
 dim 600
 paused
@@ -207,14 +206,8 @@ paused
 dim 381
 paused
 paused
-paused
-dim 377
-paused
-paused
-paused
-paused
-dim 373
 back
+paused
 paused
 user
 dim 600
@@ -262,8 +255,11 @@ paused
 paused
 paused
 dim 421
+paused
+paused
 back
 # preset balanced
+paused
 paused
 user
 dim 800
@@ -429,8 +425,6 @@ paused
 paused
 paused
 paused
-paused
-paused
 user
 dim 600
 paused
@@ -478,14 +472,8 @@ paused
 dim 241
 paused
 paused
-paused
-dim 236
-paused
-paused
-paused
-dim 232
-paused
 back
+paused
 paused
 user
 dim 600
@@ -534,8 +522,12 @@ paused
 paused
 dim 301
 paused
+paused
+paused
+dim 297
 back
 # preset aggressive
+paused
 paused
 user
 dim 800
@@ -702,8 +694,6 @@ paused
 paused
 paused
 paused
-paused
-paused
 user
 dim 600
 paused
@@ -751,14 +741,8 @@ paused
 dim 166
 paused
 paused
-paused
-dim 161
-paused
-paused
-paused
-dim 157
-paused
 back
+paused
 paused
 user
 dim 600
@@ -807,8 +791,12 @@ paused
 dim 244
 paused
 paused
+paused
+dim 239
+paused
 back
 # preset deep
+paused
 paused
 user
 dim 800
@@ -972,8 +960,6 @@ paused
 paused
 paused
 paused
-paused
-paused
 user
 dim 600
 paused
@@ -1021,14 +1007,8 @@ paused
 dim 115
 paused
 paused
-paused
-dim 111
-paused
-paused
-paused
-paused
-dim 106
 back
+paused
 paused
 user
 dim 600
@@ -1078,4 +1058,6 @@ dim 212
 paused
 paused
 dim 208
+paused
+paused
 back

@@ -185,6 +185,18 @@ class StatusTest {
         assertWithMessage("nobody asks for a reason").that(u.calls).containsNoneOf("signal.info", "stereo.info");
     }
 
+    /** A still picture in the dark: the vendor may send a level of its own meanwhile, so the dim is told to the light again, and Core lets it through. */
+    @Test void aDimThatStaysIsToldAgainEverySecond() throws Exception {
+        Unit u = new Unit();
+        u.run(20_000);
+        u.light.clear();
+        u.run(10_000);
+        assertThat(u.light.size()).isAtLeast(8);
+        assertThat(u.light.size()).isAtMost(11);
+        assertWithMessage("one level, and never the user's in between").that(u.light.stream().distinct().toList()).hasSize(1);
+        assertThat(u.light.get(0)).startsWith("dim ");
+    }
+
     @ParameterizedTest @EnumSource(mode = EnumSource.Mode.EXCLUDE, names = {"WORKS", "NO_LIGHT"})
     void aLightThatStaysSaysWhyUnderItsRow(Status.Why why) throws Exception {
         Unit u = new Unit();
