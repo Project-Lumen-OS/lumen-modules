@@ -19,6 +19,7 @@ import javax.xml.parsers.DocumentBuilderFactory
  *                      models that the catalog brings a Core to
  *   name, summary      texts by language, English and Russian at least
  *   core               {"level": 13, "why": "..."}: a repair in Lumen Core that the module cannot do without, though it does not show in what it calls
+ *   without            {"colorspace.label": "..."}: an operation that the module asks for and gets along without on an older Core, and what it does then
  */
 internal class StoreEntry(private val where: String, private val said: Map<*, *>) {
     val category: String = word("category", Regex("picture|sound|3d|control|system|other"))
@@ -33,11 +34,17 @@ internal class StoreEntry(private val where: String, private val said: Map<*, *>
         CoreLevel(row["level"] as Int, "${row["why"]}")
     }
 
+    val without: Set<String> = (said["without"] as? Map<*, *>).orEmpty().map { (operation, what) ->
+        need("$what".length > 10, "without says what the module does on a Core that has no $operation")
+        "$operation"
+    }.toSet()
+
     init {
-        val strange = said.keys - setOf("category", "icon", "level", "developer", "models", "name", "summary", "core")
+        val strange = said.keys - setOf("category", "icon", "level", "developer", "models", "name", "summary", "core", "without")
         need(strange.isEmpty(), "nobody reads $strange")
         need(models.isNotEmpty() && models.toSet().size == models.size, "models names each of them once")
         need("core" !in said || core != null, "core is no object")
+        need("without" !in said || without.isNotEmpty(), "without is no object with an operation in it")
     }
 
     private fun need(good: Boolean, what: String) = require(good) { "$where: $what" }

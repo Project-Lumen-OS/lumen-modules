@@ -24,9 +24,9 @@ internal data class CoreLevel(val level: Int, val why: String)
  * Lumen Core has of them (apps/core/lumen-module-api/levels.tsv). An operation is a constant of the protocol, so its name stands in the class as it is.
  *
  * Of the SDK (org.lumen.moduleapi) only what a class of the module calls counts, with everything behind it. What its service does by itself needs no level: it gets along without an
- * answer (the fields of the picture HUD).
+ * answer (the fields of the picture HUD). The operations of [without] need none either: the module says so in store/entry.json.
  */
-internal class CoreLevels(table: List<String>) {
+internal class CoreLevels(table: List<String>, without: Set<String> = emptySet()) {
     private val operations = HashMap<String, Int>()
     /** Operation to the arguments that came later than itself. */
     private val arguments = HashMap<String, Map<String, Int>>()
@@ -37,7 +37,8 @@ internal class CoreLevels(table: List<String>) {
             val row = line.split('\t')
             fun number(said: String) = requireNotNull(said.toIntOrNull()) { "levels.tsv: $line" }
             require(row.size >= 2 && operations.put(row[0], number(row[1])) == null) { "levels.tsv: $line" }
-            if (row.size > 2) arguments[row[0]] = row.drop(2).associate { it.substringBefore('=') to number(it.substringAfter('=')) }
+            if (row[0] in without) operations.remove(row[0])
+            else if (row.size > 2) arguments[row[0]] = row.drop(2).associate { it.substringBefore('=') to number(it.substringAfter('=')) }
         }
     }
 
@@ -72,6 +73,14 @@ internal class CoreLevels(table: List<String>) {
     }
 
     companion object {
+        /** What [jar] and [assets] ask for by [table], without the operations that the module gets along [without]. One of those that asks for no newer Core than the rest is refused. */
+        fun asked(table: List<String>, jar: File?, assets: Set<String>, without: Set<String>): List<CoreLevel> {
+            val asked = CoreLevels(table, without).of(jar, assets)
+            val need = asked.firstOrNull()?.level ?: 1
+            for (one in without) require((CoreLevels(table, without - one).of(jar, assets).firstOrNull()?.level ?: 1) > need) { "the module needs Core $need with $one and without it. Take it out of \"without\"" }
+            return asked
+        }
+
         /** The rows of a module are in the menu since this level. */
         private const val ROWS = 4
         private const val SDK = "org/lumen/moduleapi/"
@@ -146,8 +155,13 @@ abstract class CoreLevelTask : DefaultTask() {
     fun work() {
         val work = File(root.get(), "build/modules/${moduleName.get()}")
         val assets = File(work, "tree/assets").let { dir -> dir.walkTopDown().filter { it.isFile }.map { it.relativeTo(dir).invariantSeparatorsPath }.toSet() }
-        val asked = CoreLevels(File(lumenOs.get(), LEVELS).readLines()).of(File(work, "apk/classes.jar").takeIf { it.isFile }, assets)
-        val declared = StoreEntry.of(moduleDir.get())?.core
+        val entry = StoreEntry.of(moduleDir.get())
+        val asked = try {
+            CoreLevels.asked(File(lumenOs.get(), LEVELS).readLines(), File(work, "apk/classes.jar").takeIf { it.isFile }, assets, entry?.without.orEmpty())
+        } catch (e: IllegalArgumentException) {
+            throw GradleException("${moduleName.get()}, store/entry.json: ${e.message}", e)
+        }
+        val declared = entry?.core
         val need = asked.firstOrNull()?.level ?: 1
         if (declared != null && declared.level <= need) throw GradleException("${moduleName.get()}: store/entry.json asks for Core ${declared.level} (${declared.why}), " +
             "and the module needs $need already: ${asked.first().why}. Take \"core\" out of it")
