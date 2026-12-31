@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="sysmon_title">系統監視器</string>
+    <string name="sysmon_about">畫面角落的卡片：處理器負載、可用記憶體、溫度和網路。影片卡頓時，標題會說明缺什麼。資料不會離開投影機。</string>
+    <string name="sysmon_small">精簡</string>
+    <string name="sysmon_full">詳細</string>
+    <string name="sysmon_place">系統監視器：位置</string>
+    <string name="sysmon_pace">系統監視器：更新頻率</string>
+    <string name="sysmon_1">每秒</string>
+    <string name="sysmon_2">每 2 秒</string>
+    <string name="sysmon_5">每 5 秒</string>
+    <string name="sysmon_fine">資源充足</string>
+    <string name="sysmon_memory_short">記憶體不足</string>
+    <string name="sysmon_memory_was_short">%1$s 分鐘前記憶體不足</string>
+    <string name="sysmon_processor_full">處理器已達極限</string>
+    <string name="sysmon_core_full">一個核心已達極限</string>
+    <string name="sysmon_processor">處理器：%1$s</string>
+    <string name="sysmon_core">核心 %1$s</string>
+    <string name="sysmon_percent">%1$s%%</string>
+    <string name="sysmon_memory">記憶體：%1$s</string>
+    <string name="sysmon_mb">%1$s MB</string>
+    <string name="sysmon_free">可用 %1$s</string>
+    <string name="sysmon_swap">交換 %1$s</string>
+    <string name="sysmon_network">網路：%1$s</string>
+    <string name="sysmon_speed">↓ %1$s ↑ %2$s Mbps</string>
+    <string name="sysmon_storage">等待磁碟 %1$s</string>
+    <string name="sysmon_past">5 分鐘峰值：%1$s</string>
+    <string name="sysmon_busiest">最佔處理器：%1$s</string>
+    <string name="sysmon_largest">最佔記憶體：%1$s</string>
+    <string name="sysmon_old_core">需要更新的 Lumen OS。請在 Lumen Store 中更新 Lumen Core</string>
+    <string name="sysmon_other_card">螢幕上是另一個模組的卡片。它關閉後，本卡片會恢復</string>
+</resources>

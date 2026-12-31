@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="sysmon_title">Monitor do sistema</string>
+    <string name="sysmon_about">Um cartão num canto da imagem: carga do processador, memória livre, temperatura e rede. O título diz o que falta quando um filme engasga. Nada sai do projetor.</string>
+    <string name="sysmon_small">Compacto</string>
+    <string name="sysmon_full">Completo</string>
+    <string name="sysmon_place">Monitor do sistema: canto</string>
+    <string name="sysmon_pace">Monitor do sistema: atualização</string>
+    <string name="sysmon_1">A cada segundo</string>
+    <string name="sysmon_2">A cada 2 segundos</string>
+    <string name="sysmon_5">A cada 5 segundos</string>
+    <string name="sysmon_fine">Não falta nada</string>
+    <string name="sysmon_memory_short">Falta memória</string>
+    <string name="sysmon_memory_was_short">Faltou memória há %1$s min</string>
+    <string name="sysmon_processor_full">Processador no limite</string>
+    <string name="sysmon_core_full">Um núcleo no limite</string>
+    <string name="sysmon_processor">Processador: %1$s</string>
+    <string name="sysmon_core">núcleo %1$s</string>
+    <string name="sysmon_percent">%1$s%%</string>
+    <string name="sysmon_memory">Memória: %1$s</string>
+    <string name="sysmon_mb">%1$s MB</string>
+    <string name="sysmon_free">livre %1$s</string>
+    <string name="sysmon_swap">swap %1$s</string>
+    <string name="sysmon_network">Rede: %1$s</string>
+    <string name="sysmon_speed">↓ %1$s ↑ %2$s Mbps</string>
+    <string name="sysmon_storage">espera disco %1$s</string>
+    <string name="sysmon_past">Pico em 5 min: %1$s</string>
+    <string name="sysmon_busiest">Mais ativos: %1$s</string>
+    <string name="sysmon_largest">Maiores: %1$s</string>
+    <string name="sysmon_old_core">Precisa de um Lumen OS mais recente. A atualização do Lumen Core está na Lumen Store</string>
+    <string name="sysmon_other_card">O cartão de outro módulo está no ecrã. Este volta quando esse fechar</string>
+</resources>

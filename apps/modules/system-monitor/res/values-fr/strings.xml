@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="sysmon_title">Moniteur système</string>
+    <string name="sysmon_about">Une carte dans un coin de l’image : charge du processeur, mémoire libre, température et réseau. Le titre dit ce qui manque quand un film saccade. Rien ne quitte le projecteur.</string>
+    <string name="sysmon_small">Compact</string>
+    <string name="sysmon_full">Complet</string>
+    <string name="sysmon_place">Moniteur système : coin</string>
+    <string name="sysmon_pace">Moniteur système : actualisation</string>
+    <string name="sysmon_1">Chaque seconde</string>
+    <string name="sysmon_2">Toutes les 2 secondes</string>
+    <string name="sysmon_5">Toutes les 5 secondes</string>
+    <string name="sysmon_fine">Rien ne manque</string>
+    <string name="sysmon_memory_short">Mémoire insuffisante</string>
+    <string name="sysmon_memory_was_short">Mémoire à court il y a %1$s min</string>
+    <string name="sysmon_processor_full">Processeur à sa limite</string>
+    <string name="sysmon_core_full">Un cœur à sa limite</string>
+    <string name="sysmon_processor">Processeur : %1$s</string>
+    <string name="sysmon_core">cœur %1$s</string>
+    <string name="sysmon_percent">%1$s %%</string>
+    <string name="sysmon_memory">Mémoire : %1$s</string>
+    <string name="sysmon_mb">%1$s Mo</string>
+    <string name="sysmon_free">libre %1$s</string>
+    <string name="sysmon_swap">swap %1$s</string>
+    <string name="sysmon_network">Réseau : %1$s</string>
+    <string name="sysmon_speed">↓ %1$s ↑ %2$s Mbit/s</string>
+    <string name="sysmon_storage">att. disque %1$s</string>
+    <string name="sysmon_past">Pic sur 5 min : %1$s</string>
+    <string name="sysmon_busiest">Plus actifs : %1$s</string>
+    <string name="sysmon_largest">Plus gros : %1$s</string>
+    <string name="sysmon_old_core">Nécessite un Lumen OS plus récent. La mise à jour de Lumen Core est dans Lumen Store</string>
+    <string name="sysmon_other_card">La carte d’un autre module est à l’écran. Celle-ci revient quand l’autre se ferme</string>
+</resources>

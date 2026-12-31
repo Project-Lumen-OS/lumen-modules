@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="sysmon_title">Манітор сістэмы</string>
+    <string name="sysmon_about">Картка ў куце экрана: загрузка працэсара, вольная памяць, тэмпература і сетка. У загалоўку напісана, чаго не хапае, калі фільм падтармажвае. Даныя не пакідаюць праектар.</string>
+    <string name="sysmon_small">Коратка</string>
+    <string name="sysmon_full">Падрабязна</string>
+    <string name="sysmon_place">Манітор сістэмы: кут</string>
+    <string name="sysmon_pace">Манітор сістэмы: абнаўленне</string>
+    <string name="sysmon_1">Кожную секунду</string>
+    <string name="sysmon_2">Кожныя 2 секунды</string>
+    <string name="sysmon_5">Кожныя 5 секунд</string>
+    <string name="sysmon_fine">Усяго хапае</string>
+    <string name="sysmon_memory_short">Памяці не хапае</string>
+    <string name="sysmon_memory_was_short">Памяці не хапала %1$s хв таму</string>
+    <string name="sysmon_processor_full">Працэсар на мяжы</string>
+    <string name="sysmon_core_full">Адно ядро на мяжы</string>
+    <string name="sysmon_processor">Працэсар: %1$s</string>
+    <string name="sysmon_core">ядро %1$s</string>
+    <string name="sysmon_percent">%1$s %%</string>
+    <string name="sysmon_memory">Памяць: %1$s</string>
+    <string name="sysmon_mb">%1$s МБ</string>
+    <string name="sysmon_free">вольна %1$s</string>
+    <string name="sysmon_swap">падпампоўка %1$s</string>
+    <string name="sysmon_network">Сетка: %1$s</string>
+    <string name="sysmon_speed">↓ %1$s ↑ %2$s Мбіт/с</string>
+    <string name="sysmon_storage">чакае дыск %1$s</string>
+    <string name="sysmon_past">Пік за 5 хв: %1$s</string>
+    <string name="sysmon_busiest">Нагружаюць: %1$s</string>
+    <string name="sysmon_largest">Займаюць: %1$s</string>
+    <string name="sysmon_old_core">Патрэбна навейшая Lumen OS. Абнаўленне Lumen Core ёсць у Lumen Store</string>
+    <string name="sysmon_other_card">На экране картка іншага модуля. Гэтая вернецца, калі тая закрыецца</string>
+</resources>

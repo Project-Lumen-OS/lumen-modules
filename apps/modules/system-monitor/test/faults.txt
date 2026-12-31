@@ -1,0 +1,134 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# What is broken on purpose, to ask whether the tests of this module see it: ./gradlew :system-monitor:mutants (docs/TESTING.md).
+#   == FILE        the faults below are in this file of the module, or of this repository
+#   some words     what is wrong now
+#   -TEXT          the text that goes. It stands in the file once, and may begin and end in the middle of a line
+#   +TEXT          what comes in its place, nothing without such a line
+
+== src/org/lumen/module/systemmonitor/Monitor.java
+the projector is looked at under a menu
+-if (unseen && !show()) return AGAIN_MS;
++if (unseen) show();
+a menu is not noticed
+-unseen = !CorePort.b(r, CoreProtocol.KEY_SHOWN) && !CoreProtocol.WHY_RATE.equals(why);
++unseen = false;
+the first look is shown without a load
+-if (first) return AGAIN_MS;
+a projector without a load has every second look only
+-waited = !shares;
++waited = first;
+who takes the most is asked for the small card too
+-if (FULL.equals(look) && (apps.isEmpty()
++if ((apps.isEmpty()
+who takes the most is asked with every look
+-now - appsAt >= APPS_MS
++true
+an older Core is asked for ever
+-return STOP;
++return AGAIN_MS;
+an older Core and no word about it
+-note.say(words.text("sysmon_old_core"));
+the user waits for his choice
+-|| !rows() || load == null) return;
+-        show();
++|| !rows()) return;
+every event counts
+-!value.startsWith(own) ||
+always in the same corner
+-a.put(CoreProtocol.KEY_PLACE, place);
+no word about the card of another module
+-CoreProtocol.WHY_REPLACED.equals(why) ? words.text("sysmon_other_card") : null
++null
+the word stays under the row
+-note.end();
+the pace of the row is not taken
+-paceMs = Long.parseLong(pace) * 1_000;
++paceMs = 2_000;
+
+== src/org/lumen/module/systemmonitor/Past.java
+it forgets too early
+-KEPT_MS = 5 * 60_000
++KEPT_MS = 60_000
+it never forgets
+-while (now - moments.getFirst().at() > KEPT_MS) moments.removeFirst();
+the first time counts and not the last
+-.mapToLong(Moment::at).max()
++.mapToLong(Moment::at).min()
+minutes that have not ended are dropped
+-(now - last + 59_999) / 60_000
++(now - last) / 60_000
+
+== src/org/lumen/module/systemmonitor/Shortage.java
+the word of Android does not count
+-CorePort.b(load, CoreProtocol.KEY_MEM_LOW) || 
+the waiting does not count
+- || CorePort.i(load, CoreProtocol.KEY_MEM_WAIT, 0) >= WAITS
+a little waiting is a shortage
+-WAITS = 7;
++WAITS = 6;
+a full core is no news
+-CorePort.i(load, CoreProtocol.KEY_CORE, 0) >= CORE
++false
+
+== src/org/lumen/module/systemmonitor/MonitorCard.java
+the processor goes before the memory
+-if (Shortage.memory(load)) return words.text("sysmon_memory_short");
+-        if (Shortage.processor(load)) return words.text("sysmon_processor_full");
++if (Shortage.processor(load)) return words.text("sysmon_processor_full");
++        if (Shortage.memory(load)) return words.text("sysmon_memory_short");
+what was is not said
+-minutes > 0 ?
++false ?
+the small card has all
+-if (apps == null) return c;
++if (apps == null) apps = Map.of();
+the storage is on the small card too
+-apps == null ? null : storage(load)
++storage(load)
+a zero for what nobody has said
+-return n < 0 ? null : words.text("sysmon_percent", String.valueOf(n));
++return words.text("sysmon_percent", String.valueOf(Math.max(0, n)));
+used and free change places
+-words.text("sysmon_mb", tens(all - free)), words.text("sysmon_free", tens(free))
++words.text("sysmon_mb", tens(free)), words.text("sysmon_free", tens(all - free))
+the free part of the swap
+-CorePort.i(load, CoreProtocol.KEY_SWAP_TOTAL, 0) - CorePort.i(load, CoreProtocol.KEY_SWAP_FREE, 0)
++CorePort.i(load, CoreProtocol.KEY_SWAP_FREE, 0)
+down and up change places
+-megabits(down), megabits(up)
++megabits(up), megabits(down)
+a name is cut in the middle of the line
+-if (more.length() > CoreProtocol.CARD_LINE_CHARS) break;
+the system has no name
+-who[k].isEmpty() ? words.text("lumen_system") : 
+the peak is the load of now
+-percent(past.most(Past.Moment::cpu))
++percent(load, CoreProtocol.KEY_CPU)
+
+== res/values-de/strings.xml
+a translation that does not fit
+->Disk-Warten %1$s<
++>Warten auf den Datenträger %1$s<
+
+== assets/lumen_module/rows.tsv
+on by default
+-default	system_monitor	off
++default	system_monitor	small
+never runs
+-run	system_monitor
+not for a key of the remote
+-pin	system_monitor	quick	keys
++pin	system_monitor	quick
+another corner by default
+-default	system_monitor_place	tr
++default	system_monitor_place	tl
+
+== src/org/lumen/module/systemmonitor/SystemMonitorService.java
+nobody works
+-return wait == Monitor.STOP ? DONE : wait;
++return DONE;
+
+== apps/core/lumen-core/src/org/lumen/core/OverlayCap.java
+Core does not say that the card is hidden
+-return Map.of(CoreProtocol.KEY_SHOWN, false, CoreProtocol.KEY_REASON, CoreProtocol.WHY_HIDDEN);
++return Map.of(CoreProtocol.KEY_SHOWN, true);

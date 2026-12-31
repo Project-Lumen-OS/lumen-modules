@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="sysmon_title">Sistem izleyici</string>
+    <string name="sysmon_about">Görüntünün köşesinde bir kart: işlemci yükü, boş bellek, sıcaklık ve ağ. Film takıldığında neyin yetmediğini başlık söyler. Hiçbir veri projektörden çıkmaz.</string>
+    <string name="sysmon_small">Kısa</string>
+    <string name="sysmon_full">Ayrıntılı</string>
+    <string name="sysmon_place">Sistem izleyici: köşe</string>
+    <string name="sysmon_pace">Sistem izleyici: yenileme</string>
+    <string name="sysmon_1">Her saniye</string>
+    <string name="sysmon_2">2 saniyede bir</string>
+    <string name="sysmon_5">5 saniyede bir</string>
+    <string name="sysmon_fine">Her şey yeterli</string>
+    <string name="sysmon_memory_short">Bellek yetersiz</string>
+    <string name="sysmon_memory_was_short">%1$s dk önce bellek yetmedi</string>
+    <string name="sysmon_processor_full">İşlemci sınırda</string>
+    <string name="sysmon_core_full">Bir çekirdek sınırda</string>
+    <string name="sysmon_processor">İşlemci: %1$s</string>
+    <string name="sysmon_core">çekirdek %1$s</string>
+    <string name="sysmon_percent">%%%1$s</string>
+    <string name="sysmon_memory">Bellek: %1$s</string>
+    <string name="sysmon_mb">%1$s MB</string>
+    <string name="sysmon_free">boş %1$s</string>
+    <string name="sysmon_swap">takas %1$s</string>
+    <string name="sysmon_network">Ağ: %1$s</string>
+    <string name="sysmon_speed">↓ %1$s ↑ %2$s Mbps</string>
+    <string name="sysmon_storage">disk bekleme %1$s</string>
+    <string name="sysmon_past">5 dk içindeki tepe: %1$s</string>
+    <string name="sysmon_busiest">En yoğun: %1$s</string>
+    <string name="sysmon_largest">En büyük: %1$s</string>
+    <string name="sysmon_old_core">Daha yeni bir Lumen OS gerekir. Lumen Core güncellemesi Lumen Store’da</string>
+    <string name="sysmon_other_card">Ekranda başka bir modülün kartı var. O kapanınca bu geri gelir</string>
+</resources>

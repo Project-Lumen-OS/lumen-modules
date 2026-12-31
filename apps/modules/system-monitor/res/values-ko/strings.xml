@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="sysmon_title">시스템 모니터</string>
+    <string name="sysmon_about">화면 모서리의 카드에 프로세서 사용률, 여유 메모리, 온도, 네트워크를 표시합니다. 영화가 끊길 때 무엇이 부족한지 제목이 알려 줍니다. 데이터는 프로젝터 밖으로 나가지 않습니다.</string>
+    <string name="sysmon_small">간단히</string>
+    <string name="sysmon_full">자세히</string>
+    <string name="sysmon_place">시스템 모니터: 위치</string>
+    <string name="sysmon_pace">시스템 모니터: 새로 고침</string>
+    <string name="sysmon_1">1초마다</string>
+    <string name="sysmon_2">2초마다</string>
+    <string name="sysmon_5">5초마다</string>
+    <string name="sysmon_fine">부족한 것 없음</string>
+    <string name="sysmon_memory_short">메모리 부족</string>
+    <string name="sysmon_memory_was_short">%1$s분 전 메모리 부족</string>
+    <string name="sysmon_processor_full">프로세서가 한계입니다</string>
+    <string name="sysmon_core_full">코어 하나가 한계입니다</string>
+    <string name="sysmon_processor">프로세서: %1$s</string>
+    <string name="sysmon_core">코어 %1$s</string>
+    <string name="sysmon_percent">%1$s%%</string>
+    <string name="sysmon_memory">메모리: %1$s</string>
+    <string name="sysmon_mb">%1$s MB</string>
+    <string name="sysmon_free">여유 %1$s</string>
+    <string name="sysmon_swap">스왑 %1$s</string>
+    <string name="sysmon_network">네트워크: %1$s</string>
+    <string name="sysmon_speed">↓ %1$s ↑ %2$s Mbps</string>
+    <string name="sysmon_storage">디스크 대기 %1$s</string>
+    <string name="sysmon_past">5분 최고: %1$s</string>
+    <string name="sysmon_busiest">부하 상위: %1$s</string>
+    <string name="sysmon_largest">메모리 상위: %1$s</string>
+    <string name="sysmon_old_core">더 새로운 Lumen OS가 필요합니다. Lumen Core 업데이트는 Lumen Store에 있습니다</string>
+    <string name="sysmon_other_card">다른 모듈의 카드가 화면에 있습니다. 그 카드가 닫히면 돌아옵니다</string>
+</resources>

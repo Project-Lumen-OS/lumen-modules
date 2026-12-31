@@ -1,0 +1,24 @@
+{
+  "tagline": {
+    "en": "What the projector is short of when a film stutters, on a small card.",
+    "ru": "Чего не хватает проектору, когда фильм подтормаживает: на небольшой карточке."
+  },
+  "features": {
+    "en": [
+      "The title says it at a glance: memory is short, the processor is at its limit, or nothing is short.",
+      "Below it: the processor and its busiest core, the temperature, used and free memory with the swap, and the network down and up.",
+      "The full card adds how long something waited for the storage, the peak of the last 5 minutes, and which apps take the most of the processor and of the memory.",
+      "A corner of your choice, and a new look every 1, 2 or 5 seconds.",
+      "The card hides while a menu is open, and nothing is read then. The row can go on the quick menu and on a remote key, which goes through off, small and full.",
+      "It only reads. It has no access to the network, and nothing leaves the projector."
+    ],
+    "ru": [
+      "В заголовке сразу видно главное: не хватает памяти, процессор на пределе или всего хватает.",
+      "Ниже: процессор и самое занятое ядро, температура, занятая и свободная память с подкачкой, сеть на приём и передачу.",
+      "Подробный вид добавляет, сколько времени что-то ждало накопитель, пик за 5 минут и какие приложения берут больше всего процессора и памяти.",
+      "Угол на выбор, обновление каждые 1, 2 или 5 секунд.",
+      "Пока открыто меню, карточка скрыта и ничего не читается. Строку можно вынести в быстрое меню и на кнопку пульта: она переключает «Выкл», «Кратко» и «Подробно».",
+      "Модуль только читает. Доступа к сети у него нет, данные не покидают проектор."
+    ]
+  }
+}

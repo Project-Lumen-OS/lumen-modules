@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="sysmon_title">مراقب النظام</string>
+    <string name="sysmon_about">بطاقة في زاوية الصورة: حمل المعالج والذاكرة المتاحة والحرارة والشبكة. يوضح العنوان ما ينقص عندما يتقطع الفيلم. لا تغادر أي بيانات جهاز العرض.</string>
+    <string name="sysmon_small">مختصر</string>
+    <string name="sysmon_full">مفصل</string>
+    <string name="sysmon_place">مراقب النظام: الزاوية</string>
+    <string name="sysmon_pace">مراقب النظام: التحديث</string>
+    <string name="sysmon_1">كل ثانية</string>
+    <string name="sysmon_2">كل ثانيتين</string>
+    <string name="sysmon_5">كل 5 ثوانٍ</string>
+    <string name="sysmon_fine">لا ينقص شيء</string>
+    <string name="sysmon_memory_short">الذاكرة لا تكفي</string>
+    <string name="sysmon_memory_was_short">لم تكفِ الذاكرة قبل %1$s د</string>
+    <string name="sysmon_processor_full">المعالج عند حده الأقصى</string>
+    <string name="sysmon_core_full">نواة واحدة عند حدها الأقصى</string>
+    <string name="sysmon_processor">المعالج: %1$s</string>
+    <string name="sysmon_core">نواة %1$s</string>
+    <string name="sysmon_percent">%1$s%%</string>
+    <string name="sysmon_memory">الذاكرة: %1$s</string>
+    <string name="sysmon_mb">%1$s MB</string>
+    <string name="sysmon_free">متاح %1$s</string>
+    <string name="sysmon_swap">التبديل %1$s</string>
+    <string name="sysmon_network">الشبكة: %1$s</string>
+    <string name="sysmon_speed">↓ %1$s ↑ %2$s Mbps</string>
+    <string name="sysmon_storage">انتظار القرص %1$s</string>
+    <string name="sysmon_past">الذروة في 5 د: %1$s</string>
+    <string name="sysmon_busiest">الأكثر حملاً: %1$s</string>
+    <string name="sysmon_largest">الأكبر ذاكرة: %1$s</string>
+    <string name="sysmon_old_core">يحتاج إلى إصدار أحدث من Lumen OS. تحديث Lumen Core موجود في Lumen Store</string>
+    <string name="sysmon_other_card">بطاقة وحدة أخرى على الشاشة. تعود هذه البطاقة عندما تُغلق تلك</string>
+</resources>
