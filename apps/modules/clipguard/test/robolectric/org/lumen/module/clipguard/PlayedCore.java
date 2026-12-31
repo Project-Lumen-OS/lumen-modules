@@ -24,6 +24,13 @@ public final class PlayedCore extends ContentProvider {
     static volatile String dble;
     /** A new frame at each question. Without it Core answers the last one again. */
     static volatile boolean film;
+    /** The DBLE switch in the menu, null when the menu does not say. */
+    static volatile String menu;
+    /** Dynamic laser has DBLE. */
+    static volatile boolean busy;
+    /** The line that the module has said under its row. */
+    static volatile String note;
+    private static final List<String[]> EVENTS = new CopyOnWriteArrayList<>();
     /** It has no frames and no DBLE. */
     static volatile boolean bare;
     static final List<String> ASKED = new CopyOnWriteArrayList<>();
@@ -34,7 +41,9 @@ public final class PlayedCore extends ContentProvider {
     static void install() {
         rateCenti = 6000;
         dble = "high";
-        film = bare = false;
+        film = bare = busy = false;
+        menu = note = null;
+        EVENTS.clear();
         seq = 1;
         ASKED.clear();
         WAITED.clear();
@@ -49,6 +58,9 @@ public final class PlayedCore extends ContentProvider {
         Robolectric.setupContentProvider(PlayedCore.class, CoreLink.AUTHORITY);
     }
 
+    /** Something happens on the projector. */
+    static void happens(String name, String value) { EVENTS.add(new String[] {name, value}); }
+
     static long asked(String op) { return ASKED.stream().filter(op::equals).count(); }
 
     @Override public Bundle call(String op, String arg, Bundle args) {
@@ -62,6 +74,26 @@ public final class PlayedCore extends ContentProvider {
                 break;
             case "frames.info":
                 b.putString("dble_level", dble);
+                break;
+            case "read":
+                b.putStringArray("ids", new String[] {"lamp", "picture.db_page.switch"});
+                b.putStringArray("values", new String[] {"8", menu});
+                if (menu == null) b.putStringArray("ids", new String[] {"lamp"});
+                break;
+            case "dble.off":
+                b.putBoolean("busy", busy);
+                break;
+            case "events.poll":
+                List<String[]> news = EVENTS.subList((int) Math.min(args.getLong("since"), EVENTS.size()), EVENTS.size());
+                b.putLong("seq", EVENTS.size());
+                b.putStringArray("names", news.stream().map(e -> e[0]).toArray(String[]::new));
+                b.putStringArray("values", news.stream().map(e -> e[1]).toArray(String[]::new));
+                break;
+            case "settings.put":
+                if ("note.clipguard".equals(args.getString("key"))) note = args.getString("value");
+                break;
+            case "settings.remove":
+                if ("note.clipguard".equals(args.getString("key"))) note = null;
                 break;
             case "frames.level":
                 b.putInt("level", 10);

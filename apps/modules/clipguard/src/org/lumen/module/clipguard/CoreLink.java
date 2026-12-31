@@ -8,11 +8,15 @@ import android.content.Context;
 import android.os.Binder;
 import android.os.Bundle;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 /**
  * Lumen Core over its provider (authority org.lumen.core, permission org.lumen.permission.CORE; an operation is the call
  * method, its result a Bundle with "ok", else "error"). Written here on purpose: the module links no Lumen library.
  */
-final class CoreLink implements Guard.Core {
+final class CoreLink implements Guard.Core, Status.Core {
     static final String AUTHORITY = "org.lumen.core";
     private final Context c;
 
@@ -56,8 +60,13 @@ final class CoreLink implements Guard.Core {
     @Override public boolean dbleOff() {
         Bundle b = call("dble.off");
         if (b != null && b.containsKey("dble_ms")) dbleMs = b.getInt("dble_ms", -1);
-        return b != null && !b.getBoolean("busy", false);
+        busy = b != null && b.getBoolean("busy", false);
+        return b != null && !busy;
     }
+
+    private volatile boolean busy;
+
+    @Override public boolean busy() { return busy; }
 
     @Override public void dbleBack() { call("dble.back"); }
 
@@ -97,6 +106,42 @@ final class CoreLink implements Guard.Core {
         Bundle b = call("frames.info");
         String v = b == null ? null : b.getString("dble_level");
         return v == null ? "" : v;
+    }
+
+    /** All rows of the menu come with one answer, so it costs the projector the same for both names. */
+    @Override public Boolean dble() {
+        Bundle b = call("read");
+        String[] ids = b == null ? null : b.getStringArray("ids"), values = b == null ? null : b.getStringArray("values");
+        if (ids == null || values == null) return null;
+        for (String row : Status.DBLE_ROWS) {
+            int k = Arrays.asList(ids).indexOf(row);
+            if (k >= 0 && k < values.length) return "on".equals(values[k]);
+        }
+        return null;
+    }
+
+    /** The number of the last event. What was before the first question is no news. */
+    private long heard = Long.MAX_VALUE;
+
+    @Override public List<String> events() {
+        List<String> news = new ArrayList<>();
+        Bundle a = new Bundle();
+        a.putLong("since", heard);
+        Bundle b = call("events.poll", a);
+        String[] names = b == null ? null : b.getStringArray("names"), values = b == null ? null : b.getStringArray("values");
+        if (names == null || values == null) return news;
+        heard = b.getLong("seq", heard);
+        for (int k = 0; k < names.length && k < values.length; k++) news.add(names[k] + " " + values[k]);
+        return news;
+    }
+
+    /** The line that the module says under its row, null when it has none; true when Core has taken it. */
+    boolean note(String line) {
+        Bundle a = new Bundle();
+        a.putString("key", "note.clipguard");
+        if (line == null) return call("settings.remove", a) != null;
+        a.putString("value", line);
+        return call("settings.put", a) != null;
     }
 
     /** True when Core gives per-frame statistics (the per-frame loop needs them). */

@@ -88,8 +88,47 @@ service strength once
 -g.strength(core.dbleLevel());
 +/* strength */
 service polls
--if (!g.fresh()) Thread.sleep(FRAME_TICK_MS);
+-else Thread.sleep(FRAME_TICK_MS);
 +Thread.sleep(FRAME_TICK_MS);
+line stays after the end
+-            say(core, null);
+row told that it works
+-why == null || why == Status.Why.WORKS ? null :
++why == null ? null :
+rule at work forgotten
+-.putString(RULE, rule.token).putString(MODE, Guard
++.putString(MODE, Guard
+
+== src/org/lumen/module/clipguard/Status.java
+
+# 1.7: what it does now, and why it does nothing
+menu read in a hold
+-} else if (holds) {
++} else if (false) {
+laser told as off
+-laser = taken();
++laser = false;
+question keeps dble
+-if (core.dbleOff()) core.dbleBack();
++core.dbleOff();
+question again and again
+-else if (laser || !Boolean.FALSE.equals(dble)) laser
++else laser
+choice in the menu not heard
+-dble = event.endsWith("=on");
+another picture not heard
+-if (OTHER_PICTURE.contains(event.split(" ", 2)[0])) again = now + SETTLE_MS;
+picture of before in a hold
+-if (again != NEVER) dble = null;
+blind at once
+-BLIND_MS = 3000L
++BLIND_MS = 0L
+menu read every second
+-READ_MS = 60_000L
++READ_MS = 0L
+silent menu asked a minute later
+-again = on == null ? now + WATCHED_MS : NEVER;
++again = NEVER;
 
 == src/org/lumen/module/clipguard/SettingsActivity.java
 settings no scroll
@@ -106,13 +145,21 @@ help promises picture
 # 1.4: one switch to start, Advanced settings hidden, the switch off stops everything
 switch off runs
 -if (!on) return OFF;
-switch dark lost
--return rule == DARK ? DARK : CUT;
-+return CUT;
+switch cut lost
+-return rule == CUT ? CUT : DARK;
++return DARK;
+switch default late at cuts
+-return rule == CUT ? CUT : DARK;
++return rule == DARK ? DARK : CUT;
 
 == src/org/lumen/module/clipguard/SettingsActivity.java
 settings advanced shown
 -adv.setVisibility(View.GONE);
+settings status hidden
+-now.setVisibility(why == null ? View.GONE : View.VISIBLE);
++now.setVisibility(View.GONE);
+settings status once
+-now.postDelayed(again, LOOK_MS);
 
 == src/org/lumen/module/clipguard/GuardService.java
 switch off keeps scene

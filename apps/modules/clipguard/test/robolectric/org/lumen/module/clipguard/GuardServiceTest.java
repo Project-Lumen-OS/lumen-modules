@@ -43,8 +43,9 @@ public final class GuardServiceTest {
 
     @Before public void core() { PlayedCore.install(); }
 
-    @After public void stop() {
+    @After public void stop() throws Exception {
         if (service != null) service.destroy();
+        until("the loop has ended", () -> GuardService.status() == null);
     }
 
     private void start() {
@@ -87,6 +88,38 @@ public final class GuardServiceTest {
         GuardService.switchTo(app(), true);
         assertWithMessage("the rule that was picked stays for the next on").that(GuardService.mode(app())).isEqualTo(Guard.Mode.DARK);
         assertThat(shadowOf(RuntimeEnvironment.getApplication()).getNextStartedService().getComponent().getClassName()).isEqualTo(GuardService.class.getName());
+    }
+
+    /** Who has used the highlight rule without ever picking one: the new default is not for him. */
+    @Test public void theRuleAtWorkStaysOverOffAndOn() {
+        prefs().edit().putString(GuardService.MODE, "cut").commit();
+        assertThat(GuardService.rule(app())).isEqualTo(Guard.Mode.CUT);
+        GuardService.switchTo(app(), false);
+        GuardService.switchTo(app(), true);
+        assertThat(GuardService.mode(app())).isEqualTo(Guard.Mode.CUT);
+    }
+
+    @Test public void itSaysWhyItDoesNothing() throws Exception {
+        PlayedCore.menu = "off";
+        PlayedCore.film = true;
+        start();
+        until("DBLE is off in the menu", () -> GuardService.status() == Status.Why.DBLE_OFF);
+        until("the row has the line", () -> app().getString(R.string.clipguard_status_off).equals(PlayedCore.note));
+        PlayedCore.happens("feature", "picture.db_page.switch=on");
+        ShadowSystemClock.advanceBy(Duration.ofMillis(GuardService.RELOAD_MS));
+        until("the user turns it on", () -> GuardService.status() == Status.Why.WORKS);
+        until("the row has its own text", () -> PlayedCore.note == null);
+        PlayedCore.busy = true;
+        PlayedCore.menu = "off";
+        PlayedCore.happens("source", "hdmi1");
+        until("Dynamic laser has it", () -> {
+            ShadowSystemClock.advanceBy(Duration.ofMillis(GuardService.RELOAD_MS));
+            return GuardService.status() == Status.Why.DYNAMIC_LASER;
+        });
+        until("the row has the line", () -> app().getString(R.string.clipguard_status_laser).equals(PlayedCore.note));
+        service.destroy();
+        service = null;
+        until("nothing is said after the end", () -> GuardService.status() == null && PlayedCore.note == null);
     }
 
     @Test public void theEndOfTheServiceClosesItsSession() throws Exception {
