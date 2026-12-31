@@ -20,7 +20,7 @@ import org.lumen.moduleapi.RowNote;
  * own row (assets/lumen_module/rows.tsv, installed = the balanced preset) and Android is awake. It runs the rule
  * (org.lumen.aipq.DynamicLight with this module's dynamic_light.tsv) on Core's frame stats, dims through Core
  * (CoreDynamicLight) and holds the vendor's dynamic black off while the rule acts (CoreDynamicLight.DbleHold: Core's
- * dble lease as its owner, given back while the rule is paused for HDR, 3D, game or Full frame to black). Another preset:
+ * dble lease as its owner, given back while the rule is paused). Another preset:
  * the rule retunes; a source change: Core already gave the light back, the rule starts over from the user's light. While
  * the rule cannot move the light, the line under the row says why ({@link Status}). Unbound or dead: Core gives the light
  * and the dynamic black back.
@@ -97,7 +97,7 @@ public final class LumenDynamicLightService extends ModuleService {
         }
     }
 
-    /** The picture HUD's field: the dim the rule holds (DL 420/1000), DL USER, or why it holds none (DL PAUSE HDR). */
+    /** The picture HUD's field: the dim the rule holds (DL 420/1000), DL USER, or why it holds none (DL PAUSE IRIS). */
     private String[] fields() {
         if (!run.running()) return null;
         String why = status.now().hud;

@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <resources>
-    <string name="dl_about">Para vídeo SDR. Nas cenas escuras o laser dá menos luz para um preto mais profundo; nas claras volta o seu brilho, nunca acima dele. O nível mais escuro ainda deixa cerca de um terço da luz, então o efeito é moderado; ele aparece melhor com Preto profundo e brilho de 8 a 10. Fica em pausa com HDR, com 3D e no modo de jogo, e também se você ligar o preto dinâmico do próprio projetor (DBLE) enquanto ele funciona; caso contrário, este fica desligado nesse tempo. Às vezes não é possível medir um vídeo protegido, e a luz fica como ajustada. Não use junto com o XgimiDynamicEngine ou outro programa que controle o laser.</string>
+    <string name="dl_about">Para vídeo SDR. Nas cenas escuras o laser dá menos luz para um preto mais profundo; nas claras volta o seu brilho, nunca acima dele. O nível mais escuro ainda deixa cerca de um terço da luz, então o efeito é moderado; ele aparece melhor com Preto profundo e brilho de 8 a 10. Fica em pausa com HDR, com 3D e no modo de jogo, com Boost, com a abertura dinâmica e em F5, F5.5 e F7, e também se você ligar o preto dinâmico do próprio projetor (DBLE) enquanto ele funciona; caso contrário, este fica desligado nesse tempo. Às vezes não é possível medir um vídeo protegido, e a luz fica como ajustada. Não use junto com o XgimiDynamicEngine ou outro programa que controle o laser.</string>
     <string name="dl_note_hdr">Em pausa: com HDR a luz continua normal.</string>
     <string name="dl_note_3d">Em pausa: com 3D a luz continua normal.</string>
     <string name="dl_note_game">Em pausa: no modo de jogo a luz continua normal.</string>
+    <string name="dl_note_boost">Em pausa: o Boost está ligado. Desligue-o e o laser dinâmico continua.</string>
+    <string name="dl_note_iris">Em pausa: com a abertura dinâmica e em F5, F5.5 e F7 o próprio projetor controla a luz. Escolha outra abertura e o laser dinâmico continua.</string>
     <string name="dl_note_dble">Em pausa: o preto dinâmico do próprio projetor está ligado. Desligue-o e o laser dinâmico continua.</string>
     <string name="dl_note_frames">Aguardando: agora não é possível medir a imagem, por exemplo porque o vídeo é protegido. A luz fica como ajustada.</string>
     <string name="dl_note_busy">Aguardando: outro complemento controla a luz agora.</string>

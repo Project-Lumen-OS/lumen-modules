@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <resources>
-    <string name="dl_about">Für SDR-Video. In dunklen Szenen gibt der Laser weniger Licht für tieferes Schwarz, in hellen kommt Ihre Helligkeit zurück, heller wird es nie. Auch die dunkelste Stufe lässt etwa ein Drittel des Lichts, die Wirkung ist also begrenzt; am besten sieht man sie mit Tiefschwarz bei Helligkeit 8 bis 10. Er pausiert bei HDR, 3D und im Spielemodus, und wenn Sie das eigene dynamische Schwarz des Projektors (DBLE) einschalten, während er arbeitet; sonst ist es so lange aus. Geschütztes Video lässt sich manchmal nicht messen, dann bleibt das Licht wie eingestellt. Nicht zusammen mit XgimiDynamicEngine oder einem anderen Programm verwenden, das den Laser steuert.</string>
+    <string name="dl_about">Für SDR-Video. In dunklen Szenen gibt der Laser weniger Licht für tieferes Schwarz, in hellen kommt Ihre Helligkeit zurück, heller wird es nie. Auch die dunkelste Stufe lässt etwa ein Drittel des Lichts, die Wirkung ist also begrenzt; am besten sieht man sie mit Tiefschwarz bei Helligkeit 8 bis 10. Er pausiert bei HDR, 3D und im Spielemodus, mit Boost, bei dynamischer Blende und bei F5, F5.5 und F7, und wenn Sie das eigene dynamische Schwarz des Projektors (DBLE) einschalten, während er arbeitet; sonst ist es so lange aus. Geschütztes Video lässt sich manchmal nicht messen, dann bleibt das Licht wie eingestellt. Nicht zusammen mit XgimiDynamicEngine oder einem anderen Programm verwenden, das den Laser steuert.</string>
     <string name="dl_note_hdr">Pause: Bei HDR bleibt das normale Licht.</string>
     <string name="dl_note_3d">Pause: Bei 3D bleibt das normale Licht.</string>
     <string name="dl_note_game">Pause: Im Spielemodus bleibt das normale Licht.</string>
+    <string name="dl_note_boost">Pause: Boost ist an. Schalten Sie Boost aus, dann arbeitet der dynamische Laser weiter.</string>
+    <string name="dl_note_iris">Pause: Bei dynamischer Blende und bei F5, F5.5 und F7 steuert der Projektor das Licht selbst. Wählen Sie eine andere Blende, dann arbeitet der dynamische Laser weiter.</string>
     <string name="dl_note_dble">Pause: Das eigene dynamische Schwarz des Projektors ist an. Schalten Sie es aus, dann arbeitet der dynamische Laser weiter.</string>
     <string name="dl_note_frames">Wartet: Das Bild lässt sich gerade nicht messen, zum Beispiel weil das Video geschützt ist. Das Licht bleibt wie eingestellt.</string>
     <string name="dl_note_busy">Wartet: Eine andere Erweiterung steuert gerade das Licht.</string>

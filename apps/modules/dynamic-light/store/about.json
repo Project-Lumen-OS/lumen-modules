@@ -7,7 +7,7 @@
     "en": [
       "Follows the picture in SDR and gives dark scenes less laser light for a deeper black. Bright scenes get your brightness back.",
       "The effect is modest: even the darkest step gives about a third of the light. It shows best with Deep black at brightness 8 to 10.",
-      "Pauses in HDR, 3D and game mode, and when you turn the projector's own DBLE on. The line under its row says why.",
+      "Pauses in HDR, 3D and game mode, with Boost, with the iris at Dynamic, F5, F5.5 or F7, and when you turn the projector's own DBLE on. The line under its row says why.",
       "Starts with the Balanced preset. A softer or a stronger one, or Off, is on its Picture row. Remove it to go back to the stock light.",
       "It never worked on these projectors before, because of a fault in Lumen Core. It needs the repaired Core, which the Store offers first.",
       "Do not run it together with XgimiDynamicEngine or another program that drives the laser."
@@ -15,7 +15,7 @@
     "ru": [
       "Следит за картинкой в SDR и в тёмных сценах убавляет свет лазера, чтобы чёрный был глубже. В светлых сценах возвращает вашу яркость.",
       "Эффект умеренный: даже на самой тёмной ступени остаётся около трети света. Лучше всего он виден в режиме Глубокий чёрный при яркости от 8 до 10.",
-      "Встаёт на паузу в HDR, 3D и игровом режиме, а также если вы включите собственный DBLE проектора. Строка под ним говорит почему.",
+      "Встаёт на паузу в HDR, 3D и игровом режиме, с Boost, при динамической диафрагме и на F5, F5.5 и F7, а также если вы включите собственный DBLE проектора. Строка под ним говорит почему.",
       "Начинает с режима Сбалансированный. Мягче, сильнее или Выкл выбираются в его строке на странице Изображение. Удалите модуль, чтобы вернуть стоковый свет.",
       "Раньше он не работал на этих проекторах из-за ошибки в Lumen Core. Ему нужен исправленный Core, магазин сначала предложит его.",
       "Не запускайте вместе с XgimiDynamicEngine или другой программой, которая управляет лазером."

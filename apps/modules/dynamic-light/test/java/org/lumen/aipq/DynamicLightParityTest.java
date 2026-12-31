@@ -58,9 +58,14 @@ class DynamicLightParityTest {
 
         @Override public boolean userOff() { return false; }
 
-        @Override public boolean paused() { calls.add("paused"); return paused; }
+        @Override public String pause() {
+            calls.add("paused");
+            return paused ? CoreProtocol.LIGHT_HDR : null;
+        }
 
         // as the projector app called it
+        @Override public boolean paused() { return pause() != null; }
+
         @Override public void set(int p) { dim(p); }
 
         @Override public void restore() { back(); }

@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <resources>
-    <string name="dl_about">适用于 SDR 视频。暗场景时降低激光亮度，让黑色更深；亮场景时恢复您设定的亮度，绝不超过。最暗一档仍有约三分之一的光，因此效果有限；选择深邃黑、亮度在 8 到 10 时最明显。在 HDR、3D 和游戏模式下会暂停。运行时投影仪自带的动态黑色（DBLE）是关闭的，如果您打开它，动态激光也会暂停。受保护的视频有时无法测量，此时光源保持您的设置。请勿与 XgimiDynamicEngine 或其他控制激光的程序同时使用。</string>
+    <string name="dl_about">适用于 SDR 视频。暗场景时降低激光亮度，让黑色更深；亮场景时恢复您设定的亮度，绝不超过。最暗一档仍有约三分之一的光，因此效果有限；选择深邃黑、亮度在 8 到 10 时最明显。在 HDR、3D 和游戏模式下、开启 Boost 时，以及光圈为动态、F5、F5.5 或 F7 时会暂停。运行时投影仪自带的动态黑色（DBLE）是关闭的，如果您打开它，动态激光也会暂停。受保护的视频有时无法测量，此时光源保持您的设置。请勿与 XgimiDynamicEngine 或其他控制激光的程序同时使用。</string>
     <string name="dl_note_hdr">已暂停：HDR 视频保持正常亮度。</string>
     <string name="dl_note_3d">已暂停：3D 保持正常亮度。</string>
     <string name="dl_note_game">已暂停：游戏模式保持正常亮度。</string>
+    <string name="dl_note_boost">已暂停：Boost 已开启。关闭它后，动态激光会继续工作。</string>
+    <string name="dl_note_iris">已暂停：光圈为动态、F5、F5.5 或 F7 时，投影仪自行控制光源。换一个光圈设置后，动态激光会继续工作。</string>
     <string name="dl_note_dble">已暂停：投影仪自带的动态黑色已开启。关闭它后，动态激光会继续工作。</string>
     <string name="dl_note_frames">等待中：现在无法测量画面，例如视频受保护。光源保持您的设置。</string>
     <string name="dl_note_busy">等待中：现在由另一个附加组件控制光源。</string>

@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <resources>
-    <string name="dl_about">適用於 SDR 影片。暗場景時降低雷射亮度，讓黑色更深；亮場景時恢復您設定的亮度，絕不超過。最暗一級仍有約三分之一的光，因此效果有限；選擇深邃黑、亮度在 8 到 10 時最明顯。在 HDR、3D 和遊戲模式下會暫停。運作時投影機本身的動態黑色（DBLE）是關閉的，如果您開啟它，動態雷射也會暫停。受保護的影片有時無法測量，此時光源保持您的設定。請勿與 XgimiDynamicEngine 或其他控制雷射的程式同時使用。</string>
+    <string name="dl_about">適用於 SDR 影片。暗場景時降低雷射亮度，讓黑色更深；亮場景時恢復您設定的亮度，絕不超過。最暗一級仍有約三分之一的光，因此效果有限；選擇深邃黑、亮度在 8 到 10 時最明顯。在 HDR、3D 和遊戲模式下、開啟 Boost 時，以及光圈為動態、F5、F5.5 或 F7 時會暫停。運作時投影機本身的動態黑色（DBLE）是關閉的，如果您開啟它，動態雷射也會暫停。受保護的影片有時無法測量，此時光源保持您的設定。請勿與 XgimiDynamicEngine 或其他控制雷射的程式同時使用。</string>
     <string name="dl_note_hdr">已暫停：HDR 影片保持正常亮度。</string>
     <string name="dl_note_3d">已暫停：3D 保持正常亮度。</string>
     <string name="dl_note_game">已暫停：遊戲模式保持正常亮度。</string>
+    <string name="dl_note_boost">已暫停：Boost 已開啟。關閉它後，動態雷射會繼續運作。</string>
+    <string name="dl_note_iris">已暫停：光圈為動態、F5、F5.5 或 F7 時，投影機自行控制光源。換一個光圈設定後，動態雷射會繼續運作。</string>
     <string name="dl_note_dble">已暫停：投影機本身的動態黑色已開啟。關閉它後，動態雷射會繼續運作。</string>
     <string name="dl_note_frames">等待中：現在無法測量畫面，例如影片受保護。光源保持您的設定。</string>
     <string name="dl_note_busy">等待中：現在由另一個附加元件控制光源。</string>

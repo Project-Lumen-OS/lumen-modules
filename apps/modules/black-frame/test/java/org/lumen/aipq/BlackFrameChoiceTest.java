@@ -179,7 +179,7 @@ public final class BlackFrameChoiceTest {
 
         @Override public boolean userOff() { return false; }
 
-        @Override public boolean paused() { return false; }
+        @Override public String pause() { return null; }
     }
 
     /** The report: a film with many very dark scenes lost its light fifteen times, and none of them was black. */

@@ -2,10 +2,12 @@
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <!-- Dynamic laser (apps/modules/dynamic-light): the text under its row, and the line that stands there while it does nothing, and why. The names of the row and its presets are those of the menu (lumen_strings_dynamic_light.xml). -->
 <resources>
-    <string name="dl_about">For SDR video. Dark scenes get less laser light for a deeper black, bright scenes get your brightness back, never more. The darkest step still gives about a third of the light, so the effect is modest; it shows best with Deep black at brightness 8 to 10. It pauses in HDR, 3D and game mode, and when you turn the projector\'s own dynamic black (DBLE) on while it works; otherwise that one is off meanwhile. Protected video may not be measured, then the light stays as set. Do not run it together with XgimiDynamicEngine or another program that drives the laser.</string>
+    <string name="dl_about">For SDR video. Dark scenes get less laser light for a deeper black, bright scenes get your brightness back, never more. The darkest step still gives about a third of the light, so the effect is modest; it shows best with Deep black at brightness 8 to 10. It pauses in HDR, 3D and game mode, with Boost, with the iris at Dynamic, F5, F5.5 or F7, and when you turn the projector\'s own dynamic black (DBLE) on while it works; otherwise that one is off meanwhile. Protected video may not be measured, then the light stays as set. Do not run it together with XgimiDynamicEngine or another program that drives the laser.</string>
     <string name="dl_note_hdr">Paused: HDR video keeps its normal light.</string>
     <string name="dl_note_3d">Paused: 3D keeps its normal light.</string>
     <string name="dl_note_game">Paused: game mode keeps its normal light.</string>
+    <string name="dl_note_boost">Paused: Boost is on. Turn it off and Dynamic laser goes on.</string>
+    <string name="dl_note_iris">Paused: with the iris at Dynamic, F5, F5.5 or F7 the projector drives the light itself. Choose another iris setting and Dynamic laser goes on.</string>
     <string name="dl_note_dble">Paused: the projector\'s own dynamic black is on. Turn that off and Dynamic laser goes on.</string>
     <string name="dl_note_frames">Waiting: the picture cannot be measured now, for example because the video is protected. The light stays as set.</string>
     <string name="dl_note_busy">Waiting: another add-on holds the light now.</string>
