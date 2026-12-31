@@ -7,6 +7,7 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,8 +30,8 @@ import org.lumen.modules.testkit.ModuleFiles;
 
 /**
  * Dynamic laser in its Store module makes the same light calls as it did in the projector app. One scripted film (a dark scene, a cut to a
- * bright one, a slow dissolve, a pause for HDR, the user lowering his light, failed captures past the error limit and a retry) drives the rule
- * twice on one clock: wired as the projector app had it (the family's light called directly) and as the module runs it (CoreDynamicLight, Lumen
+ * bright one, a slow dissolve, a pause for HDR, the user lowering his light, failed captures past the error limit and a retry) runs by the clock,
+ * whether somebody captures a frame of it or not, and drives the rule twice on one clock: wired as the projector app had it (the family's light called directly) and as the module runs it (CoreDynamicLight, Lumen
  * Core's frames.stats and light, LightGovernor, the same family light). golden/dynamic_light_hal.txt has the calls of every preset;
  * LUMEN_UPDATE=1 writes it anew. Beside it what only Core adds: its limits, the kill switch, the lease, the dynamic black of the vendor.
  */
@@ -41,7 +42,7 @@ class DynamicLightParityTest {
 
     /** The family's light: every call in its order. */
     private static final class Hal implements LightGovernor.Hal, DynamicLightRun.Light {
-        final List<String> calls = new ArrayList<>();
+        final List<String> calls = Collections.synchronizedList(new ArrayList<>());
         int user = 800;
         boolean paused;
 
@@ -75,7 +76,7 @@ class DynamicLightParityTest {
         @Override public void sleep(long ms) { now += ms; }
     }
 
-    /** One frame of the film: its numbers, or null for a failed capture; with the family's state at that frame. */
+    /** One frame of the film, which has one every {@code TUNING.frameMs}: its numbers, or null for a failed capture; with the family's state at that frame. */
     private record Frame(FrameStats stats, boolean paused, int user) {}
 
     private static List<Frame> film() {
@@ -83,10 +84,10 @@ class DynamicLightParityTest {
         for (int k = 0; k < 40; k++) f.add(new Frame(FrameStats.flat(18 + k % 3, 180), false, 800));     // a dark scene
         for (int k = 0; k < 25; k++) f.add(new Frame(FrameStats.flat(200, 180), false, 800));            // a cut: bright
         for (int k = 0; k < 30; k++) f.add(new Frame(FrameStats.flat(200 - k * 6, 180), false, 800));    // a dissolve
-        for (int k = 0; k < 6; k++) f.add(new Frame(FrameStats.flat(30, 180), true, 800));               // HDR: pause
+        for (int k = 0; k < 25; k++) f.add(new Frame(FrameStats.flat(30, 180), true, 800));              // HDR: pause
         for (int k = 0; k < 30; k++) f.add(new Frame(FrameStats.flat(25, 180), false, 600));             // he lowers it
         for (int k = 0; k < TUNING.errors + 1; k++) f.add(new Frame(null, false, 600));                  // the capture fails
-        for (int k = 0; k < 25; k++) f.add(new Frame(FrameStats.flat(40, 180), false, 600));
+        for (int k = 0; k < 45; k++) f.add(new Frame(FrameStats.flat(40, 180), false, 600));             // after the wait of the retry
         return f;
     }
 
@@ -95,16 +96,21 @@ class DynamicLightParityTest {
         final Hal hal = new Hal();
         final Clock clock = new Clock();
         private final List<Frame> film = film();
-        int at;
+        private final long began = clock.now;
 
-        Frame next() {
-            Frame f = film.get(Math.min(at++, film.size() - 1));
-            hal.paused = f.paused;
-            hal.user = f.user;
-            return f;
+        private long at() { return (clock.now - began) / TUNING.frameMs; }
+
+        private Frame shown() { return film.get((int) Math.min(at(), film.size() - 1)); }
+
+        /** The projector is as it is at this point of the film. */
+        void plays() {
+            hal.paused = shown().paused;
+            hal.user = shown().user;
         }
 
-        boolean over() { return at >= film.size(); }
+        FrameStats next() { return shown().stats; }
+
+        boolean over() { return at() >= film.size(); }
     }
 
     /** The rule as the projector app had it: its session on the family's light, without Core. */
@@ -114,7 +120,7 @@ class DynamicLightParityTest {
         return new DynamicLightRun(rule, new DynamicLightRun.Frames() {
             @Override public boolean open() { return true; }
 
-            @Override public FrameStats next() { return p.next().stats; }
+            @Override public FrameStats next() { return p.next(); }
 
             @Override public void close() {}
         }, p.hal, new CoreDynamicLight.Journal(), p.clock, line -> { });
@@ -140,7 +146,7 @@ class DynamicLightParityTest {
                 Map<String, Object> r = new HashMap<>();
                 if ("info".equals(verb) || "close".equals(verb)) return r;
                 if (!"stats".equals(verb)) return null;
-                FrameStats s = p.next().stats;
+                FrameStats s = p.next();
                 if (s == null) return r;
                 light.renew(client);
                 return numbers(s);
@@ -187,6 +193,8 @@ class DynamicLightParityTest {
         DynamicLightRun before = inTheApp(app, preset), after = inTheModule(now, core, read);
 
         for (int step = 1; !app.over(); step++) {
+            app.plays();
+            now.plays();
             long w1 = before.step(), w2 = after.step();
             assertWithMessage("the light calls after step " + step).that(now.hal.calls).isEqualTo(app.hal.calls);
             assertWithMessage("the time to step " + (step + 1)).that(w2).isEqualTo(w1);
@@ -205,7 +213,10 @@ class DynamicLightParityTest {
         for (DynamicLight.Preset preset : presets()) {
             Projector p = new Projector();
             DynamicLightRun run = inTheModule(p, new Core(p), preset);
-            while (!p.over()) p.clock.now += run.step();
+            while (!p.over()) {
+                p.plays();
+                p.clock.now += run.step();
+            }
             run.stop(true);
             trace.append("# preset ").append(preset.name).append('\n').append(String.join("\n", p.hal.calls)).append('\n');
         }
