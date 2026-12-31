@@ -14,7 +14,7 @@
     "ru": "Lumen HDR (beta)"
   },
   "summary": {
-    "en": "Lumen's own HDR10 tone curve: brighter mid tones, highlights kept up to the film's own peak. HDR10 only. Off until you switch it on on its Picture row; Lumen Core loads it again after every power-on until you turn it off. Off or removing it gives the stock picture back.",
-    "ru": "Своя тон-кривая HDR10 от Lumen: средние тона ярче, блики сохраняются до пика фильма. Только HDR10. Выключен, пока вы не включите его в строке на странице Изображение; Lumen Core загружает его снова после каждого включения проектора, пока вы его не выключите. Выключение или удаление возвращает стоковую картинку."
+    "en": "Lumen's own HDR10 tone curve: brighter mid tones, highlights kept up to the film's own peak. HDR10 only. Off until you switch it on on its Picture row; Lumen Core loads it again after every power-on until you turn it off. It pauses by itself while HGiG is on in the game menu. Off or removing it gives the stock picture back.",
+    "ru": "Своя тон-кривая HDR10 от Lumen: средние тона ярче, блики сохраняются до пика фильма. Только HDR10. Выключен, пока вы не включите его в строке на странице Изображение; Lumen Core загружает его снова после каждого включения проектора, пока вы его не выключите. При HGiG в игровом меню сам встаёт на паузу. Выключение или удаление возвращает стоковую картинку."
   }
 }
