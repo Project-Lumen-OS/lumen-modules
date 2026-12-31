@@ -97,12 +97,19 @@ public final class LumenHdrScreenTest {
 
     @Test public void theMarkIsOnWhatIsInForce() throws Exception {
         open();
-        line(screen.getString(R.string.st_off));
-        assertThat(marked()).containsExactly(screen.getString(R.string.btn_off));
+        assertWithMessage("Core has not answered yet").that(marked()).isEmpty();
+        marked(screen.getString(R.string.btn_off));
         prefs().putString("level", "250").commit();
         says("loaded", "", true);
+        marked(screen.getString(R.string.btn_level, 250));
         line(screen.getString(R.string.st_on, 250));
-        assertThat(marked()).containsExactly(screen.getString(R.string.btn_level, 250));
+    }
+
+    private void marked(String row) throws InterruptedException {
+        Beside.until(() -> {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500));
+            return marked().equals(List.of(row));
+        }, this::marked);
     }
 
     /** The longest text of the guide too stands over the line at the bottom, whole, in both languages. */
