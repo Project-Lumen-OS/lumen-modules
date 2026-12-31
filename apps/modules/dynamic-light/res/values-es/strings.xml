@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
 <resources>
-    <string name="dl_about">Para vídeo SDR. En las escenas oscuras el láser da menos luz para un negro más profundo; en las claras vuelve su brillo, nunca más. El nivel más oscuro aún deja cerca de un tercio de la luz, así que el efecto es moderado; se nota más con Negro profundo y un brillo de 8 a 10. Se pausa con HDR, con 3D y en el modo de juego, y también si activa el negro dinámico propio del proyector (DBLE) mientras funciona; si no, está apagado entretanto. A veces no se puede medir un vídeo protegido, y la luz queda como está ajustada. No lo use junto con XgimiDynamicEngine ni con otro programa que controle el láser.</string>
+    <string name="dl_about">Para vídeo SDR. En las escenas oscuras el láser da menos luz para un negro más profundo; en las claras vuelve su brillo, nunca por encima de él. El nivel más oscuro aún deja cerca de un tercio de la luz, así que el efecto es moderado; se nota más con Negro profundo y un brillo de 8 a 10. Se pausa con HDR, con 3D y en el modo de juego, y también si activa el negro dinámico propio del proyector (DBLE) mientras funciona; si no, está apagado entretanto. A veces no se puede medir un vídeo protegido, y la luz queda como está ajustada. No lo use junto con XgimiDynamicEngine ni con otro programa que controle el láser.</string>
     <string name="dl_note_hdr">En pausa: con HDR se mantiene la luz normal.</string>
     <string name="dl_note_3d">En pausa: con 3D se mantiene la luz normal.</string>
     <string name="dl_note_game">En pausa: en el modo de juego se mantiene la luz normal.</string>
