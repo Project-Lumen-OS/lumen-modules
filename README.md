@@ -14,7 +14,7 @@ The last column is the oldest level of Lumen Core that has what the module asks 
 | [`auto3d`](apps/modules/auto3d) | Auto 3D: the 3D mode follows what the HDMI source says about its signal | 6 |
 | [`black-frame`](apps/modules/black-frame) | Turn off light on black frames: the light goes off while the picture is black | 13 |
 | [`cec-tools`](apps/modules/cec-tools) | CEC tools: HDMI-CEC Inspector by Avalones on a page of the projector, for testers | 8 |
-| [`clipguard`](apps/modules/clipguard) | ClipGuard by FenceMan: the projector's dynamic black (DBLE) is off when highlights would clip. GPL-3.0 | 4 |
+| [`clipguard`](apps/modules/clipguard) | ClipGuard by FenceMan: the projector's dynamic black (DBLE) is off in bright scenes, so highlights clip less. GPL-3.0 | 18 |
 | [`core-check`](apps/modules/core-check) | Core check: a screen for developers with what Lumen Core tells a module | 4 |
 | [`dv-input`](apps/modules/dv-input) | Dolby Vision on or off for each HDMI input, and its black level (level 11) | 11 |
 | [`dynamic-light`](apps/modules/dynamic-light) | Dynamic laser: the light follows the picture | 18 |

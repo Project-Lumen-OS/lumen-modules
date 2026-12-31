@@ -1,20 +1,24 @@
 {
   "tagline": {
-    "en": "Keeps small bright details from clipping when DBLE is on.",
-    "ru": "Мелкие яркие детали не пропадают, когда работает DBLE."
+    "en": "Turns DBLE off in bright scenes, so highlights clip less.",
+    "ru": "Выключает DBLE в светлых сценах, чтобы блики обрезались реже."
   },
   "features": {
     "en": [
-      "Two modes: DBLE goes off while highlights are on screen, or DBLE works only in dark scenes.",
-      "Your own DBLE setting stays as you chose it.",
-      "Off until you pick a mode on its Picture row.",
-      "FenceMan's ClipGuard, free and open source (GPL-3.0)."
+      "DBLE works only in dark scenes: it goes off when a scene stays bright and comes back when it is dark again. FenceMan's other rules are there too.",
+      "It cannot look ahead. XGIMI's switch takes more than half a second, so the start of a bright shot can still clip. It never changes the picture.",
+      "Needs DBLE on, waits while Dynamic laser runs. Its screen says whether it works now, and if not why.",
+      "The numbers come from one TITAN Noir Max with firmware 1.3.38. If you never want clipped highlights, turn DBLE off.",
+      "Do not run it together with XgimiDynamicEngine or another program that switches DBLE or drives the laser.",
+      "Off until you turn it on in its Picture row. FenceMan's ClipGuard, free and open source (GPL-3.0)."
     ],
     "ru": [
-      "Два режима: DBLE выключается, пока на экране есть блики, или работает только в тёмных сценах.",
-      "Ваша настройка DBLE не меняется.",
-      "Выключен, пока вы не выберете режим в его строке на странице Изображение.",
-      "ClipGuard от FenceMan, бесплатно, открытый код (GPL-3.0)."
+      "DBLE работает только в тёмных сценах: выключается, когда сцена остаётся светлой, и возвращается, когда снова темно. Другие правила FenceMan тоже есть.",
+      "Заглянуть вперёд он не может. Переключение DBLE у XGIMI длится больше полсекунды, и начало яркого кадра ещё может обрезаться. Картинку он не меняет.",
+      "Нужен включённый DBLE, при работающем Динамическом лазере ждёт. На его экране написано, работает ли он сейчас, а если нет, то почему.",
+      "Числа измерены на одном TITAN Noir Max с прошивкой 1.3.38. Если обрезанные блики вам не нужны совсем, выключите DBLE.",
+      "Не запускайте вместе с XgimiDynamicEngine или другой программой, которая переключает DBLE или управляет лазером.",
+      "Выключен, пока вы не включите его в его строке на странице Изображение. ClipGuard от FenceMan, бесплатно, открытый код (GPL-3.0)."
     ]
   }
 }

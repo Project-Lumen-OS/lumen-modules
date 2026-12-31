@@ -37,10 +37,23 @@
 - 1.6: a film that an app plays counts with its own frame rate (with Lumen Core 14 or newer; without it ClipGuard took 24
   frames a second). After an update of the module it goes on by itself, before only after a restart of the projector. And
   switching it off and on again right away no longer leaves it off.
+- 1.7: it says what it does. A line on its screen tells whether ClipGuard works now, and if not why: DBLE is off in this
+  picture mode, Dynamic laser holds DBLE, or the picture cannot be read.
+  - A new installation starts with DBLE only in dark scenes, with FenceMan's waits as they were: off after 3 s of a
+    bright scene, on again after 1 s of a dark one. The rule that turns DBLE off when highlights appear is late at a cut,
+    for the switch of the projector takes more than half a second. By our calculation it saves a part of the climb of the
+    laser on DBLE Low and probably nothing on High. It stays as a choice, and who has picked a rule or has one at work
+    keeps it.
+  - The texts promise no more than ClipGuard can do: it cannot look ahead, it never changes the picture, and its numbers
+    come from one TITAN Noir Max with firmware 1.3.38.
+  - It asks for Lumen Core 18. The projector stores a DBLE that ClipGuard turns off as if you had chosen it, for the input
+    and the picture mode on screen. An older Core gave it back only to the one on screen at the end. If DBLE is off
+    somewhere since then, turn it on there once.
+  - Do not run it together with XgimiDynamicEngine or another program that switches DBLE or drives the laser.
 
-## What the Store says about 1.6
+## What the Store says about 1.7
 
 | language | text |
 |---|---|
-| en | In films that an app plays, the time after a cut now follows the frame rate of the film. After an update ClipGuard goes on by itself, without a restart of the projector. |
-| ru | В фильмах, которые играет приложение, время после смены сцены теперь считается по частоте кадров самого фильма. После обновления ClipGuard сам продолжает работать, перезапускать проектор не нужно. |
+| en | Its screen now says whether ClipGuard works, and if not why. A new installation starts with DBLE only in dark scenes, because at a cut the projector's switch comes too late; a rule that you use stays. It asks for the new Lumen Core, which gives your DBLE back in each input and picture mode. After an update it goes on by itself. Do not run it together with XgimiDynamicEngine. |
+| ru | На экране ClipGuard теперь видно, работает ли он, а если нет, то почему. Новая установка начинает с правила «DBLE только в тёмных сценах»: на склейке переключение проектора опаздывает. Ваше правило остаётся. Нужен новый Lumen Core: он возвращает ваш DBLE для каждого входа и режима изображения. После обновления работа продолжается сама. Не запускайте вместе с XgimiDynamicEngine. |

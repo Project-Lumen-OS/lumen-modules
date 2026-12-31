@@ -6,13 +6,13 @@
   is chosen, a small service reads the numbers of each frame Lumen Core captures ("frames.stats": the brightest 0.05 %
   and the tiny near-white light DBLE counts, the frame capture of the MT9681 projectors) and switches the projector's
   DBLE off ("dble.off") where the DBLE model of ClipGuard says it would clip highlights, and back ("dble.back"). It never
-  changes the picture. The stored DBLE choice of the user never changes: Core takes DBLE off at runtime only and gives
-  it back when the module stops or dies.
+  changes the picture. The projector stores that off as if the user had chosen it, for the input and the picture mode on
+  screen, so Core (level 18) keeps what he had in each of them, and gives it back when the module lets go, stops or dies.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.module.clipguard"
-    android:versionCode="7"
-    android:versionName="1.6">
+    android:versionCode="8"
+    android:versionName="1.7">
 
     <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
 

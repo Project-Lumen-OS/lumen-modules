@@ -6,12 +6,16 @@
   "models": [
     "host"
   ],
+  "core": {
+    "level": 18,
+    "why": "an older one gives DBLE back only to the input and the picture mode on screen at the end, and leaves it off in the others and after a restart"
+  },
   "name": {
     "en": "ClipGuard",
     "ru": "ClipGuard"
   },
   "summary": {
-    "en": "FenceMan's ClipGuard for the projector's DBLE: DBLE goes off when highlights appear, or works only in dark scenes, so small bright details do not clip. Your DBLE setting stays as you chose it. Off until you pick a mode on its Picture row. Free, open source (GPL-3.0).",
-    "ru": "ClipGuard от FenceMan для DBLE проектора: DBLE выключается, когда появляются блики, или работает только в тёмных сценах, и мелкие яркие детали не пропадают. Ваша настройка DBLE не меняется. Выключен, пока вы не выберете режим в его строке на странице Изображение. Бесплатно, открытый код (GPL-3.0)."
+    "en": "Turns XGIMI's DBLE off in bright scenes and back on in dark ones, so highlights clip less. It cannot look ahead: XGIMI's switch takes more than half a second, so the start of a bright shot can still clip. It never changes the picture; FenceMan's ClipGuard Media Player on a PC does more. Needs DBLE on, waits while Dynamic laser runs. Free, open source (GPL-3.0).",
+    "ru": "Выключает DBLE в светлых сценах и включает в тёмных, поэтому блики обрезаются реже. Заглянуть вперёд проектор не может: переключение DBLE у XGIMI длится больше полсекунды, и начало яркого кадра ещё может обрезаться. Картинку не меняет; ClipGuard Media Player от FenceMan на ПК умеет больше. Нужен включённый DBLE, при Dynamic laser ждёт. Бесплатно, GPL-3.0."
   }
 }
