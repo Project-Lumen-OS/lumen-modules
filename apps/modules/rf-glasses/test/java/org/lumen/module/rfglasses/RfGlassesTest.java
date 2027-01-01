@@ -16,6 +16,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.lumen.core.CoreCalls;
 import org.lumen.core.CoreEvents;
 import org.lumen.core.GlassesCap;
@@ -71,7 +72,7 @@ class RfGlassesTest {
     private static final class Picture implements StereoCap.Unit {
         String mode = "off";
 
-        @Override public List<String> modes() { return List.of("sbs", "tb"); }
+        @Override public List<String> modes() { return List.of("sbs", "tb", "sbs_2d", "tb_2d"); }
 
         @Override public String read() { return mode; }
 
@@ -228,6 +229,25 @@ class RfGlassesTest {
         picture.mode = "sbs";
         seconds(RfGlasses.STEREO_STEPS);
         assertThat(last()).isEqualTo(on());
+    }
+
+    /** "3D to 2D": a film in 3D that is shown flat, and nobody wears glasses. */
+    @ParameterizedTest @ValueSource(strings = {"sbs_2d", "tb_2d"})
+    void a3dThatIsShownFlatIsNone(String flat) {
+        picture.mode = flat;
+        isUp();
+        seconds(RfGlasses.STEREO_STEPS);
+        assertWithMessage("it was there before the module").that(unit.wants).containsExactly(ready());
+        shows("sbs");
+        seconds(2);
+        deaf.add("stereo.info");
+        shows(flat);
+        seconds(2);
+        assertWithMessage("the event alone says it").that(unit.wants).containsExactly(ready(), on(), ready()).inOrder();
+        deaf.clear();
+        seconds(2 * RfGlasses.STEREO_STEPS);
+        assertThat(last()).isEqualTo(ready());
+        assertThat(line()).isEqualTo("Waiting for 3D");
     }
 
     /** The projector is busy and does not say for a while what it shows: nothing begins by itself, and a film goes on. */

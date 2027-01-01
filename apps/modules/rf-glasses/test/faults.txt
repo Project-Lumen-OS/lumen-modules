@@ -18,7 +18,7 @@ with 3D nobody takes them before there is 3D
 -if (!busy && !want.equals(taken)) set(want);
 +if (!busy && !want.equals(taken) && (on || taken != null)) set(want);
 the event of 3D is not heard
--if (CoreProtocol.EV_STEREO.equals(name)) stereo = !CoreProtocol.STEREO_OFF.equals(value);
+-if (CoreProtocol.EV_STEREO.equals(name)) stereo = forGlasses(value);
 -        else if
 +if
 3D from before the module is not seen
@@ -26,9 +26,15 @@ the event of 3D is not heard
 a lost event of 3D is never made good
 -step % STEREO_STEPS == 0
 +step == 0
-no answer about 3D is taken for 3D
+no answer about 3D is taken for a film without it
 -if (now != null) stereo =
 +stereo =
+a film that is shown flat counts as 3D
+-!mode.endsWith("_2d")
++true
+the event of a film that is shown flat counts as 3D
+-stereo = forGlasses(value)
++stereo = !CoreProtocol.STEREO_OFF.equals(value)
 
 # what the user has chosen
 Swap eyes does nothing

@@ -53,7 +53,7 @@ public final class RfGlasses {
 
     /** An event of Core, on any thread. Nothing is asked here. */
     public void event(String name, String value) {
-        if (CoreProtocol.EV_STEREO.equals(name)) stereo = !CoreProtocol.STEREO_OFF.equals(value);
+        if (CoreProtocol.EV_STEREO.equals(name)) stereo = forGlasses(value);
         else if (CoreProtocol.EV_GLASSES.equals(name)) news = true;
     }
 
@@ -81,8 +81,11 @@ public final class RfGlasses {
     /** An event may have been lost, and there is none for the 3D that was there before the module. */
     private void askStereo() {
         String now = CorePort.s(core.call(STEREO), CoreProtocol.KEY_VALUE);
-        if (now != null) stereo = !CoreProtocol.STEREO_OFF.equals(now);
+        if (now != null) stereo = forGlasses(now);
     }
+
+    /** Each eye has a picture of its own. In the modes "3D to 2D", sbs_2d and tb_2d, the projector shows that of one eye to everybody, and a broadcast would only take its time from the remote. */
+    private static boolean forGlasses(String mode) { return mode != null && !CoreProtocol.STEREO_OFF.equals(mode) && !mode.endsWith("_2d"); }
 
     /** What Core does not take now, because Android sleeps or Core itself is just starting, goes there again with the next step. */
     private void set(Wish want) {
@@ -120,7 +123,7 @@ public final class RfGlasses {
         state = taken == null && CoreProtocol.GLASSES_FAILED.equals(now) ? CoreProtocol.GLASSES_OFF : now;
     }
 
-    /** So long both eyes stay shut at each change of the picture. */
+    /** So long an eye stays shut after its picture has begun and before the next one begins: at each change both are shut for twice as long. */
     private static int guardUs(String shutter) {
         return switch (shutter) {
             case "brighter" -> 500;
