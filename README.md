@@ -26,6 +26,7 @@ The last column is the oldest level of Lumen Core that has what the module asks 
 | [`netapi`](apps/modules/netapi) | Network control: the projector's control API on the local network | 5 |
 | [`picture-brightness`](apps/modules/picture-brightness) | Brightness meter: the light of the picture as a histogram in nits | 9 |
 | [`picture-hud`](apps/modules/picture-hud) | Picture HUD: one thin line with the signal, the average picture level and the light | 15 |
+| [`rf-glasses`](apps/modules/rf-glasses) | Bluetooth 3D glasses: 3D glasses with Bluetooth beside DLP-Link ones, told by the projector's own Bluetooth chip | 20 |
 | [`soundinfo`](apps/modules/soundinfo) | Sound info: format, channels and Atmos objects of a film that Kodi plays | 9 |
 | [`system-monitor`](apps/modules/system-monitor) | System monitor: a card over the picture with what the projector is short of, its processor, memory, temperature and network, and the apps that take the most | 19 |
 | [`vectorscope`](apps/modules/vectorscope) | Vectorscope: the colors of the picture as a scope | 9 |

@@ -1,0 +1,32 @@
+{
+  "category": "3d",
+  "icon": "3d",
+  "level": "optional",
+  "models": [
+    "g0171"
+  ],
+  "name": {
+    "en": "Bluetooth 3D glasses (beta)",
+    "ar": "نظارات 3D بالبلوتوث (beta)",
+    "be": "Bluetooth 3D-акуляры (beta)",
+    "de": "Bluetooth-3D-Brille (beta)",
+    "es": "Gafas 3D Bluetooth (beta)",
+    "fr": "Lunettes 3D Bluetooth (beta)",
+    "it": "Occhiali 3D Bluetooth (beta)",
+    "ja": "Bluetooth 3Dメガネ (beta)",
+    "kk": "Bluetooth 3D көзілдірігі (beta)",
+    "ko": "Bluetooth 3D 안경 (beta)",
+    "pl": "Okulary 3D Bluetooth (beta)",
+    "pt": "Óculos 3D Bluetooth (beta)",
+    "pt-rBR": "Óculos 3D Bluetooth (beta)",
+    "ru": "Bluetooth 3D-очки (beta)",
+    "tr": "Bluetooth 3D gözlük (beta)",
+    "uk": "Bluetooth 3D-окуляри (beta)",
+    "zh-rCN": "蓝牙3D眼镜 (beta)",
+    "zh-rTW": "藍牙3D眼鏡 (beta)"
+  },
+  "summary": {
+    "en": "Bluetooth 3D glasses (Full HD 3D Glasses) work beside DLP-Link ones, told by the projector's own Bluetooth chip. To introduce a pair, hold it within 50 cm of the projector while it broadcasts, and hold Mode (or the power key of the pair) for more than two seconds. When you switch this on or off, the remote is away for some seconds. New: nobody has watched a whole film with it yet.",
+    "ru": "Bluetooth 3D-очки (Full HD 3D Glasses) работают рядом с DLP-Link, сигнал им даёт Bluetooth самого проектора. Чтобы познакомить очки: поднесите их ближе 50 см, пока идёт вещание, и держите Mode (или кнопку питания очков) дольше двух секунд. При включении и выключении пульт пропадает на несколько секунд. Новинка: целый фильм с ней ещё никто не смотрел."
+  }
+}
