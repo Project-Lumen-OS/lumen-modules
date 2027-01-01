@@ -1,0 +1,24 @@
+{
+  "tagline": {
+    "en": "3D glasses with Bluetooth (Full HD 3D Glasses) beside DLP-Link ones, without a transmitter.",
+    "ru": "3D-очки с Bluetooth (Full HD 3D Glasses) рядом с DLP-Link, без отдельного передатчика."
+  },
+  "features": {
+    "en": [
+      "The projector's own Bluetooth chip tells the glasses when each eye is to open. Nothing has to be plugged in. It is a broadcast, so more than one pair should be able to listen, but only one was tried.",
+      "To introduce a pair, hold it within 50 cm of the projector while it broadcasts, and hold Mode or the power key of the pair for more than two seconds.",
+      "With 3D it broadcasts only while the projector shows 3D. Always also does it without 3D, for example to introduce a pair. The line under the row says what goes on.",
+      "Swap eyes is for wrong depth or a red tint, and may be needed anew each time 3D starts. It can also go on the quick menu and on a remote key. A shutter time from brighter to less ghosting and a fine timing are for ghosting that stays.",
+      "When you switch it on or off, Bluetooth starts anew and the remote is away for some seconds. On once installed: remove it, or choose Off, if you do not need it.",
+      "New: the shutters follow the projector. Not checked yet: a 3D picture and a whole film with the signal of the projector itself, many hours on end, Bluetooth sound at the same time, the remote during the broadcast, sleep and wake."
+    ],
+    "ru": [
+      "Когда открыть каждый глаз, очкам сообщает Bluetooth самого проектора. Ничего подключать не нужно. Это вещание, поэтому очков может быть несколько, но проверяли только с одними.",
+      "Чтобы познакомить очки, поднесите их ближе 50 см к проектору, пока идёт вещание, и держите Mode или кнопку питания очков дольше двух секунд.",
+      "«Вместе с 3D»: вещание идёт, только пока проектор показывает 3D. «Всегда»: и без 3D, например чтобы познакомить очки. Строка под настройкой говорит, что происходит.",
+      "«Поменять глаза» нужно, если глубина неправильная или картинка красноватая, иногда заново при каждом запуске 3D. Эту настройку можно вынести в быстрое меню и на кнопку пульта. Если двоение осталось, есть время затвора от «Ярче» до «Меньше двоения» и точная настройка.",
+      "При включении и выключении Bluetooth перезапускается, и пульт пропадает на несколько секунд. После установки модуль включён: если он не нужен, удалите его или выберите «Выкл».",
+      "Новинка: затворы следуют за проектором. Ещё не проверено: 3D-картинка и целый фильм с сигналом от самого проектора, работа много часов подряд, звук по Bluetooth в это же время, пульт во время вещания, сон и пробуждение."
+    ]
+  }
+}

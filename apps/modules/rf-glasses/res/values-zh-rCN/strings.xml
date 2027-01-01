@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="rfg_title">蓝牙3D眼镜</string>
+    <string name="rfg_about">支持蓝牙的Full HD 3D眼镜，可与DLP-Link眼镜同时使用。配对方法：在发送信号时将眼镜放在50厘米以内，按住Mode键或眼镜的电源键两秒以上。开启或关闭时，遥控器会有几秒钟不可用。</string>
+    <string name="rfg_off">关闭</string>
+    <string name="rfg_with_3d">随3D开启</string>
+    <string name="rfg_always">始终</string>
+    <string name="rfg_swap">交换左右眼</string>
+    <string name="rfg_swap_about">如果立体感不对或画面偏红，说明两只眼睛看到的画面反了。每次3D开始时都可能需要重新设置。</string>
+    <string name="rfg_shutter">快门时间</string>
+    <string name="rfg_shutter_about">两幅画面之间双眼同时关闭的时间。越长画面越暗，重影越少。</string>
+    <string name="rfg_brighter">更亮</string>
+    <string name="rfg_normal">标准</string>
+    <string name="rfg_less_ghosting">减少重影</string>
+    <string name="rfg_timing">精细时序（微秒）</string>
+    <string name="rfg_timing_about">调整镜片打开的时刻。请先尝试“交换左右眼”，仅在仍有重影时才更改此项。</string>
+    <string name="rfg_remote">蓝牙正在重新启动，遥控器几秒后恢复</string>
+    <string name="rfg_s_starting">正在启动</string>
+    <string name="rfg_s_waiting">等待3D</string>
+    <string name="rfg_s_on">正在向眼镜发送信号</string>
+    <string name="rfg_s_firmware">蓝牙芯片的固件不同，无法使用此功能。未做任何更改</string>
+    <string name="rfg_s_restart">请重新启动投影仪，之后即可恢复</string>
+    <string name="rfg_s_bluetooth">蓝牙已关闭或未能启动。蓝牙开启后会自动继续</string>
+    <string name="rfg_s_failed">无法启动。请关闭后重新开启</string>
+    <string name="rfg_s_busy">其他扩展正在使用眼镜</string>
+    <string name="rfg_none">此投影仪不支持</string>
+</resources>

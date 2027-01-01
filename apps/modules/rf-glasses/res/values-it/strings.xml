@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="rfg_title">Occhiali 3D Bluetooth</string>
+    <string name="rfg_about">Occhiali Full HD 3D con Bluetooth, oltre a quelli DLP-Link. Per associare un paio: tenetelo a meno di 50 cm durante la trasmissione e tenete premuto Mode o il suo tasto di accensione per più di due secondi. Quando si attiva o si disattiva, il telecomando non risponde per qualche secondo.</string>
+    <string name="rfg_off">No</string>
+    <string name="rfg_with_3d">Con il 3D</string>
+    <string name="rfg_always">Sempre</string>
+    <string name="rfg_swap">Scambia gli occhi</string>
+    <string name="rfg_swap_about">Se la profondità sembra sbagliata o l’immagine è rossastra, ogni occhio riceve l’immagine dell’altro. Può servire di nuovo a ogni avvio del 3D.</string>
+    <string name="rfg_shutter">Tempo di otturazione</string>
+    <string name="rfg_shutter_about">Per quanto tempo i due occhi restano chiusi tra due immagini. Più lungo: più scuro, con meno immagini doppie.</string>
+    <string name="rfg_brighter">Più luminoso</string>
+    <string name="rfg_normal">Normale</string>
+    <string name="rfg_less_ghosting">Meno immagini doppie</string>
+    <string name="rfg_timing">Regolazione fine, µs</string>
+    <string name="rfg_timing_about">Sposta il momento in cui si aprono gli occhi. Provate prima «Scambia gli occhi» e cambiate questo solo se restano immagini doppie.</string>
+    <string name="rfg_remote">Il Bluetooth si riavvia, il telecomando torna tra qualche secondo</string>
+    <string name="rfg_s_starting">Avvio in corso</string>
+    <string name="rfg_s_waiting">In attesa del 3D</string>
+    <string name="rfg_s_on">Trasmissione agli occhiali</string>
+    <string name="rfg_s_firmware">Il chip Bluetooth ha un altro firmware e con quello non funziona. Nulla è stato modificato</string>
+    <string name="rfg_s_restart">Riavviate il proiettore e funzionerà di nuovo</string>
+    <string name="rfg_s_bluetooth">Il Bluetooth è spento o non si è avviato. Riprende da solo quando il Bluetooth è attivo</string>
+    <string name="rfg_s_failed">Avvio non riuscito. Disattivate e riattivate</string>
+    <string name="rfg_s_busy">Un altro modulo usa gli occhiali</string>
+    <string name="rfg_none">Questo proiettore non può farlo</string>
+</resources>

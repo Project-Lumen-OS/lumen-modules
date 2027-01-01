@@ -1,0 +1,18 @@
+# Bluetooth 3D glasses (apps/modules/rf-glasses): its rows on the Picture page (grammar: apps/core/lumen-module-api ModuleRows). The first one is the switch: with 3D the glasses are told
+# while the projector shows 3D, always also without it, which is what a pair needs to be introduced. The module runs on both. The other three are read while it runs. The eyes may begin on the
+# wrong side at each start of 3D, so that row may go on the quick menu and on a key of the remote as well.
+row	picture	rf_glasses	choice	rfg_title	off=rfg_off	with_3d=rfg_with_3d	always=rfg_always
+summary	rf_glasses	rfg_about
+default	rf_glasses	with_3d
+pin	rf_glasses	quick	keys
+run	rf_glasses
+row	picture	rf_glasses_swap	toggle	rfg_swap
+summary	rf_glasses_swap	rfg_swap_about
+default	rf_glasses_swap	off
+pin	rf_glasses_swap	quick	keys
+row	picture	rf_glasses_shutter	choice	rfg_shutter	brighter=rfg_brighter	normal=rfg_normal	less_ghosting=rfg_less_ghosting
+summary	rf_glasses_shutter	rfg_shutter_about
+default	rf_glasses_shutter	normal
+row	picture	rf_glasses_timing	slider	rfg_timing	-2000	2000	500
+summary	rf_glasses_timing	rfg_timing_about
+default	rf_glasses_timing	0

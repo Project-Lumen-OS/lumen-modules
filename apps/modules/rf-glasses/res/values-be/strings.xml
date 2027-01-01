@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="rfg_title">Bluetooth 3D-акуляры</string>
+    <string name="rfg_about">Акуляры Full HD 3D з Bluetooth, разам з DLP-Link. Каб пазнаёміць акуляры: паднясіце іх бліжэй за 50 см, пакуль ідзе вяшчанне, і трымайце Mode або кнопку сілкавання даўжэй за дзве секунды. Пры ўключэнні і выключэнні пульт знікае на некалькі секунд.</string>
+    <string name="rfg_off">Выкл.</string>
+    <string name="rfg_with_3d">Разам з 3D</string>
+    <string name="rfg_always">Заўсёды</string>
+    <string name="rfg_swap">Памяняць вочы</string>
+    <string name="rfg_swap_about">Калі глыбіня няправільная або малюнак чырванаваты, кожнае вока бачыць малюнак другога. Можа спатрэбіцца зноў пры кожным запуску 3D.</string>
+    <string name="rfg_shutter">Час затвора</string>
+    <string name="rfg_shutter_about">Колькі абодва вокі закрытыя паміж кадрамі. Даўжэй: цямней, але менш дваення.</string>
+    <string name="rfg_brighter">Ярчэй</string>
+    <string name="rfg_normal">Звычайна</string>
+    <string name="rfg_less_ghosting">Менш дваення</string>
+    <string name="rfg_timing">Дакладная наладка, мкс</string>
+    <string name="rfg_timing_about">Зрушвае момант адкрыцця вачэй. Спачатку паспрабуйце «Памяняць вочы», а гэта змяняйце, толькі калі дваенне засталося.</string>
+    <string name="rfg_remote">Bluetooth перазапускаецца, пульт вернецца праз некалькі секунд</string>
+    <string name="rfg_s_starting">Запускаецца</string>
+    <string name="rfg_s_waiting">Чакае 3D</string>
+    <string name="rfg_s_on">Ідзе вяшчанне для акуляраў</string>
+    <string name="rfg_s_firmware">У Bluetooth-чыпа іншая прашыўка, з ёй гэта не працуе. Нічога не зменена</string>
+    <string name="rfg_s_restart">Перазагрузіце праектар, і ўсё запрацуе</string>
+    <string name="rfg_s_bluetooth">Bluetooth выключаны або не запусціўся. Працягне сам, калі ён уключыцца</string>
+    <string name="rfg_s_failed">Не ўдалося запусціць. Выключыце і ўключыце зноў</string>
+    <string name="rfg_s_busy">Акулярамі кіруе іншае дапаўненне</string>
+    <string name="rfg_none">Гэты праектар так не ўмее</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="rfg_title">Okulary 3D Bluetooth</string>
+    <string name="rfg_about">Okulary Full HD 3D z Bluetooth, obok okularów DLP-Link. Aby sparować okulary: trzymaj je bliżej niż 50 cm podczas nadawania i przytrzymaj Mode lub ich przycisk zasilania dłużej niż dwie sekundy. Przy włączaniu i wyłączaniu pilot nie działa przez kilka sekund.</string>
+    <string name="rfg_off">Wył.</string>
+    <string name="rfg_with_3d">Z 3D</string>
+    <string name="rfg_always">Zawsze</string>
+    <string name="rfg_swap">Zamień oczy</string>
+    <string name="rfg_swap_about">Jeśli głębia wygląda źle lub obraz jest czerwonawy, każde oko dostaje obraz drugiego. Może to być potrzebne przy każdym uruchomieniu 3D.</string>
+    <string name="rfg_shutter">Czas migawki</string>
+    <string name="rfg_shutter_about">Jak długo oba oczy są zasłonięte między dwoma obrazami. Dłużej: ciemniej, ale mniej podwójnego obrazu.</string>
+    <string name="rfg_brighter">Jaśniej</string>
+    <string name="rfg_normal">Normalnie</string>
+    <string name="rfg_less_ghosting">Mniej podwójnego obrazu</string>
+    <string name="rfg_timing">Dokładna regulacja, µs</string>
+    <string name="rfg_timing_about">Przesuwa moment otwarcia oczu. Najpierw wypróbuj „Zamień oczy”, a to zmieniaj tylko, gdy podwójny obraz pozostaje.</string>
+    <string name="rfg_remote">Bluetooth uruchamia się ponownie, pilot wróci za kilka sekund</string>
+    <string name="rfg_s_starting">Uruchamianie</string>
+    <string name="rfg_s_waiting">Czeka na 3D</string>
+    <string name="rfg_s_on">Nadaje do okularów</string>
+    <string name="rfg_s_firmware">Układ Bluetooth ma inne oprogramowanie i z nim to nie działa. Nic nie zmieniono</string>
+    <string name="rfg_s_restart">Uruchom projektor ponownie, a znów zadziała</string>
+    <string name="rfg_s_bluetooth">Bluetooth jest wyłączony lub się nie uruchomił. Ruszy samo, gdy Bluetooth będzie włączony</string>
+    <string name="rfg_s_failed">Nie udało się uruchomić. Wyłącz i włącz ponownie</string>
+    <string name="rfg_s_busy">Okularami steruje inny moduł</string>
+    <string name="rfg_none">Ten projektor tego nie potrafi</string>
+</resources>

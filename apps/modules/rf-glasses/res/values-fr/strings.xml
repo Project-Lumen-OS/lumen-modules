@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="rfg_title">Lunettes 3D Bluetooth</string>
+    <string name="rfg_about">Lunettes Full HD 3D avec Bluetooth, en plus des DLP-Link. Pour associer une paire : tenez-la à moins de 50 cm pendant l’émission et maintenez Mode ou son bouton marche/arrêt plus de deux secondes. Quand vous activez ou désactivez cette option, la télécommande ne répond plus pendant quelques secondes.</string>
+    <string name="rfg_off">Désactivé</string>
+    <string name="rfg_with_3d">Avec la 3D</string>
+    <string name="rfg_always">Toujours</string>
+    <string name="rfg_swap">Inverser les yeux</string>
+    <string name="rfg_swap_about">Si la profondeur semble fausse ou l’image rougeâtre, chaque œil reçoit l’image de l’autre. Cela peut être à refaire à chaque démarrage de la 3D.</string>
+    <string name="rfg_shutter">Temps d’obturation</string>
+    <string name="rfg_shutter_about">Durée pendant laquelle les deux yeux restent fermés entre deux images. Plus long : plus sombre, avec moins d’images fantômes.</string>
+    <string name="rfg_brighter">Plus lumineux</string>
+    <string name="rfg_normal">Normal</string>
+    <string name="rfg_less_ghosting">Moins d’images fantômes</string>
+    <string name="rfg_timing">Réglage fin, µs</string>
+    <string name="rfg_timing_about">Décale le moment où les yeux s’ouvrent. Essayez d’abord « Inverser les yeux », et ne changez ceci que si des images fantômes restent.</string>
+    <string name="rfg_remote">Le Bluetooth redémarre, la télécommande revient dans quelques secondes</string>
+    <string name="rfg_s_starting">Démarrage</string>
+    <string name="rfg_s_waiting">En attente de la 3D</string>
+    <string name="rfg_s_on">Émission vers les lunettes</string>
+    <string name="rfg_s_firmware">La puce Bluetooth a un autre firmware, cela ne fonctionne pas avec lui. Rien n’a été modifié</string>
+    <string name="rfg_s_restart">Redémarrez le projecteur, et cela fonctionnera de nouveau</string>
+    <string name="rfg_s_bluetooth">Le Bluetooth est désactivé ou n’a pas démarré. La suite se fera toute seule quand il sera activé</string>
+    <string name="rfg_s_failed">Démarrage impossible. Désactivez puis réactivez</string>
+    <string name="rfg_s_busy">Un autre module utilise les lunettes</string>
+    <string name="rfg_none">Ce projecteur ne peut pas le faire</string>
+</resources>

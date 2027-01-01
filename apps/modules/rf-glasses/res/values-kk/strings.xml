@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="rfg_title">Bluetooth 3D көзілдірігі</string>
+    <string name="rfg_about">DLP-Link көзілдірігімен қатар Bluetooth бар Full HD 3D көзілдірігі. Көзілдірікті таныстыру үшін: сигнал таралып тұрғанда оны 50 см-ден жақын ұстап, Mode немесе қуат түймесін екі секундтан ұзақ басып тұрыңыз. Қосқанда және өшіргенде пульт бірнеше секунд жұмыс істемейді.</string>
+    <string name="rfg_off">Өшірулі</string>
+    <string name="rfg_with_3d">3D-мен бірге</string>
+    <string name="rfg_always">Әрқашан</string>
+    <string name="rfg_swap">Көздерді ауыстыру</string>
+    <string name="rfg_swap_about">Тереңдік дұрыс болмаса немесе сурет қызғылт болса, әр көз екіншісінің суретін көріп тұр. 3D қосылған сайын қайта керек болуы мүмкін.</string>
+    <string name="rfg_shutter">Жапқыш уақыты</string>
+    <string name="rfg_shutter_about">Екі сурет арасында екі көз де қанша уақыт жабық тұрады. Ұзағырақ: күңгірттеу, бірақ қосарлану азырақ.</string>
+    <string name="rfg_brighter">Жарығырақ</string>
+    <string name="rfg_normal">Қалыпты</string>
+    <string name="rfg_less_ghosting">Қосарлану азырақ</string>
+    <string name="rfg_timing">Дәл баптау, мкс</string>
+    <string name="rfg_timing_about">Көздердің ашылу сәтін жылжытады. Алдымен «Көздерді ауыстыру» әрекетін байқап көріңіз, мұны қосарлану қалса ғана өзгертіңіз.</string>
+    <string name="rfg_remote">Bluetooth қайта іске қосылып жатыр, пульт бірнеше секундтан кейін оралады</string>
+    <string name="rfg_s_starting">Іске қосылуда</string>
+    <string name="rfg_s_waiting">3D күтілуде</string>
+    <string name="rfg_s_on">Көзілдірікке сигнал таралып жатыр</string>
+    <string name="rfg_s_firmware">Bluetooth чипінде басқа микробағдарлама бар, онымен жұмыс істемейді. Ештеңе өзгертілген жоқ</string>
+    <string name="rfg_s_restart">Проекторды қайта іске қосыңыз, содан кейін қайта жұмыс істейді</string>
+    <string name="rfg_s_bluetooth">Bluetooth өшірулі немесе іске қосылмады. Ол қосылғанда өзі жалғастырады</string>
+    <string name="rfg_s_failed">Іске қосылмады. Өшіріп, қайта қосыңыз</string>
+    <string name="rfg_s_busy">Көзілдірікті басқа қосымша басқарып тұр</string>
+    <string name="rfg_none">Бұл проектор мұны істей алмайды</string>
+</resources>
