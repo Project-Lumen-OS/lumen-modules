@@ -1,0 +1,137 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# What is broken on purpose, to ask whether the tests of this module see it: ./gradlew :rf-glasses:mutants (docs/TESTING.md).
+#   == FILE        the faults below are in this file of the module, or of this repository
+#   some words     what is wrong now
+#   -TEXT          the text that goes. It stands in the file once, and may begin and end in the middle of a line
+#   +TEXT          what comes in its place, nothing without such a line
+
+== src/org/lumen/module/rfglasses/RfGlasses.java
+
+# when the glasses are told
+with 3D they are told all the time
+-"always".equals(mode) || stereo
++true
+always waits for 3D
+-"always".equals(mode) || stereo
++stereo
+with 3D nobody takes them before there is 3D
+-if (!busy && !want.equals(taken)) set(want);
++if (!busy && !want.equals(taken) && (on || taken != null)) set(want);
+the event of 3D is not heard
+-if (CoreProtocol.EV_STEREO.equals(name)) stereo = !CoreProtocol.STEREO_OFF.equals(value);
+-        else if
++if
+3D from before the module is not seen
+-if (step % STEREO_STEPS == 0) askStereo();
+a lost event of 3D is never made good
+-step % STEREO_STEPS == 0
++step == 0
+no answer about 3D is taken for 3D
+-if (now != null) stereo =
++stereo =
+
+# what the user has chosen
+Swap eyes does nothing
+-ModuleRows.ON.equals(swap)
++false
+the fine timing does nothing
+-Integer.parseInt(trim)
++0
+Brighter is the same as Normal
+-case "brighter" -> 500;
+Less ghosting is the same as Normal
+-case "less_ghosting" -> 2_000;
+Normal is as dark as Less ghosting
+-default -> 1_200;
++default -> 2_000;
+
+# what goes to Core
+it is sent again and again
+-!want.equals(taken)
++true
+a refusal is taken for a yes
+-if (CorePort.done(r)) {
++if (CorePort.ok(r)) {
+another module is asked about every second
+-            busy = true;
+the glasses of another module are never asked for again
+-busy = false;
+no glasses in Core are asked for without end
+-none = true;
+it asks although the row is off
+-if (ModuleRows.OFF.equals(mode)) return;
+a Core that is starting is taken for a choice
+-if (mode == null || swap == null || shutter == null || trim == null) return;
++if (mode == null) mode = "with_3d";
++        if (swap == null) swap = "off";
++        if (shutter == null) shutter = "normal";
++        if (trim == null) trim = "0";
+Core is asked each second what the glasses have
+-if (news || step % LOOK_STEPS == 0) look();
++look();
+Core is asked only after an event
+-if (news || step % LOOK_STEPS == 0) look();
++if (news) look();
+a Core that has started anew is not noticed
+-!(CorePort.b(r, CoreProtocol.KEY_HELD) && taken.value().equals(CorePort.s(r, CoreProtocol.KEY_VALUE)))
++false
+a dark moment ends the broadcast for good
+-CorePort.b(r, CoreProtocol.KEY_HELD) && taken.value().equals(CorePort.s(r, CoreProtocol.KEY_VALUE))
++CorePort.b(r, CoreProtocol.KEY_HELD)
+
+# what the user hears
+the line stays behind
+-else if (CoreProtocol.EV_GLASSES.equals(name)) news = true;
+the line is not said
+-note.say(line == null ? null : text.apply(line));
+the line stays after the end
+-note.end();
+the line has the name of the text
+-text.apply(line)
++line
+the remote goes away without a word
+-notice.accept("rfg_remote");
++{ }
+each start of the chip is told as one of Bluetooth
+-if (CoreProtocol.GLASSES_OFF.equals(state) && CoreProtocol.GLASSES_STARTING.equals(now))
++if (!CoreProtocol.GLASSES_STARTING.equals(state) && CoreProtocol.GLASSES_STARTING.equals(now))
+a new try after a failure takes the remote away without a word
+-state = taken == null && CoreProtocol.GLASSES_FAILED.equals(now) ? CoreProtocol.GLASSES_OFF : now;
++state = now;
+another firmware has no text of its own
+-case CoreProtocol.GLASSES_OTHER_FIRMWARE -> "rfg_s_firmware";
+a restart is not asked for
+-CoreProtocol.GLASSES_RESTART.equals(why) ? "rfg_s_restart" :
+Bluetooth that is off is called a failure
+-CoreProtocol.GLASSES_BLUETOOTH.equals(why) ? "rfg_s_bluetooth" :
+a start looks like waiting for 3D
+-case CoreProtocol.GLASSES_STARTING -> "rfg_s_starting";
++case CoreProtocol.GLASSES_STARTING -> "rfg_s_waiting";
+another module is not named
+-line = "rfg_s_busy";
+a projector without the glasses says nothing
+-line = "rfg_none";
+
+== src/org/lumen/module/rfglasses/RfGlassesService.java
+the line stays after the service
+-onEnd(glasses::end);
+
+== assets/lumen_module/rows.tsv
+off at first
+-default	rf_glasses	with_3d
++default	rf_glasses	off
+never runs
+-run	rf_glasses
+the fine timing begins at its end
+-default	rf_glasses_timing	0
+Swap eyes is not for a key of the remote
+-pin	rf_glasses_swap	quick	keys
++pin	rf_glasses_swap	quick
+
+== assets/lumen_module/places.tsv
+Swap eyes at the end of the page
+-beside	rf_glasses_swap	picture.3d
+
+== res/values-ru/strings.xml
+a line without Russian
+-    <string name="rfg_s_restart">Перезагрузите проектор, и всё заработает</string>
