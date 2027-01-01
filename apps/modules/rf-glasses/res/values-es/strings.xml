@@ -7,14 +7,14 @@
     <string name="rfg_with_3d">Con 3D</string>
     <string name="rfg_always">Siempre</string>
     <string name="rfg_swap">Intercambiar ojos</string>
-    <string name="rfg_swap_about">Si la profundidad se ve mal, cada ojo recibe la imagen del otro. Pruébelo con el 3D ya activado.</string>
+    <string name="rfg_swap_about">Si la profundidad se ve mal o la imagen se ve rojiza, cada ojo recibe la imagen del otro. Puede hacer falta de nuevo cada vez que empieza el 3D.</string>
     <string name="rfg_shutter">Tiempo de obturación</string>
     <string name="rfg_shutter_about">Cuánto tiempo están cerrados los dos ojos entre dos imágenes. Más largo: más oscuro, con menos imagen doble.</string>
     <string name="rfg_brighter">Más brillo</string>
     <string name="rfg_normal">Normal</string>
     <string name="rfg_less_ghosting">Menos imagen doble</string>
     <string name="rfg_timing">Ajuste fino, µs</string>
-    <string name="rfg_timing_about">Mueve el momento en que se abren los ojos. Cámbielo solo si ve imagen doble o un tono rojizo.</string>
+    <string name="rfg_timing_about">Mueve el momento en que se abren los ojos. Pruebe primero «Intercambiar ojos» y cambie esto solo si sigue viendo imagen doble.</string>
     <string name="rfg_remote">Bluetooth se reinicia, el mando vuelve en unos segundos</string>
     <string name="rfg_s_starting">Iniciando</string>
     <string name="rfg_s_waiting">Esperando 3D</string>

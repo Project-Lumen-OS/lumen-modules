@@ -7,14 +7,14 @@
     <string name="rfg_with_3d">3D-мен бірге</string>
     <string name="rfg_always">Әрқашан</string>
     <string name="rfg_swap">Көздерді ауыстыру</string>
-    <string name="rfg_swap_about">Тереңдік дұрыс болмаса, әр көз екіншісінің суретін көріп тұр. 3D қосылғаннан кейін байқап көріңіз.</string>
+    <string name="rfg_swap_about">Тереңдік дұрыс болмаса немесе сурет қызғылт болса, әр көз екіншісінің суретін көріп тұр. 3D қосылған сайын қайта керек болуы мүмкін.</string>
     <string name="rfg_shutter">Жапқыш уақыты</string>
     <string name="rfg_shutter_about">Екі сурет арасында екі көз де қанша уақыт жабық тұрады. Ұзағырақ: күңгірттеу, бірақ қосарлану азырақ.</string>
     <string name="rfg_brighter">Жарығырақ</string>
     <string name="rfg_normal">Қалыпты</string>
     <string name="rfg_less_ghosting">Қосарлану азырақ</string>
     <string name="rfg_timing">Дәл баптау, мкс</string>
-    <string name="rfg_timing_about">Көздердің ашылу сәтін жылжытады. Қосарлануды немесе қызыл реңкті көрсеңіз ғана өзгертіңіз.</string>
+    <string name="rfg_timing_about">Көздердің ашылу сәтін жылжытады. Алдымен «Көздерді ауыстыру» әрекетін байқап көріңіз, мұны қосарлану қалса ғана өзгертіңіз.</string>
     <string name="rfg_remote">Bluetooth қайта іске қосылып жатыр, пульт бірнеше секундтан кейін оралады</string>
     <string name="rfg_s_starting">Іске қосылуда</string>
     <string name="rfg_s_waiting">3D күтілуде</string>

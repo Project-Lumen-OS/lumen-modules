@@ -7,14 +7,14 @@
     <string name="rfg_with_3d">مع 3D</string>
     <string name="rfg_always">دائمًا</string>
     <string name="rfg_swap">تبديل العينين</string>
-    <string name="rfg_swap_about">إذا بدا العمق خاطئًا فكل عين ترى صورة الأخرى. جرّب ذلك بعد بدء 3D.</string>
+    <string name="rfg_swap_about">إذا بدا العمق خاطئًا أو مالت الصورة إلى الأحمر فكل عين ترى صورة الأخرى. قد تحتاج إليه من جديد في كل مرة يبدأ فيها 3D.</string>
     <string name="rfg_shutter">زمن الغالق</string>
     <string name="rfg_shutter_about">مدة بقاء العينين مغلقتين بين صورتين. أطول: صورة أعتم وازدواج أقل.</string>
     <string name="rfg_brighter">أكثر سطوعًا</string>
     <string name="rfg_normal">عادي</string>
     <string name="rfg_less_ghosting">ازدواج أقل</string>
     <string name="rfg_timing">ضبط دقيق، ميكروثانية</string>
-    <string name="rfg_timing_about">يغيّر لحظة فتح العينين. غيّره فقط إذا رأيت ازدواجًا أو مسحة حمراء.</string>
+    <string name="rfg_timing_about">يغيّر لحظة فتح العينين. جرّب «تبديل العينين» أولًا، ولا تغيّر هذا إلا إذا بقي الازدواج.</string>
     <string name="rfg_remote">يُعاد تشغيل البلوتوث، وسيعود جهاز التحكم بعد بضع ثوانٍ</string>
     <string name="rfg_s_starting">جارٍ البدء</string>
     <string name="rfg_s_waiting">في انتظار 3D</string>

@@ -5,20 +5,20 @@
   },
   "features": {
     "en": [
-      "The projector's own Bluetooth chip tells the glasses when each eye is to open. Nothing has to be plugged in, and more than one pair can listen.",
+      "The projector's own Bluetooth chip tells the glasses when each eye is to open. Nothing has to be plugged in. It is a broadcast, so more than one pair should be able to listen, but only one was tried.",
       "To introduce a pair, hold it within 50 cm of the projector while it broadcasts, and hold Mode or the power key of the pair for more than two seconds.",
       "With 3D it broadcasts only while the projector shows 3D. Always also does it without 3D, for example to introduce a pair. The line under the row says what goes on.",
-      "Swap eyes, a shutter time from brighter to less ghosting, and a fine timing. Swap eyes can also go on the quick menu and on a remote key.",
+      "Swap eyes is for wrong depth or a red tint, and may be needed anew each time 3D starts. It can also go on the quick menu and on a remote key. A shutter time from brighter to less ghosting and a fine timing are for ghosting that stays.",
       "When you switch it on or off, Bluetooth starts anew and the remote is away for some seconds. On once installed: remove it, or choose Off, if you do not need it.",
-      "New, and not tried yet: a whole 3D film, Bluetooth sound at the same time, the remote during the broadcast, sleep and wake."
+      "New: the shutters follow the projector. Not checked yet: a 3D picture and a whole film with the signal of the projector itself, many hours on end, Bluetooth sound at the same time, the remote during the broadcast, sleep and wake."
     ],
     "ru": [
-      "Когда открыть каждый глаз, очкам сообщает Bluetooth самого проектора. Ничего подключать не нужно, и очков может быть несколько.",
+      "Когда открыть каждый глаз, очкам сообщает Bluetooth самого проектора. Ничего подключать не нужно. Это вещание, поэтому очков может быть несколько, но проверяли только с одними.",
       "Чтобы познакомить очки, поднесите их ближе 50 см к проектору, пока идёт вещание, и держите Mode или кнопку питания очков дольше двух секунд.",
       "«Вместе с 3D»: вещание идёт, только пока проектор показывает 3D. «Всегда»: и без 3D, например чтобы познакомить очки. Строка под настройкой говорит, что происходит.",
-      "Можно поменять глаза, выбрать время затвора от «Ярче» до «Меньше двоения» и точно настроить момент. Смену глаз можно вынести в быстрое меню и на кнопку пульта.",
+      "«Поменять глаза» нужно, если глубина неправильная или картинка красноватая, иногда заново при каждом запуске 3D. Эту настройку можно вынести в быстрое меню и на кнопку пульта. Если двоение осталось, есть время затвора от «Ярче» до «Меньше двоения» и точная настройка.",
       "При включении и выключении Bluetooth перезапускается, и пульт пропадает на несколько секунд. После установки модуль включён: если он не нужен, удалите его или выберите «Выкл».",
-      "Новинка, ещё не проверено: целый 3D-фильм, звук по Bluetooth в это же время, пульт во время вещания, сон и пробуждение."
+      "Новинка: затворы следуют за проектором. Ещё не проверено: 3D-картинка и целый фильм с сигналом от самого проектора, работа много часов подряд, звук по Bluetooth в это же время, пульт во время вещания, сон и пробуждение."
     ]
   }
 }

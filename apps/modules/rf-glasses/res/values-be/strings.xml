@@ -7,14 +7,14 @@
     <string name="rfg_with_3d">Разам з 3D</string>
     <string name="rfg_always">Заўсёды</string>
     <string name="rfg_swap">Памяняць вочы</string>
-    <string name="rfg_swap_about">Калі глыбіня няправільная, кожнае вока бачыць малюнак другога. Паспрабуйце, калі 3D ужо ўключана.</string>
+    <string name="rfg_swap_about">Калі глыбіня няправільная або малюнак чырванаваты, кожнае вока бачыць малюнак другога. Можа спатрэбіцца зноў пры кожным запуску 3D.</string>
     <string name="rfg_shutter">Час затвора</string>
     <string name="rfg_shutter_about">Колькі абодва вокі закрытыя паміж кадрамі. Даўжэй: цямней, але менш дваення.</string>
     <string name="rfg_brighter">Ярчэй</string>
     <string name="rfg_normal">Звычайна</string>
     <string name="rfg_less_ghosting">Менш дваення</string>
     <string name="rfg_timing">Дакладная наладка, мкс</string>
-    <string name="rfg_timing_about">Зрушвае момант адкрыцця вачэй. Змяняйце, толькі калі бачыце дваенне або чырвонае адценне.</string>
+    <string name="rfg_timing_about">Зрушвае момант адкрыцця вачэй. Спачатку паспрабуйце «Памяняць вочы», а гэта змяняйце, толькі калі дваенне засталося.</string>
     <string name="rfg_remote">Bluetooth перазапускаецца, пульт вернецца праз некалькі секунд</string>
     <string name="rfg_s_starting">Запускаецца</string>
     <string name="rfg_s_waiting">Чакае 3D</string>

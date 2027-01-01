@@ -8,14 +8,14 @@
     <string name="rfg_with_3d">With 3D</string>
     <string name="rfg_always">Always</string>
     <string name="rfg_swap">Swap eyes</string>
-    <string name="rfg_swap_about">If the depth looks wrong, each eye gets the picture of the other one. Try it after 3D has started.</string>
+    <string name="rfg_swap_about">If the depth looks wrong or the picture is reddish, each eye gets the picture of the other one. It may be needed anew each time 3D starts.</string>
     <string name="rfg_shutter">Shutter time</string>
     <string name="rfg_shutter_about">How long both eyes stay shut between two pictures. Longer: darker, with less ghosting.</string>
     <string name="rfg_brighter">Brighter</string>
     <string name="rfg_normal">Normal</string>
     <string name="rfg_less_ghosting">Less ghosting</string>
     <string name="rfg_timing">Fine timing, µs</string>
-    <string name="rfg_timing_about">Moves the moment at which the eyes open. Change it only if you see ghosting or a red tint.</string>
+    <string name="rfg_timing_about">Moves the moment at which the eyes open. Try Swap eyes first, and change this only if you still see ghosting.</string>
     <string name="rfg_remote">Bluetooth starts anew, the remote is back in some seconds</string>
     <string name="rfg_s_starting">Starting</string>
     <string name="rfg_s_waiting">Waiting for 3D</string>

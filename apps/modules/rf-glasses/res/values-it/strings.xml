@@ -7,14 +7,14 @@
     <string name="rfg_with_3d">Con il 3D</string>
     <string name="rfg_always">Sempre</string>
     <string name="rfg_swap">Scambia gli occhi</string>
-    <string name="rfg_swap_about">Se la profondità sembra sbagliata, ogni occhio riceve l’immagine dell’altro. Provate con il 3D già attivo.</string>
+    <string name="rfg_swap_about">Se la profondità sembra sbagliata o l’immagine è rossastra, ogni occhio riceve l’immagine dell’altro. Può servire di nuovo a ogni avvio del 3D.</string>
     <string name="rfg_shutter">Tempo di otturazione</string>
     <string name="rfg_shutter_about">Per quanto tempo i due occhi restano chiusi tra due immagini. Più lungo: più scuro, con meno immagini doppie.</string>
     <string name="rfg_brighter">Più luminoso</string>
     <string name="rfg_normal">Normale</string>
     <string name="rfg_less_ghosting">Meno immagini doppie</string>
     <string name="rfg_timing">Regolazione fine, µs</string>
-    <string name="rfg_timing_about">Sposta il momento in cui si aprono gli occhi. Cambiatela solo se vedete immagini doppie o una tinta rossa.</string>
+    <string name="rfg_timing_about">Sposta il momento in cui si aprono gli occhi. Provate prima «Scambia gli occhi» e cambiate questo solo se restano immagini doppie.</string>
     <string name="rfg_remote">Il Bluetooth si riavvia, il telecomando torna tra qualche secondo</string>
     <string name="rfg_s_starting">Avvio in corso</string>
     <string name="rfg_s_waiting">In attesa del 3D</string>

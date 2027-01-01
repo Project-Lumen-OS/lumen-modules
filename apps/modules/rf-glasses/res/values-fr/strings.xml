@@ -7,14 +7,14 @@
     <string name="rfg_with_3d">Avec la 3D</string>
     <string name="rfg_always">Toujours</string>
     <string name="rfg_swap">Inverser les yeux</string>
-    <string name="rfg_swap_about">Si la profondeur semble fausse, chaque œil reçoit l’image de l’autre. Essayez une fois la 3D activée.</string>
+    <string name="rfg_swap_about">Si la profondeur semble fausse ou l’image rougeâtre, chaque œil reçoit l’image de l’autre. Cela peut être à refaire à chaque démarrage de la 3D.</string>
     <string name="rfg_shutter">Temps d’obturation</string>
     <string name="rfg_shutter_about">Durée pendant laquelle les deux yeux restent fermés entre deux images. Plus long : plus sombre, avec moins d’images fantômes.</string>
     <string name="rfg_brighter">Plus lumineux</string>
     <string name="rfg_normal">Normal</string>
     <string name="rfg_less_ghosting">Moins d’images fantômes</string>
     <string name="rfg_timing">Réglage fin, µs</string>
-    <string name="rfg_timing_about">Décale le moment où les yeux s’ouvrent. À changer seulement si vous voyez des images fantômes ou une teinte rouge.</string>
+    <string name="rfg_timing_about">Décale le moment où les yeux s’ouvrent. Essayez d’abord « Inverser les yeux », et ne changez ceci que si des images fantômes restent.</string>
     <string name="rfg_remote">Le Bluetooth redémarre, la télécommande revient dans quelques secondes</string>
     <string name="rfg_s_starting">Démarrage</string>
     <string name="rfg_s_waiting">En attente de la 3D</string>

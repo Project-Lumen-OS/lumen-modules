@@ -7,14 +7,14 @@
     <string name="rfg_with_3d">Z 3D</string>
     <string name="rfg_always">Zawsze</string>
     <string name="rfg_swap">Zamień oczy</string>
-    <string name="rfg_swap_about">Jeśli głębia wygląda źle, każde oko dostaje obraz drugiego. Wypróbuj, gdy 3D jest już włączone.</string>
+    <string name="rfg_swap_about">Jeśli głębia wygląda źle lub obraz jest czerwonawy, każde oko dostaje obraz drugiego. Może to być potrzebne przy każdym uruchomieniu 3D.</string>
     <string name="rfg_shutter">Czas migawki</string>
     <string name="rfg_shutter_about">Jak długo oba oczy są zasłonięte między dwoma obrazami. Dłużej: ciemniej, ale mniej podwójnego obrazu.</string>
     <string name="rfg_brighter">Jaśniej</string>
     <string name="rfg_normal">Normalnie</string>
     <string name="rfg_less_ghosting">Mniej podwójnego obrazu</string>
     <string name="rfg_timing">Dokładna regulacja, µs</string>
-    <string name="rfg_timing_about">Przesuwa moment otwarcia oczu. Zmieniaj tylko, gdy widzisz podwójny obraz lub czerwony odcień.</string>
+    <string name="rfg_timing_about">Przesuwa moment otwarcia oczu. Najpierw wypróbuj „Zamień oczy”, a to zmieniaj tylko, gdy podwójny obraz pozostaje.</string>
     <string name="rfg_remote">Bluetooth uruchamia się ponownie, pilot wróci za kilka sekund</string>
     <string name="rfg_s_starting">Uruchamianie</string>
     <string name="rfg_s_waiting">Czeka na 3D</string>

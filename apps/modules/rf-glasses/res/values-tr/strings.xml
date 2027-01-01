@@ -7,14 +7,14 @@
     <string name="rfg_with_3d">3D ile</string>
     <string name="rfg_always">Her zaman</string>
     <string name="rfg_swap">Gözleri değiştir</string>
-    <string name="rfg_swap_about">Derinlik yanlış görünüyorsa her göz diğerinin görüntüsünü alıyordur. 3D başladıktan sonra deneyin.</string>
+    <string name="rfg_swap_about">Derinlik yanlış ya da görüntü kırmızımsıysa her göz diğerinin görüntüsünü alıyordur. 3D her başladığında yeniden gerekebilir.</string>
     <string name="rfg_shutter">Perde süresi</string>
     <string name="rfg_shutter_about">İki görüntü arasında iki gözün de kapalı kaldığı süre. Daha uzun: daha karanlık, daha az çift görüntü.</string>
     <string name="rfg_brighter">Daha parlak</string>
     <string name="rfg_normal">Normal</string>
     <string name="rfg_less_ghosting">Daha az çift görüntü</string>
     <string name="rfg_timing">İnce ayar, µs</string>
-    <string name="rfg_timing_about">Gözlerin açıldığı anı kaydırır. Yalnızca çift görüntü ya da kırmızı ton görürseniz değiştirin.</string>
+    <string name="rfg_timing_about">Gözlerin açıldığı anı kaydırır. Önce “Gözleri değiştir” seçeneğini deneyin, bunu yalnızca çift görüntü sürerse değiştirin.</string>
     <string name="rfg_remote">Bluetooth yeniden başlıyor, kumanda birkaç saniye içinde geri gelir</string>
     <string name="rfg_s_starting">Başlatılıyor</string>
     <string name="rfg_s_waiting">3D bekleniyor</string>

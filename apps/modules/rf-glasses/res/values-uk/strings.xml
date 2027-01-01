@@ -7,14 +7,14 @@
     <string name="rfg_with_3d">Разом із 3D</string>
     <string name="rfg_always">Завжди</string>
     <string name="rfg_swap">Поміняти очі</string>
-    <string name="rfg_swap_about">Якщо глибина неправильна, кожне око бачить зображення іншого. Спробуйте, коли 3D уже ввімкнено.</string>
+    <string name="rfg_swap_about">Якщо глибина неправильна або зображення червонувате, кожне око бачить зображення іншого. Може знадобитися знову при кожному запуску 3D.</string>
     <string name="rfg_shutter">Час затвора</string>
     <string name="rfg_shutter_about">Скільки обидва ока закриті між кадрами. Довше: темніше, але менше двоїння.</string>
     <string name="rfg_brighter">Яскравіше</string>
     <string name="rfg_normal">Звичайно</string>
     <string name="rfg_less_ghosting">Менше двоїння</string>
     <string name="rfg_timing">Точне налаштування, мкс</string>
-    <string name="rfg_timing_about">Зсуває момент відкриття очей. Змінюйте, лише якщо бачите двоїння або червоний відтінок.</string>
+    <string name="rfg_timing_about">Зсуває момент відкриття очей. Спочатку спробуйте «Поміняти очі», а це змінюйте, лише якщо двоїння залишилося.</string>
     <string name="rfg_remote">Bluetooth перезапускається, пульт повернеться за кілька секунд</string>
     <string name="rfg_s_starting">Запускається</string>
     <string name="rfg_s_waiting">Чекає на 3D</string>

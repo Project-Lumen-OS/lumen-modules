@@ -7,14 +7,14 @@
     <string name="rfg_with_3d">随3D开启</string>
     <string name="rfg_always">始终</string>
     <string name="rfg_swap">交换左右眼</string>
-    <string name="rfg_swap_about">如果立体感不对，说明两只眼睛看到的画面反了。请在3D开始后尝试。</string>
+    <string name="rfg_swap_about">如果立体感不对或画面偏红，说明两只眼睛看到的画面反了。每次3D开始时都可能需要重新设置。</string>
     <string name="rfg_shutter">快门时间</string>
     <string name="rfg_shutter_about">两幅画面之间双眼同时关闭的时间。越长画面越暗，重影越少。</string>
     <string name="rfg_brighter">更亮</string>
     <string name="rfg_normal">标准</string>
     <string name="rfg_less_ghosting">减少重影</string>
     <string name="rfg_timing">精细时序（微秒）</string>
-    <string name="rfg_timing_about">调整镜片打开的时刻。仅在看到重影或画面偏红时更改。</string>
+    <string name="rfg_timing_about">调整镜片打开的时刻。请先尝试“交换左右眼”，仅在仍有重影时才更改此项。</string>
     <string name="rfg_remote">蓝牙正在重新启动，遥控器几秒后恢复</string>
     <string name="rfg_s_starting">正在启动</string>
     <string name="rfg_s_waiting">等待3D</string>

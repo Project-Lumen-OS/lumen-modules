@@ -7,14 +7,14 @@
     <string name="rfg_with_3d">3Dのとき</string>
     <string name="rfg_always">常時</string>
     <string name="rfg_swap">左右の目を入れ替え</string>
-    <string name="rfg_swap_about">奥行きがおかしいときは、左右の目に逆の映像が届いています。3Dが始まってから試してください。</string>
+    <string name="rfg_swap_about">奥行きがおかしいときや映像が赤っぽいときは、左右の目に逆の映像が届いています。3Dが始まるたびに必要になることがあります。</string>
     <string name="rfg_shutter">シャッター時間</string>
     <string name="rfg_shutter_about">映像が切り替わる間、両目を閉じておく時間です。長いほど暗くなり、二重像は減ります。</string>
     <string name="rfg_brighter">明るく</string>
     <string name="rfg_normal">標準</string>
     <string name="rfg_less_ghosting">二重像を減らす</string>
     <string name="rfg_timing">微調整（µs）</string>
-    <string name="rfg_timing_about">目が開くタイミングをずらします。二重像や赤みが見えるときだけ変更してください。</string>
+    <string name="rfg_timing_about">目が開くタイミングをずらします。まず「左右の目を入れ替え」を試し、それでも二重像が残るときだけ変更してください。</string>
     <string name="rfg_remote">Bluetoothを再起動しています。リモコンは数秒で戻ります</string>
     <string name="rfg_s_starting">開始しています</string>
     <string name="rfg_s_waiting">3Dを待っています</string>
