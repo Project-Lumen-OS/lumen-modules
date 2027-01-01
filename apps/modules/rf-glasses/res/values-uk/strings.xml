@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="rfg_title">Bluetooth 3D-окуляри</string>
+    <string name="rfg_about">Окуляри Full HD 3D з Bluetooth, разом із DLP-Link. Щоб познайомити окуляри: піднесіть їх ближче ніж на 50 см, поки йде мовлення, і тримайте Mode або кнопку живлення довше двох секунд. Під час увімкнення та вимкнення пульт зникає на кілька секунд.</string>
+    <string name="rfg_off">Вимк.</string>
+    <string name="rfg_with_3d">Разом із 3D</string>
+    <string name="rfg_always">Завжди</string>
+    <string name="rfg_swap">Поміняти очі</string>
+    <string name="rfg_swap_about">Якщо глибина неправильна, кожне око бачить зображення іншого. Спробуйте, коли 3D уже ввімкнено.</string>
+    <string name="rfg_shutter">Час затвора</string>
+    <string name="rfg_shutter_about">Скільки обидва ока закриті між кадрами. Довше: темніше, але менше двоїння.</string>
+    <string name="rfg_brighter">Яскравіше</string>
+    <string name="rfg_normal">Звичайно</string>
+    <string name="rfg_less_ghosting">Менше двоїння</string>
+    <string name="rfg_timing">Точне налаштування, мкс</string>
+    <string name="rfg_timing_about">Зсуває момент відкриття очей. Змінюйте, лише якщо бачите двоїння або червоний відтінок.</string>
+    <string name="rfg_remote">Bluetooth перезапускається, пульт повернеться за кілька секунд</string>
+    <string name="rfg_s_starting">Запускається</string>
+    <string name="rfg_s_waiting">Чекає на 3D</string>
+    <string name="rfg_s_on">Іде мовлення для окулярів</string>
+    <string name="rfg_s_firmware">У Bluetooth-чипа інша прошивка, з нею це не працює. Нічого не змінено</string>
+    <string name="rfg_s_restart">Перезавантажте проєктор, і все запрацює</string>
+    <string name="rfg_s_bluetooth">Bluetooth вимкнено або не запустився. Продовжить сам, коли він увімкнеться</string>
+    <string name="rfg_s_failed">Не вдалося запустити. Вимкніть і ввімкніть знову</string>
+    <string name="rfg_s_busy">Окулярами керує інше доповнення</string>
+    <string name="rfg_none">Цей проєктор так не вміє</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="rfg_title">Gafas 3D Bluetooth</string>
+    <string name="rfg_about">Gafas Full HD 3D con Bluetooth, además de las DLP-Link. Para vincular unas gafas: acérquelas a menos de 50 cm mientras se emite y mantenga pulsado Mode o su botón de encendido más de dos segundos. Al activar o desactivar esto, el mando deja de responder unos segundos.</string>
+    <string name="rfg_off">No</string>
+    <string name="rfg_with_3d">Con 3D</string>
+    <string name="rfg_always">Siempre</string>
+    <string name="rfg_swap">Intercambiar ojos</string>
+    <string name="rfg_swap_about">Si la profundidad se ve mal, cada ojo recibe la imagen del otro. Pruébelo con el 3D ya activado.</string>
+    <string name="rfg_shutter">Tiempo de obturación</string>
+    <string name="rfg_shutter_about">Cuánto tiempo están cerrados los dos ojos entre dos imágenes. Más largo: más oscuro, con menos imagen doble.</string>
+    <string name="rfg_brighter">Más brillo</string>
+    <string name="rfg_normal">Normal</string>
+    <string name="rfg_less_ghosting">Menos imagen doble</string>
+    <string name="rfg_timing">Ajuste fino, µs</string>
+    <string name="rfg_timing_about">Mueve el momento en que se abren los ojos. Cámbielo solo si ve imagen doble o un tono rojizo.</string>
+    <string name="rfg_remote">Bluetooth se reinicia, el mando vuelve en unos segundos</string>
+    <string name="rfg_s_starting">Iniciando</string>
+    <string name="rfg_s_waiting">Esperando 3D</string>
+    <string name="rfg_s_on">Emitiendo para las gafas</string>
+    <string name="rfg_s_firmware">El chip Bluetooth tiene otro firmware y con él no funciona. No se ha cambiado nada</string>
+    <string name="rfg_s_restart">Reinicie el proyector y volverá a funcionar</string>
+    <string name="rfg_s_bluetooth">Bluetooth está apagado o no se ha iniciado. Seguirá solo cuando Bluetooth esté activo</string>
+    <string name="rfg_s_failed">No se ha podido iniciar. Desactívelo y actívelo de nuevo</string>
+    <string name="rfg_s_busy">Otro módulo controla las gafas</string>
+    <string name="rfg_none">Este proyector no puede hacerlo</string>
+</resources>

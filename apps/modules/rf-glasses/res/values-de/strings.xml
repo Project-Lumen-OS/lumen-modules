@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="rfg_title">Bluetooth-3D-Brille</string>
+    <string name="rfg_about">Full-HD-3D-Brillen mit Bluetooth, zusätzlich zu DLP-Link. So lernt eine Brille den Projektor kennen: Halten Sie sie näher als 50 cm, während gesendet wird, und drücken Sie Mode oder ihre Ein/Aus-Taste länger als zwei Sekunden. Beim Ein- und Ausschalten ist die Fernbedienung einige Sekunden weg.</string>
+    <string name="rfg_off">Aus</string>
+    <string name="rfg_with_3d">Mit 3D</string>
+    <string name="rfg_always">Immer</string>
+    <string name="rfg_swap">Augen tauschen</string>
+    <string name="rfg_swap_about">Wenn die Tiefe nicht stimmt, sieht jedes Auge das Bild des anderen. Probieren Sie es, wenn 3D schon läuft.</string>
+    <string name="rfg_shutter">Verschlusszeit</string>
+    <string name="rfg_shutter_about">Wie lange beide Augen zwischen zwei Bildern geschlossen sind. Länger: dunkler, aber weniger Doppelbilder.</string>
+    <string name="rfg_brighter">Heller</string>
+    <string name="rfg_normal">Normal</string>
+    <string name="rfg_less_ghosting">Weniger Doppelbilder</string>
+    <string name="rfg_timing">Feinabstimmung, µs</string>
+    <string name="rfg_timing_about">Verschiebt den Moment, in dem sich die Augen öffnen. Nur ändern, wenn Sie Doppelbilder oder einen Rotstich sehen.</string>
+    <string name="rfg_remote">Bluetooth startet neu, die Fernbedienung ist in einigen Sekunden wieder da</string>
+    <string name="rfg_s_starting">Startet</string>
+    <string name="rfg_s_waiting">Wartet auf 3D</string>
+    <string name="rfg_s_on">Sendet an die Brille</string>
+    <string name="rfg_s_firmware">Der Bluetooth-Chip hat eine andere Firmware, damit geht es nicht. Nichts wurde geändert</string>
+    <string name="rfg_s_restart">Starten Sie den Projektor neu, dann geht es wieder</string>
+    <string name="rfg_s_bluetooth">Bluetooth ist aus oder nicht gestartet. Es geht von selbst weiter, wenn Bluetooth an ist</string>
+    <string name="rfg_s_failed">Start nicht möglich. Schalten Sie es aus und wieder ein</string>
+    <string name="rfg_s_busy">Ein anderes Modul steuert die Brille</string>
+    <string name="rfg_none">Dieser Projektor kann das nicht</string>
+</resources>

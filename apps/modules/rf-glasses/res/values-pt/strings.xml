@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="rfg_title">Óculos 3D Bluetooth</string>
+    <string name="rfg_about">Óculos Full HD 3D com Bluetooth, além dos DLP-Link. Para associar uns óculos: segure-os a menos de 50 cm durante a emissão e prima Mode ou o botão de ligar dos óculos durante mais de dois segundos. Ao ligar ou desligar esta opção, o comando deixa de responder por alguns segundos.</string>
+    <string name="rfg_off">Desligado</string>
+    <string name="rfg_with_3d">Com 3D</string>
+    <string name="rfg_always">Sempre</string>
+    <string name="rfg_swap">Trocar os olhos</string>
+    <string name="rfg_swap_about">Se a profundidade parecer errada, cada olho recebe a imagem do outro. Experimente com o 3D já ativo.</string>
+    <string name="rfg_shutter">Tempo de obturação</string>
+    <string name="rfg_shutter_about">Quanto tempo os dois olhos ficam fechados entre duas imagens. Mais longo: mais escuro, com menos imagem dupla.</string>
+    <string name="rfg_brighter">Mais claro</string>
+    <string name="rfg_normal">Normal</string>
+    <string name="rfg_less_ghosting">Menos imagem dupla</string>
+    <string name="rfg_timing">Ajuste fino, µs</string>
+    <string name="rfg_timing_about">Move o momento em que os olhos abrem. Altere só se vir imagem dupla ou um tom avermelhado.</string>
+    <string name="rfg_remote">O Bluetooth está a reiniciar, o comando volta dentro de alguns segundos</string>
+    <string name="rfg_s_starting">A iniciar</string>
+    <string name="rfg_s_waiting">À espera de 3D</string>
+    <string name="rfg_s_on">A emitir para os óculos</string>
+    <string name="rfg_s_firmware">O chip Bluetooth tem outro firmware e com ele não funciona. Nada foi alterado</string>
+    <string name="rfg_s_restart">Reinicie o projetor e voltará a funcionar</string>
+    <string name="rfg_s_bluetooth">O Bluetooth está desligado ou não iniciou. Continua sozinho quando o Bluetooth estiver ligado</string>
+    <string name="rfg_s_failed">Não foi possível iniciar. Desligue e volte a ligar</string>
+    <string name="rfg_s_busy">Outro módulo controla os óculos</string>
+    <string name="rfg_none">Este projetor não consegue fazer isto</string>
+</resources>

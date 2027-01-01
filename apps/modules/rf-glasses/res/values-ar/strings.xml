@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="rfg_title">نظارات 3D بالبلوتوث</string>
+    <string name="rfg_about">نظارات Full HD 3D بالبلوتوث إلى جانب نظارات DLP-Link. لتعريف النظارة: قرّبها إلى أقل من 50 سم أثناء البث، واضغط باستمرار على Mode أو زر التشغيل فيها أكثر من ثانيتين. عند التشغيل والإيقاف يتوقف جهاز التحكم عن بعد بضع ثوانٍ.</string>
+    <string name="rfg_off">إيقاف</string>
+    <string name="rfg_with_3d">مع 3D</string>
+    <string name="rfg_always">دائمًا</string>
+    <string name="rfg_swap">تبديل العينين</string>
+    <string name="rfg_swap_about">إذا بدا العمق خاطئًا فكل عين ترى صورة الأخرى. جرّب ذلك بعد بدء 3D.</string>
+    <string name="rfg_shutter">زمن الغالق</string>
+    <string name="rfg_shutter_about">مدة بقاء العينين مغلقتين بين صورتين. أطول: صورة أعتم وازدواج أقل.</string>
+    <string name="rfg_brighter">أكثر سطوعًا</string>
+    <string name="rfg_normal">عادي</string>
+    <string name="rfg_less_ghosting">ازدواج أقل</string>
+    <string name="rfg_timing">ضبط دقيق، ميكروثانية</string>
+    <string name="rfg_timing_about">يغيّر لحظة فتح العينين. غيّره فقط إذا رأيت ازدواجًا أو مسحة حمراء.</string>
+    <string name="rfg_remote">يُعاد تشغيل البلوتوث، وسيعود جهاز التحكم بعد بضع ثوانٍ</string>
+    <string name="rfg_s_starting">جارٍ البدء</string>
+    <string name="rfg_s_waiting">في انتظار 3D</string>
+    <string name="rfg_s_on">جارٍ البث للنظارات</string>
+    <string name="rfg_s_firmware">شريحة البلوتوث تحمل برنامجًا ثابتًا آخر ولا يعمل هذا معه. لم يتغيّر شيء</string>
+    <string name="rfg_s_restart">أعد تشغيل جهاز العرض وسيعمل من جديد</string>
+    <string name="rfg_s_bluetooth">البلوتوث متوقف أو لم يبدأ. سيُستأنف تلقائيًا عند تشغيل البلوتوث</string>
+    <string name="rfg_s_failed">تعذّر البدء. أوقفه ثم شغّله من جديد</string>
+    <string name="rfg_s_busy">إضافة أخرى تتحكم في النظارات</string>
+    <string name="rfg_none">جهاز العرض هذا لا يستطيع ذلك</string>
+</resources>

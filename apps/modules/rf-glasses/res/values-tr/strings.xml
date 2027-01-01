@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<resources>
+    <string name="rfg_title">Bluetooth 3D gözlük</string>
+    <string name="rfg_about">DLP-Link gözlüklerin yanında Bluetooth’lu Full HD 3D gözlükler. Gözlüğü tanıtmak için: yayın sürerken 50 cm’den yakın tutun ve Mode ya da güç düğmesine iki saniyeden uzun basın. Bunu açıp kapatırken kumanda birkaç saniye çalışmaz.</string>
+    <string name="rfg_off">Kapalı</string>
+    <string name="rfg_with_3d">3D ile</string>
+    <string name="rfg_always">Her zaman</string>
+    <string name="rfg_swap">Gözleri değiştir</string>
+    <string name="rfg_swap_about">Derinlik yanlış görünüyorsa her göz diğerinin görüntüsünü alıyordur. 3D başladıktan sonra deneyin.</string>
+    <string name="rfg_shutter">Perde süresi</string>
+    <string name="rfg_shutter_about">İki görüntü arasında iki gözün de kapalı kaldığı süre. Daha uzun: daha karanlık, daha az çift görüntü.</string>
+    <string name="rfg_brighter">Daha parlak</string>
+    <string name="rfg_normal">Normal</string>
+    <string name="rfg_less_ghosting">Daha az çift görüntü</string>
+    <string name="rfg_timing">İnce ayar, µs</string>
+    <string name="rfg_timing_about">Gözlerin açıldığı anı kaydırır. Yalnızca çift görüntü ya da kırmızı ton görürseniz değiştirin.</string>
+    <string name="rfg_remote">Bluetooth yeniden başlıyor, kumanda birkaç saniye içinde geri gelir</string>
+    <string name="rfg_s_starting">Başlatılıyor</string>
+    <string name="rfg_s_waiting">3D bekleniyor</string>
+    <string name="rfg_s_on">Gözlüklere yayın yapılıyor</string>
+    <string name="rfg_s_firmware">Bluetooth çipinde başka bir yazılım var, bununla çalışmaz. Hiçbir şey değiştirilmedi</string>
+    <string name="rfg_s_restart">Projektörü yeniden başlatın, sonra yine çalışır</string>
+    <string name="rfg_s_bluetooth">Bluetooth kapalı ya da başlamadı. Bluetooth açılınca kendiliğinden devam eder</string>
+    <string name="rfg_s_failed">Başlatılamadı. Kapatıp yeniden açın</string>
+    <string name="rfg_s_busy">Gözlükleri başka bir eklenti kullanıyor</string>
+    <string name="rfg_none">Bu projektör bunu yapamaz</string>
+</resources>

@@ -1,0 +1,5 @@
+# Where the rows of Bluetooth 3D glasses stand (grammar: apps/core/lumen-module-api ModuleRows places): beside the projector's own 3D row on the Picture page.
+beside	rf_glasses	picture.3d
+beside	rf_glasses_swap	picture.3d
+beside	rf_glasses_shutter	picture.3d
+beside	rf_glasses_timing	picture.3d

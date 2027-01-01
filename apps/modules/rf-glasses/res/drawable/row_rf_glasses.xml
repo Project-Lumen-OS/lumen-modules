@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 -->
+<!-- The icon of the row rf_glasses on the quick menu: 3D glasses below two waves, drawn as the menu's own icons are. The menu gives it its colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M3.2,11.6h17.6v5.2a2.4,2.4 0 0,1 -2.4,2.4h-2.2a2.4,2.4 0 0,1 -2.2,-1.5l-0.6,-1.5a1.5,1.5 0 0,0 -2.8,0l-0.6,1.5a2.4,2.4 0 0,1 -2.2,1.5h-2.2a2.4,2.4 0 0,1 -2.4,-2.4z"
+        android:fillColor="#FFFFFFFF" android:fillAlpha="0.18"
+        android:strokeColor="#FFFFFFFF" android:strokeWidth="1.9" android:strokeLineJoin="round" />
+    <path android:pathData="M9.2,7.9a4,4 0 0,1 5.6,0M6.4,5a8,8 0 0,1 11.2,0"
+        android:strokeColor="#FFFFFFFF" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>
