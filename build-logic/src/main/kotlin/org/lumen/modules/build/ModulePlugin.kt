@@ -52,6 +52,8 @@ class ModulePlugin : Plugin<Project> {
             })
             files.from(places.map { it.values })
             this.tree.set(File(work, "tree"))
+            lock.set(File(lumenOs, "inputs.lock"))
+            kept.set(File(root, "build/inputs"))
         }
         // each comes alone, so what a library needs while it runs has to be named too
         val libraries = project.configurations.create("moduleLibraries") { isCanBeConsumed = false; isTransitive = false }
@@ -102,12 +104,16 @@ abstract class ModuleTreeTask : DefaultTask() {
     /** A path in the package, and the file that comes there. */
     @get:Input abstract val places: MapProperty<String, String>
     @get:InputFiles @get:PathSensitive(PathSensitivity.NONE) abstract val files: ConfigurableFileCollection
+    /** Where Lumen OS says from where the files come that Git does not hold, and where they stay here. */
+    @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val lock: RegularFileProperty
+    @get:Internal abstract val kept: Property<File>
     @get:OutputDirectory abstract val tree: DirectoryProperty
 
     @TaskAction
     fun assemble() {
         val to = tree.get().asFile.apply { deleteRecursively() }
         for ((rel, src) in places.get()) File(src).copyTo(File(to, rel))
+        KernelModules(lock.get().asFile, kept.get()).bring(to)
     }
 }
 
