@@ -25,6 +25,17 @@
   and the line that says why Lumen HDR did not start was not on the screen. The reason stands on the left now, in plain words
   with our own word for it in brackets, the level in force has a mark, and so has Off.
   Checked by tests, not yet on a projector.
+- 1.5: the kernel module is in the package again. 1.3 and 1.4 were the first versions that the release button built, and it
+  did not have that file: Git holds none like it. So both said on every projector that Lumen HDR is damaged, and installing
+  them again could not help. Nothing else is different from 1.4. The build brings the file by its SHA-256 now, a package
+  without it is not built, and the press for the Store refuses one.
+
+## What the Store says about 1.5
+
+| language | text |
+|---|---|
+| en | Lumen HDR works again. Versions 1.3 and 1.4 came without a file that the curve needs, so they said that Lumen HDR is damaged, and installing them again could not help. Update to this version and switch Lumen HDR on again. |
+| ru | Lumen HDR снова работает. В версиях 1.3 и 1.4 не хватало файла, без которого кривая не работает, поэтому модуль писал, что он повреждён, и переустановка не помогала. Обновитесь до этой версии и снова включите Lumen HDR. |
 
 ## What the Store says about 1.4
 
